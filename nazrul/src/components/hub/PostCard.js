@@ -4,8 +4,9 @@ import Avatar from "./Avatar";
 import EmojiPicker, { insertEmoji } from "./EmojiPicker";
 import { api, mediaUrl, timeAgo } from "../../lib/social";
 import { flagOf } from "../../lib/countries";
+import { SITE_URL } from "../../lib/native";
 
-export const postLink = (id) => `${window.location.origin}/dashboard?post=${id}`;
+export const postLink = (id) => `${SITE_URL}/dashboard?post=${id}`;
 
 const Name = ({ person }) => (
   <strong>

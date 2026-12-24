@@ -4,6 +4,8 @@
   "private": true,
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
+    "@capacitor/core": "8.3.7",
+    "@capacitor/ios": "8.3.7",
     "@craco/craco": "^7.1.0",
     "@emotion/react": "^11.13.5",
     "@emotion/styled": "^11.13.5",
@@ -86,6 +88,7 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.0",
+    "@capacitor/cli": "8.3.7",
     "@types/pdfkit": "^0.13.5",
     "autoprefixer": "^10.4.20",
     "browserify-zlib": "^0.2.0",
@@ -104,7 +107,8 @@
     "start": "craco start",
     "build": "tailwindcss -i ./src/input.css -o ./src/output.css --minify && craco build",
     "test": "craco test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "build:app": "REACT_APP_API_URL=https://nazrulfyp.vercel.app/api npm run build && npx -y -p node@22 -- node node_modules/@capacitor/cli/bin/capacitor sync ios"
   },
   "eslintConfig": {
     "extends": [

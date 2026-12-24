@@ -6,6 +6,7 @@ import { Eye, EyeOff, Plane, Check, Ticket, BedDouble, TrainFront, Mail, User, L
 import { OAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "./firebase";
 import { API_BASE } from "../lib/apiConfig";
+import { isNativeApp } from "../lib/native";
 import { saveSession, passwordStrength, errorMessage, EMAIL_RE } from "../lib/auth";
 
 export function AuthLayout({ image, kicker, title, text, children }) {
@@ -130,7 +131,9 @@ const enabledExtras = () =>
 export function GoogleButton({ onError, redirectTo }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(null);
-  if (!auth) return null;
+  // Google refuses its pop-up inside apps; people sign in there with a code
+  // or password instead.
+  if (!auth || isNativeApp) return null;
   async function go(key) {
     onError("");
     setBusy(key);

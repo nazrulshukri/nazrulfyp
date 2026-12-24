@@ -7732,3 +7732,34 @@ html[data-theme="dark"],
 html[data-theme="dark"] body {
   background: #0f1714;
 }
+
+/* ---------- Phones and the mobile app ---------- */
+/* iPhones zoom the whole page into any text box smaller than 16px. */
+@media (pointer: coarse) {
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .app select,
+  .app textarea {
+    font-size: 16px !important;
+  }
+}
+@media (max-width: 640px) {
+  /* The "To" list opens towards the middle, not off the right edge. */
+  .bf26-place ~ .bf26-place .bf26-place-pop {
+    right: 0;
+    left: auto;
+  }
+  .bf-home .bf26-place {
+    min-width: 0;
+  }
+  .bf-home .bf26-place > small {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The chat bubble steps aside while a calendar or list is open. */
+  .app:has(.bf26-pop) .bf26-chat-fab {
+    visibility: hidden;
+  }
+}

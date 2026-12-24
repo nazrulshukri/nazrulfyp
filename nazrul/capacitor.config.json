@@ -1,0 +1,7 @@
+{
+  "appId": "com.bookingflex.app",
+  "appName": "BookingFlex",
+  "webDir": "build",
+  "backgroundColor": "#18251f",
+  "ios": { "contentInset": "always" }
+}
