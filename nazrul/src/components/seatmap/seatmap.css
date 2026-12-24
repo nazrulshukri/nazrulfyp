@@ -1,0 +1,205 @@
+/* Seat picker: 3D cabin and the switch to the flat map (SeatPicker.js). */
+.sm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-bottom: 10px;
+}
+.sm-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 999px;
+  background: var(--bf26-card);
+}
+.sm-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bf26-ink-2);
+  font: 600 13px var(--bf26-font);
+  cursor: pointer;
+}
+.sm-switch button[aria-pressed="true"] {
+  background: var(--bf26-forest);
+  color: #fff;
+}
+.dark-mode .sm-switch button[aria-pressed="true"] {
+  background: var(--bf26-lime);
+  color: #0f2c26;
+}
+.sm-switch button:focus-visible,
+.sm3-view:focus-visible,
+.sm-chosen button:focus-visible,
+.sm3-slide input:focus-visible {
+  outline: 3px solid var(--bf26-lime);
+  outline-offset: 2px;
+}
+/* The legend uses the 3D cabin's own colours in both views. */
+.sm-bar .bf26-seat-legend i.is-free {
+  background: #b9aa96;
+  border-color: #96866f;
+}
+.sm-bar .bf26-seat-legend i.is-selected {
+  background: #c6e35a;
+  border-color: #8fae2c;
+}
+.sm-bar .bf26-seat-legend i.is-taken {
+  background: #5d6468;
+  border-color: #5d6468;
+}
+
+.sm3 {
+  position: relative;
+  height: clamp(340px, 52vw, 500px);
+  overflow: hidden;
+  border-radius: 20px;
+  background: #10201c;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sm3.is-loading {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+}
+.sm3 canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* Sideways drags move along the cabin; up and down still scroll the page. */
+  touch-action: pan-y;
+}
+.sm3.is-sitting canvas {
+  touch-action: none;
+}
+.sm3-pins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sm3-pins span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #d9ef7d;
+  color: #0f2c26;
+  font: 700 12px var(--bf26-font);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.sm3-pins span.is-taken {
+  background: #2b3336;
+  color: #fff;
+}
+.sm3-pins span[hidden] {
+  display: none;
+}
+.sm3-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--bf26-ink-2);
+}
+.sm3-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 44px;
+  padding-top: 8px;
+}
+.sm3-view {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bf26-lime);
+  color: #0f2c26;
+  font: 700 14px var(--bf26-font);
+  cursor: pointer;
+}
+.sm3-view:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sm3-slide {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+  font-size: 12px;
+  color: var(--bf26-ink-2);
+}
+.sm3-slide input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: var(--bf26-forest);
+}
+.dark-mode .sm3-slide input {
+  accent-color: var(--bf26-lime);
+}
+.sm-note {
+  min-height: 20px;
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--bf26-ink-2);
+}
+.sm-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sm-chosen li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 999px;
+  background: var(--bf26-card);
+  font-size: 13px;
+}
+.sm-chosen strong {
+  font-size: 15px;
+}
+.sm-chosen button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bf26-ink-2);
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .sm3 {
+    height: 380px;
+  }
+}
