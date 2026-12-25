@@ -108,28 +108,25 @@ export default function FlightResults({ returnLeg = false }) {
   const [expanded, setExpanded] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const people = Number(params?.people) || 1;
-  // Real prices come first; the sample flights stay for trying our own checkout.
-  const [sample, setSample] = useState(false);
-  const [realBack, setRealBack] = useState(false); // looking at the way back
-  const back = returnLeg || realBack;
+  const back = returnLeg; // the sample flights choose the way back on a page of its own
   const live = useLiveStatus();
+  const returnDate = !returnLeg && params?.tripType === "return" && params.returnDate ? params.returnDate : undefined;
   const search = useMemo(() => {
     const [a, b] = back ? [params?.destination, params?.origin] : [params?.origin, params?.destination];
     return {
       from: airportMeta(a || "").code,
       to: airportMeta(b || "").code,
       date: (back ? params?.returnDate : params?.departureDate) || "",
+      returnDate,
       cabin: cabinOf(params?.cabin).id,
       adults: Number(params?.adults ?? people),
       children: Number(params?.children || 0),
       infants: Number(params?.infants || 0),
     };
-  }, [params, back, people]);
-  const wantReal = !returnLeg && !sample && live !== false && Boolean(params);
-  const found = useLiveFlights(search, wantReal && live === true);
-  const known = useKnownFares(search, wantReal && live === true);
-  // If real prices fail, the page says why. Samples only show when asked for.
-  const real = wantReal;
+  }, [params, back, people, returnDate]);
+  const real = !returnLeg && live !== false && Boolean(params);
+  const found = useLiveFlights(search, real && live === true);
+  const known = useKnownFares(search, real && live === true && !returnDate);
   const cabin = cabinOf(params?.cabin);
 
   const economy = useMemo(() => {
@@ -211,8 +208,8 @@ export default function FlightResults({ returnLeg = false }) {
     );
   }
 
-  function changeDate(date) {
-    const next = back
+  function changeDate(date, way = back ? "back" : "out") {
+    const next = way === "back"
       ? { ...params, returnDate: date }
       : {
           ...params,
@@ -282,13 +279,12 @@ export default function FlightResults({ returnLeg = false }) {
   const cheapest = stats.byPrice.price;
   const realCheapest = found.data && Math.min(...found.data.offers.map((o) => o.price));
   const realFare = realCheapest ? formatMoney(realCheapest).replace(".00", "") : found.error ? "–" : "…";
-  const showSamples = () => {
-    setRealBack(false);
-    setSample(true);
-  };
-  const dates = [-3, -2, -1, 0, 1, 2, 3]
-    .map((offset) => shiftDate(currentDate, offset))
-    .filter((d) => d >= earliest);
+  const around = (date, from) => [-3, -2, -1, 0, 1, 2, 3].map((offset) => shiftDate(date, offset)).filter((d) => d >= from);
+  const both = real && returnDate; // one page with both flights
+  const strips = [
+    { way: undefined, label: "Outbound", current: currentDate, dates: around(currentDate, earliest) },
+    ...(both ? [{ way: "back", label: "Return", current: returnDate, dates: around(returnDate, params.departureDate) }] : []),
+  ];
   const outbound = state?.selectedOutboundFlight;
 
   return (
@@ -304,29 +300,6 @@ export default function FlightResults({ returnLeg = false }) {
           />
         )}
       </div>
-      {real && params.tripType === "return" && (
-        <div className="bf26-trip-toggle lf-legs" role="group" aria-label={t("Trip type")}>
-          {[
-            [false, "Outbound", params.departureDate],
-            [true, "Return", params.returnDate],
-          ].map(([value, label, date]) => (
-            <button key={label} type="button" aria-pressed={realBack === value} className={realBack === value ? "is-active" : ""} onClick={() => setRealBack(value)}>
-              {t(label)} · {formatDay(date, { weekday: undefined })}
-            </button>
-          ))}
-        </div>
-      )}
-      {!real && !returnLeg && live && (
-        <div className="lf-notice" role="status">
-          <Info size={17} />
-          <p>
-            <strong>{t("These are sample prices.")}</strong>
-          </p>
-          <button type="button" className="bf26-primary" onClick={() => setSample(false)}>
-            {t("Show real prices")}
-          </button>
-        </div>
-      )}
       {returnLeg && live && <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}&cabin=${encodeURIComponent(cabin.id)}&adults=${search.adults}&children=${search.children}&infants=${search.infants}`}>
         <Search size={16} /> {t("Compare real prices from other sites")}
       </Link>}
@@ -334,7 +307,7 @@ export default function FlightResults({ returnLeg = false }) {
       <header className="bf26-route">
         <div className="bf26-route-main">
           <span className="bf26-kicker">
-            {t(back ? "Choose your return flight" : "Choose your outbound flight")}
+            {t(back ? "Choose your return flight" : both ? "Choose your flights" : params.tripType === "return" ? "Choose your outbound flight" : "Choose your flight")}
           </span>
           <div className="bf26-route-cities">
             <div>
@@ -354,6 +327,7 @@ export default function FlightResults({ returnLeg = false }) {
           <p className="bf26-route-meta">
             <span>
               <CalendarDays size={15} /> {formatDay(currentDate, { year: "numeric" })}
+              {both && ` – ${formatDay(returnDate, { year: "numeric" })}`}
             </span>
             <span>
               <Users size={15} /> {people} {people === 1 ? "traveller" : "travellers"}
@@ -392,7 +366,10 @@ export default function FlightResults({ returnLeg = false }) {
             <div className="bf26-from-price">
               <span className="bf26-kicker">{t("Fares from")}</span>
               <strong>{real ? realFare : formatMoney(cheapest)}</strong>
-              <small>{real ? t(people > 1 ? "{count} travellers, one way · real price" : "1 adult, one way · real price", { count: people }) : t("per traveller · sample fare")}</small>
+              <small>{real ? t(
+                both ? (people > 1 ? "{count} travellers, return · real price" : "1 adult, return · real price") : people > 1 ? "{count} travellers, one way · real price" : "1 adult, one way · real price",
+                { count: people },
+              ) : t("per traveller · sample fare")}</small>
             </div>
           )}
         </div>
@@ -435,24 +412,26 @@ export default function FlightResults({ returnLeg = false }) {
         ))}
       </div>
 
-      <nav className="bf26-datestrip" aria-label={t("Nearby dates")}>
-        {dates.map((date) => {
-          const fare = date === currentDate ? cheapest : indicativeFare(cheapest, date);
+      {strips.map((strip) => (
+      <nav key={strip.label} className={`bf26-datestrip ${both ? "is-both" : ""}`} aria-label={`${t("Nearby dates")}${both ? ` · ${t(strip.label)}` : ""}`}>
+        {both && <h3>{t(strip.label)}</h3>}
+        {strip.dates.map((date) => {
+          const fare = date === strip.current ? cheapest : indicativeFare(cheapest, date);
           const low = fare <= cheapest;
           return (
             <button
               key={date}
               type="button"
-              className={date === currentDate ? "is-active" : ""}
-              aria-pressed={date === currentDate}
-              onClick={() => date !== currentDate && changeDate(date)}
+              className={date === strip.current ? "is-active" : ""}
+              aria-pressed={date === strip.current}
+              onClick={() => date !== strip.current && changeDate(date, strip.way)}
             >
               <small>{formatDay(date, { day: undefined, month: undefined })}</small>
               <strong>{formatDay(date, { weekday: undefined })}</strong>
               <em className={low && !real ? "is-low" : ""}>
                 {!real
                   ? formatMoney(fare).replace(".00", "")
-                  : date === currentDate
+                  : date === strip.current
                     ? realFare
                     : known[date]
                       ? t(people > 1 ? "{price} each" : "{price}", { price: formatMoney(known[date]).replace(".00", "") })
@@ -462,15 +441,10 @@ export default function FlightResults({ returnLeg = false }) {
           );
         })}
       </nav>
+      ))}
 
       {real ? (
-        <>
-          <LiveFlights key={Object.values(search).join("|")} data={found.data} error={found.error} search={search} />
-          <p className="lf-samples">
-            {t("Want to try booking inside BookingFlex?")}{" "}
-            <button type="button" onClick={showSamples}>{t("Use sample flights")}</button>
-          </p>
-        </>
+        <LiveFlights key={Object.values(search).join("|")} data={found.data} error={found.error} search={search} vacation={params.vacation} />
       ) : (
         <>
       <div className="bf26-sorts" role="tablist" aria-label={t("Sort flights")}>

@@ -59,15 +59,17 @@ const Payment = ({ user }) => {
   }
 
   const outboundPrice = totals.outbound;
+  const real = Boolean(outboundFlight.real);
+  const taxes = real ? 0 : 50;
 
   const totalAmount = {
     flightPrice: outboundPrice + returnPrice,
-    taxes: 50.0,
+    taxes,
     serviceCharges: totalSeatPrice + insurancePrice,
     total:
       outboundPrice +
       returnPrice +
-      50.0 +
+      taxes +
       totalSeatPrice +
       insurancePrice,
   };
@@ -91,9 +93,10 @@ const Payment = ({ user }) => {
       people,
     };
 
-    let bookingId = "TEMP-" + Date.now();
+    let bookingId = (real ? "REQ-" : "TEMP-") + Date.now() + (real ? Math.random().toString(36).slice(2, 8) : "");
 
-    try {
+    // A real flight is only saved once the traveller finishes the last step.
+    if (!real) try {
       const response = await axios.post(
         `${API_BASE}/process-payment`,
         bookingData,
@@ -123,8 +126,8 @@ const Payment = ({ user }) => {
   };
 
   const legs = [
-    ["Outbound flight", outboundPrice],
-    ...(returnFlight ? [["Return flight", returnPrice]] : []),
+    [returnFlight?.included ? "Return ticket, both flights" : "Outbound flight", outboundPrice],
+    ...(returnFlight && !returnFlight.included ? [["Return flight", returnPrice]] : []),
   ];
 
   return (
@@ -172,8 +175,10 @@ const Payment = ({ user }) => {
               ))}
               <p>
                 <span>Taxes & fees</span>
-                <strong>{formatMoney(totalAmount.taxes)}</strong>
+                <strong>{real ? "Included" : formatMoney(totalAmount.taxes)}</strong>
               </p>
+              {!real && (
+                <>
               <p>
                 <span>
                   Seats{selectedSeats?.length ? ` (${selectedSeats.join(", ")})` : ""}
@@ -184,6 +189,8 @@ const Payment = ({ user }) => {
                 <span>{selectedInsurance?.name ? `Protection · ${selectedInsurance.name}` : "Travel protection"}</span>
                 <strong>{formatMoney(insurancePrice)}</strong>
               </p>
+                </>
+              )}
             </div>
             <div className="bf26-summary-total">
               <span>Total to pay</span>
@@ -193,8 +200,7 @@ const Payment = ({ user }) => {
               Continue to payment <ArrowRight size={17} />
             </button>
             <p className="bf26-note">
-              <Lock size={14} /> Sample booking. No real payment is taken on this
-              page.
+              <Lock size={14} /> {real ? "Real price. Nothing is charged: you send a booking request." : "Sample booking. No real payment is taken on this page."}
             </p>
           </div>
           {state?.vacation?.city && (

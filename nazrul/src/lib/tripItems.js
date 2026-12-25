@@ -37,11 +37,12 @@ function toTrackItem(b) {
       start: new Date(out.departure),
       end: new Date(end),
       steps: [
-        ["Booked", b.paidAt ? new Date(b.paidAt) : null],
+        [out.real ? "Requested" : "Booked", b.paidAt ? new Date(b.paidAt) : null],
         ["Check-in opens", new Date(new Date(out.departure).getTime() - 86400000)],
         ["Departure", new Date(out.departure)],
         ["Trip complete", new Date(end)],
       ],
+      ...(b.status === "Requested" ? { status: "requested" } : {}),
       amount: b.amount,
       airline: out.airline,
       from,
@@ -111,7 +112,7 @@ export function itemFromOrder(o) {
   const end = new Date(o.endAt || o.startAt);
   const [fromCode, toCode] = String(o.title || "").split(" → ");
   const [a, b] = o.kind === "flight" ? [airportByCode(fromCode), airportByCode(toCode)] : [];
-  const booked = ["Booked", o.createdAt ? new Date(o.createdAt) : null];
+  const booked = [o.status === "requested" ? "Requested" : "Booked", o.createdAt ? new Date(o.createdAt) : null];
   return validDates({
     kind: o.kind,
     ref: o.reference,
@@ -119,6 +120,7 @@ export function itemFromOrder(o) {
     subtitle: o.subtitle,
     start,
     end,
+    status: o.status,
     amount: o.amountMyr,
     travellers: o.travellers || 1,
     domestic: Boolean(a && b && a.iso === b.iso),

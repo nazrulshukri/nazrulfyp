@@ -481,7 +481,10 @@
 .app.dark-mode .is-best .cp-money small {
   color: #3fc494;
 }
-.cp-sellers li a {
+.cp-sellers li :is(a, button) {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -803,5 +806,196 @@
 @media (max-width: 760px) {
   .fd-card {
     padding: 18px;
+  }
+}
+
+/* A real flight ends as a request, not a ticket */
+.fr-warn {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border: 1px solid #e6b34d;
+  border-radius: 16px;
+  background: #fff6e2;
+  color: #5c3b00;
+  line-height: 1.5;
+}
+.fr-warn svg {
+  flex: none;
+  margin-top: 2px;
+}
+.app.dark-mode .fr-warn {
+  border-color: #7a5a1c;
+  background: #2e2411;
+  color: #f7d998;
+}
+.fr-head {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 0 24px;
+  text-align: center;
+}
+.fr-head :is(h1, p) {
+  margin: 0;
+}
+.fr-head > svg {
+  color: var(--bf26-forest);
+}
+.app.dark-mode .fr-head > svg {
+  color: var(--bf26-lime);
+}
+.fr .bf26-summary-card .bf26-cta {
+  text-decoration: none;
+}
+
+/* Both flights of a return ticket on one card */
+.bf26-flight-main.lf-main {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.lf-rows {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.lf-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(240px, 1.6fr);
+  align-items: center;
+  gap: 26px;
+}
+.lf-row + .lf-row {
+  padding-top: 18px;
+  border-top: 1px dashed var(--bf26-line);
+}
+.lf-row-empty {
+  color: var(--bf26-muted);
+}
+.lf-row-empty > span {
+  display: grid;
+  gap: 3px;
+}
+.lf-row-empty strong {
+  color: var(--bf26-ink);
+  font-size: 15px;
+}
+.lf-row-empty small {
+  font-size: 13px;
+}
+.lf-row-empty svg {
+  vertical-align: -2px;
+}
+.lf-change {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bf26-forest);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.app.dark-mode .lf-change {
+  color: var(--bf26-lime);
+}
+.lf-change[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.lf-backs {
+  display: grid;
+  gap: 8px;
+  padding: 0 24px 20px;
+}
+.lf-backs button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 14px;
+  background: var(--bf26-card);
+  color: var(--bf26-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lf-backs button.is-active {
+  border-color: var(--bf26-forest);
+  box-shadow: inset 0 0 0 1px var(--bf26-forest);
+}
+.app.dark-mode .lf-backs button.is-active {
+  border-color: var(--bf26-lime);
+  box-shadow: inset 0 0 0 1px var(--bf26-lime);
+}
+.lf-backs button > span:not(:first-child) {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.lf-backs small {
+  color: var(--bf26-muted);
+  font-size: 12px;
+}
+.lf-backs .lf-backs-more {
+  justify-content: center;
+  border-style: dashed;
+}
+.lf-details h3,
+.fd-card h3,
+.bf26-datestrip.is-both h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bf26-datestrip.is-both {
+  margin: 14px 0 0;
+}
+.bf26-datestrip.is-both h3 {
+  grid-column: 1 / -1;
+}
+.bf26-datestrip.is-both + .bf26-sorts,
+.bf26-datestrip.is-both + .lf {
+  margin-top: 18px;
+}
+.fd .bf26-route-cities + .bf26-route-cities {
+  margin-top: 14px;
+}
+.lf-row .bf26-flight-times,
+.lf-main .bf26-flight-fare {
+  grid-row: auto;
+  grid-column: auto;
+}
+@media (max-width: 760px) {
+  .bf26-flight-main.lf-main,
+  .lf-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf-row {
+    gap: 14px;
+  }
+  .lf-main .bf26-flight-fare {
+    align-items: stretch;
+    padding-top: 14px;
+    border-top: 1px dashed var(--bf26-line);
+    text-align: center;
+  }
+  .lf-main .bf26-tags {
+    justify-content: center;
+  }
+  .lf-main .bf26-flight-fare .bf26-primary {
+    width: 100%;
+  }
+  .lf-backs {
+    padding: 0 16px 16px;
   }
 }

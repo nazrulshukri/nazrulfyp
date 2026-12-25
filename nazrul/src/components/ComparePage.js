@@ -74,17 +74,21 @@ export function sellerUrl(s, fallback) {
 }
 
 /** The page for one flight: every site that sells it, with its price. */
-export const dealUrl = (search, id) => {
-  const { from, to, date, cabin, adults, children, infants } = search;
-  return `/flight-deal?${new URLSearchParams({ from, to, date, cabin, adults, children, infants, id })}`;
+export const dealUrl = (search, id, backId) => {
+  const { from, to, date, returnDate, cabin, adults, children, infants } = search;
+  return `/flight-deal?${new URLSearchParams({ from, to, date, ...(returnDate ? { return: returnDate, back: backId } : {}), cabin, adults, children, infants, id })}`;
 };
 
-export function Sellers({ kind, search, offer, onLowest }) {
+/**
+ * What every site charges. With `onBook`, BookingFlex is the first row, at the
+ * lowest price found, and the other sites are only there to compare.
+ */
+export function Sellers({ kind, search, offer, onLowest, onBook }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
     let live = true;
-    post(`${kind}s/sellers`, { ...search, id: offer.id })
+    post(`${kind}s/sellers`, { ...search, id: offer.id, backId: offer.backId })
       .then((d) => {
         if (!live) return;
         setData(d);
@@ -94,7 +98,7 @@ export function Sellers({ kind, search, offer, onLowest }) {
     return () => {
       live = false;
     };
-  }, [kind, search, offer.id, onLowest]);
+  }, [kind, search, offer.id, offer.backId, onLowest]);
 
   if (error) return <p className="hub-error">{error}</p>;
   if (!data) {
@@ -104,18 +108,36 @@ export function Sellers({ kind, search, offer, onLowest }) {
       </p>
     );
   }
-  const opens = data.sellers.some((s) => sellerUrl(s, data.link));
+  const opens = Boolean(onBook) || data.sellers.some((s) => sellerUrl(s, data.link));
   const low = data.sellers[0].price;
   const high = data.sellers[data.sellers.length - 1].price;
   return (
     <div className="cp-sellers">
       <h4>
         {data.sellers.length === 1 ? "1 site sells this" : `${data.sellers.length} sites sell this`}
-        {high > low && <small>Choosing the cheapest saves up to {formatMoney(high - low)}</small>}
+        {high > low && <small>{onBook ? "BookingFlex is up to" : "Choosing the cheapest saves up to"} {formatMoney(high - low)}{onBook && " cheaper"}</small>}
       </h4>
       <ul className={opens ? "" : "no-links"}>
+        {onBook && (
+          <li className="is-best">
+            <span className="cp-site">
+              <strong>BookingFlex</strong>
+              <small>Same as the lowest price we found</small>
+            </span>
+            <span className="cp-bar" aria-hidden="true">
+              <i style={{ width: `${(low / high) * 100}%` }} />
+            </span>
+            <span className="cp-money">
+              <strong>{formatMoney(low)}</strong>
+              <small>Lowest price</small>
+            </span>
+            <button type="button" onClick={() => onBook(data.sellers[0])}>
+              Book
+            </button>
+          </li>
+        )}
         {data.sellers.map((s, i) => (
-          <li key={s.name} className={i === 0 ? "is-best" : ""}>
+          <li key={s.name} className={i === 0 && !onBook ? "is-best" : ""}>
             <span className="cp-site">
               <strong>{s.name}</strong>
               <small>{[s.official && "Official site", s.freeCancel && "Free cancellation", s.note, s.bags?.[0]].filter(Boolean).join(" · ")}</small>
@@ -125,9 +147,9 @@ export function Sellers({ kind, search, offer, onLowest }) {
             </span>
             <span className="cp-money">
               <strong>{formatMoney(s.price)}</strong>
-              <small>{i === 0 ? "Cheapest" : s.price > low ? `+${formatMoney(s.price - low)}` : "Same price"}</small>
+              <small>{i === 0 && !onBook ? "Cheapest" : s.price > low ? `+${formatMoney(s.price - low)}` : "Same price"}</small>
             </span>
-            {sellerUrl(s, data.link) && (
+            {!onBook && sellerUrl(s, data.link) && (
               <a href={sellerUrl(s, data.link)} target="_blank" rel="noopener noreferrer" aria-label={s.link || s.go ? `Book on ${s.name}` : `Google: find the ${s.name} price`} className={s.link || s.go ? "" : "is-google"}>
                 {s.link || s.go ? "Book" : "Google"} <ExternalLink size={13} />
               </a>
@@ -135,7 +157,7 @@ export function Sellers({ kind, search, offer, onLowest }) {
           </li>
         ))}
       </ul>
-      {kind === "flight" && data.link && (
+      {kind === "flight" && data.link && !onBook && (
         <a className="hub-btn hub-btn-ghost" href={data.link} target="_blank" rel="noopener noreferrer">
           See it on Google Flights <ExternalLink size={15} />
         </a>

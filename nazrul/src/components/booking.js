@@ -292,7 +292,7 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
         </div>
         <div className="bf-search-bottom">
           <span>
-            <Info size={13} /> {t(flying && live ? "Real flight prices · You book on the site you choose" : "Preview fares · Sample travel inventory")}
+            <Info size={13} /> {t(flying && live ? "Real flight prices · Book on BookingFlex" : "Preview fares · Sample travel inventory")}
           </span>
         </div>
         {error && (

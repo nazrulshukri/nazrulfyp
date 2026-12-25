@@ -153,8 +153,8 @@ function CardPreview({ card, flipped }) {
  * Calls onPay({ method, label, detail }) once the chosen method's fields are valid.
  * Card numbers and CVVs never leave this component.
  */
-export default function PaymentPanel({ amountLabel, amountNote, defaultEmail = "", onPay, disabled }) {
-  const [method, setMethod] = useState("card");
+export default function PaymentPanel({ amountLabel, amountNote, defaultEmail = "", onPay, disabled, test }) {
+  const [method, setMethod] = useState(test ? "fpx" : "card");
   const [card, setCard] = useState({ number: "", name: "", expiry: "", cvv: "" });
   const [flipped, setFlipped] = useState(false);
   const [paypal, setPaypal] = useState(defaultEmail);
@@ -384,7 +384,7 @@ export default function PaymentPanel({ amountLabel, amountNote, defaultEmail = "
         className={`bf26-primary bf26-cta bf26-pay-btn ${method === "applePay" ? "is-apple" : ""}`}
         disabled={disabled}
       >
-        <Lock size={17} /> {method === "applePay" ? "Pay with Apple Pay" : `Pay ${amountLabel}`}
+        <Lock size={17} /> {test ? `Pay ${amountLabel} (test)` : method === "applePay" ? "Pay with Apple Pay" : `Pay ${amountLabel}`}
       </button>
       {amountNote && <p className="bf26-pay-note">{amountNote}</p>}
       <div className="bf26-pay-trust">

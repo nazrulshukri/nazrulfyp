@@ -22,6 +22,7 @@ import { pnrFor, gateFor, terminalFor, shiftTime, downloadCalendar, downloadTick
 import { cabinOf } from "../lib/cabins";
 import { AirlineBadge } from "./flightresults";
 import { SuccessHero, EmailStatus, Barcode, TicketActions, TripTimeline, HomeLinks } from "./TicketParts";
+import FlightRequest from "./FlightRequest";
 import london from "../img/assets/travel/london.jpg";
 import tokyo from "../img/assets/travel/mountfuji.jpg";
 import bali from "../img/assets/travel/bali.jpeg";
@@ -164,6 +165,8 @@ const TicketPage = () => {
       </section>
     );
   }
+
+  if (ticket.outboundFlight.real) return <FlightRequest ticket={ticket} />;
 
   const {
     bookingId,

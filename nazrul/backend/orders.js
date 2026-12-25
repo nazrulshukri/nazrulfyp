@@ -29,7 +29,9 @@ const OrderSchema = new mongoose.Schema(
     travellers: { type: Number, min: 1, max: 20, default: 1 },
     amountMyr: { type: Number, min: 0, max: 1_000_000, required: true },
     paymentMethod: { type: String, trim: true },
-    status: { type: String, enum: ["confirmed", "changed", "cancelled"], default: "confirmed" },
+    contact: { type: String, trim: true }, // lead traveller of a requested flight
+    // "requested": a real flight someone asked for. Not paid, not ticketed.
+    status: { type: String, enum: ["requested", "confirmed", "changed", "cancelled"], default: "confirmed" },
     refundMyr: { type: Number, default: 0 },
     cancelledAt: Date,
   },
@@ -67,12 +69,14 @@ ordersRouter.post("/", async (req, res) => {
     travellers: Math.min(20, Math.max(1, Number(b.travellers) || 1)),
     amountMyr: Math.round(amount * 100) / 100,
     paymentMethod: clip(b.paymentMethod, 40),
+    ...(b.contact ? { contact: clip(b.contact, 160) } : {}),
   };
+  const status = b.request === true && b.kind === "flight" ? "requested" : "confirmed";
   try {
     // Re-sending the same booking updates it instead of counting it twice.
     const order = await Order.findOneAndUpdate(
       { reference: clip(b.reference, 60) },
-      { $set: doc, $setOnInsert: { status: "confirmed" } },
+      { $set: doc, $setOnInsert: { status } },
       { upsert: true, new: true, runValidators: true },
     );
     res.status(201).json({ saved: true, reference: order.reference });
@@ -155,7 +159,7 @@ adminRouter.get("/summary", requireAdmin, async (req, res) => {
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       .slice(0, 10);
 
-    const live = orders.filter((o) => o.status !== "cancelled");
+    const live = orders.filter((o) => o.status !== "cancelled" && o.status !== "requested");
     const revenue = live.reduce((s, o) => s + o.amountMyr, 0);
     const byDay = new Map();
     for (let i = 0; i < days; i += 1) {
@@ -188,7 +192,8 @@ adminRouter.get("/summary", requireAdmin, async (req, res) => {
         revenue: Math.round(revenue * 100) / 100,
         orders: live.length,
         averageOrder: live.length ? Math.round((revenue / live.length) * 100) / 100 : 0,
-        cancelled: orders.length - live.length,
+        cancelled: orders.filter((o) => o.status === "cancelled").length,
+        requests: orders.filter((o) => o.status === "requested").length,
         refunds: orders.reduce((s, o) => s + (o.refundMyr || 0), 0),
         users: totalUsers,
         newUsers,
@@ -204,6 +209,9 @@ adminRouter.get("/summary", requireAdmin, async (req, res) => {
         reference: o.reference,
         kind: o.kind,
         title: o.title,
+        subtitle: o.status === "requested" ? o.subtitle : undefined,
+        contact: o.contact,
+        startAt: o.startAt,
         email: o.email,
         amountMyr: o.amountMyr,
         status: o.status,

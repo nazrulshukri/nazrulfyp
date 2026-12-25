@@ -653,7 +653,13 @@ app.post('/save-hotel', async (req, res) => {
 
 
 
+// Real flights are booking requests. We have no airline ticket for them, so we
+// never make something that looks like one.
+const isRequest = (b) => Boolean(b && ((b.outboundFlight && b.outboundFlight.real) || (b.returnFlight && b.returnFlight.real)));
+const NO_TICKET = 'This is a booking request, so there is no ticket to send yet.';
+
 app.post('/submit-payment', async (req, res) => {
+  if (isRequest(req.body)) return res.status(409).json({ success: false, message: NO_TICKET });
   const { bookingId, paymentMethod, amount, email } = req.body;
 
   try {
@@ -697,6 +703,7 @@ app.post('/send-ticket', async (req, res) => {
   if (!['flight', 'train', 'hotel'].includes(kind) || !email || !booking) {
     return res.status(400).json({ success: false, message: 'kind, email and booking are required.' });
   }
+  if (isRequest(booking)) return res.status(409).json({ success: false, message: NO_TICKET });
   try {
     const mail = await buildTicketEmail(kind, booking);
     await transporter.sendMail({
@@ -722,6 +729,7 @@ app.post('/ticket-pdf', async (req, res) => {
   if (!['flight', 'train', 'hotel'].includes(kind) || !booking) {
     return res.status(400).json({ message: 'kind and booking are required.' });
   }
+  if (isRequest(booking)) return res.status(409).json({ message: NO_TICKET });
   try {
     const pdf = await buildTicketPdf(kind, booking);
     res.setHeader('Content-Type', 'application/pdf');
