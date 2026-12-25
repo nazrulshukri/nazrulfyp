@@ -14,6 +14,7 @@ import { daysLater } from "../lib/liveFlights";
 import PhoneField, { isValidPhone } from "./PhoneField";
 import { airportMeta, formatDay, minutesToLabel } from "../lib/travelMeta";
 import { cabinOf } from "../lib/cabins";
+import FlightWeather from "./FlightWeather";
 import SeatPicker from "./seatmap/SeatPicker";
 import "./flightdetails.css";
 
@@ -72,6 +73,7 @@ function LegCard({ label, flight }) {
         <span>→</span>
         <span>{flight.destination}</span>
       </footer>
+      <FlightWeather compact from={from.code} to={to.code} departs={flight.departure} arrives={flight.arrival} />
     </article>
   );
 }

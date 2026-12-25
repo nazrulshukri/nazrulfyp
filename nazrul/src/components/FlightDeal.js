@@ -9,6 +9,7 @@ import { formatDay, minutesToLabel } from "../lib/travelMeta";
 import { AirlineBadge } from "./AirlineBadge";
 import { checkoutFlight, fitsTogether } from "../lib/realFlight";
 import { Sellers, dealUrl, peopleIn, post } from "./ComparePage";
+import FlightWeather from "./FlightWeather";
 import { FlightLegs } from "./LiveFlights";
 
 const money = (n) => formatMoney(n).replace(".00", "");
@@ -168,6 +169,7 @@ export default function FlightDeal() {
           </header>
 
           {clash && <p className="hub-error" role="alert">{t("Your return flight leaves before you arrive. Choose a later one.")}</p>}
+          <FlightWeather from={offer.from} to={offer.to} departs={offer.departs} arrives={offer.arrives} />
           <div className="fd-grid">
             <div className="fd-card">
               <h2>{t("Choose your price")}</h2>
