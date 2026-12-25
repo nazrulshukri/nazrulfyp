@@ -16,6 +16,8 @@
   --bf26-lime: #7bdcff;
   --bf26-lime-2: #3cc8f7;
   --bf26-forest: #0a6ebd;
+  --bf26-forest-2: #085c9e; /* buttons, pointed at */
+  --bf26-btn-edge: 0 0 0 1.5px rgba(255, 255, 255, 0.6); /* buttons on a blue card */
   --bf26-sky: #e5f0ff;
   --bf26-warn: #b4541f;
   --bf26-radius: 22px;
@@ -327,11 +329,12 @@
   border-radius: 16px;
   font-size: 15px;
   min-width: 170px;
-  background: var(--bf26-lime);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+  background: var(--bf26-forest);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
 }
 .bf-home .bf-search-submit:hover {
-  background: var(--bf26-lime-2);
+  background: var(--bf26-forest-2);
 }
 .bf-home .bf-passengers label {
   font-size: 13px;
@@ -665,8 +668,8 @@
     box-shadow 0.2s;
 }
 .bf26-primary:hover {
-  background: #0e2b42;
-  color: var(--bf26-lime);
+  background: var(--bf26-forest-2);
+  color: #fff;
   transform: translateY(-1px);
   box-shadow: 0 10px 20px -10px rgba(10, 110, 189, 0.6);
 }
@@ -1464,11 +1467,11 @@
 .bf26-flight-fare .bf26-primary {
   margin-top: 8px;
   width: 100%;
-  background: var(--bf26-lime);
-  color: #062a47;
+  background: var(--bf26-forest);
+  color: #fff;
 }
 .bf26-flight-fare .bf26-primary:hover {
-  background: var(--bf26-forest);
+  background: var(--bf26-forest-2);
   color: #fff;
 }
 .bf26-tags {
@@ -1636,9 +1639,6 @@
 .dark-mode .bf26-datestrip em.is-low,
 .dark-mode .bf26-flight-path small.is-direct {
   color: #81c2dc;
-}
-.dark-mode .bf26-flight-fare .bf26-primary {
-  color: #0b2a44;
 }
 
 @media (max-width: 1100px) {
@@ -2251,8 +2251,8 @@
   width: 100%;
   padding: 16px;
   font-size: 15px;
-  background: var(--bf26-lime);
-  color: #062a47;
+  background: var(--bf26-forest);
+  color: #fff;
 }
 .bf26-summary-extra {
   display: flex;
@@ -2278,9 +2278,6 @@
 .dark-mode .bf26-input > div,
 .dark-mode .bf26-seats-toggle {
   background: #162a3b;
-}
-.dark-mode .bf26-cta {
-  color: #0b2a44;
 }
 
 @media (max-width: 1000px) {
@@ -2858,11 +2855,11 @@
   letter-spacing: -0.03em;
 }
 .bf26-hotel-bottom .bf26-primary {
-  background: var(--bf26-lime);
-  color: #062a47;
+  background: var(--bf26-forest);
+  color: #fff;
 }
 .bf26-hotel-bottom .bf26-primary:hover {
-  background: var(--bf26-forest);
+  background: var(--bf26-forest-2);
   color: #fff;
 }
 .dark-mode .bf26-hotel-search {
@@ -6957,8 +6954,8 @@ select:-webkit-autofill {
   height: 44px;
   border: 0;
   border-radius: 14px;
-  background: var(--bf26-lime) !important;
-  color: #062a47;
+  background: var(--bf26-forest) !important;
+  color: #fff;
   display: grid;
   place-items: center;
   padding: 0;

@@ -84,10 +84,6 @@
   cursor: pointer;
   transition: transform 0.15s ease;
 }
-.app.dark-mode .bf26-dialog-btn {
-  background: var(--bf26-lime, #7bdcff) !important;
-  color: #062a47;
-}
 .bf26-dialog-btn:hover {
   transform: translateY(-1px);
 }

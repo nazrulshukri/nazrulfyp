@@ -132,8 +132,8 @@
   padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--bf26-lime);
-  color: #062a47;
+  background: var(--bf26-forest);
+  color: #fff;
   font: 700 14px var(--bf26-font);
   cursor: pointer;
 }

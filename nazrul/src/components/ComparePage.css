@@ -745,8 +745,9 @@
 }
 .fd .bf26-from-price .bf26-primary {
   margin-top: 12px;
-  background: var(--bf26-lime);
-  color: #062a47;
+  background: var(--bf26-forest);
+  color: #fff;
+  box-shadow: var(--bf26-btn-edge);
   text-decoration: none;
 }
 .fd-grid {

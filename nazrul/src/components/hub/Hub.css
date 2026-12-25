@@ -63,10 +63,6 @@
   cursor: default;
   transform: none;
 }
-.app.dark-mode .hub-btn {
-  background: var(--bf26-lime) !important;
-  color: #062a47 !important;
-}
 .hub-btn-ghost,
 .app.dark-mode .hub-btn-ghost {
   border-color: var(--bf26-line);

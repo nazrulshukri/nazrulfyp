@@ -326,7 +326,7 @@ export default function AboutUs() {
           <h2 id="ab-cta-title">Make your next journey feel easier.</h2>
         </div>
         <div className="ab-cta-actions">
-          <Link className="ab-btn ab-btn-lime" to="/">
+          <Link className="ab-btn ab-btn-onblue" to="/">
             Start searching <ArrowRight size={17} />
           </Link>
           <Link className="ab-btn ab-btn-outline" to="/track">
