@@ -57,7 +57,7 @@ const zh = {
   "Compare fares across 20+ airlines and fly out on your own schedule.": "比较 20 多家航空公司的票价，按您的时间出发。",
   "Now boarding": "正在登机",
   "KUL → Anywhere": "KUL → 任意目的地",
-  "20+ AIRLINES · 10 AIRPORTS": "20+ 航空公司 · 10 个机场",
+  "20+ AIRLINES · 4,000+ AIRPORTS": "20+ 航空公司 · 4,000+ 个机场",
   "CHECK IN, SWITCH OFF": "入住，放松",
   Stay: "多住",
   "a little longer.": "一些时日。",
@@ -395,6 +395,10 @@ const zh = {
   "Traveller details": "旅客信息",
   Payment: "付款",
   "{count} of {total} flights": "{total} 个航班中的 {count} 个",
+  "All countries": "所有国家和地区",
+  "{count} airport": "{count} 个机场",
+  "{count} airports": "{count} 个机场",
+  "Showing the first {count}. Type more letters to narrow it down.": "仅显示前 {count} 个，请输入更多字母以缩小范围。",
 };
 
 export default zh;

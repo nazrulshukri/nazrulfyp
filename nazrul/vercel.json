@@ -11,6 +11,7 @@
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
+  "crons": [{ "path": "/api/prices/daily", "schedule": "0 1 * * *" }],
   "functions": {
     "api/index.js": { "maxDuration": 30 }
   }

@@ -52,7 +52,7 @@ const it = {
   "Compare fares across 20+ airlines and fly out on your own schedule.": "Confronta le tariffe di oltre 20 compagnie e parti quando vuoi tu.",
   "Now boarding": "Imbarco in corso",
   "KUL → Anywhere": "KUL → Ovunque",
-  "20+ AIRLINES · 10 AIRPORTS": "OLTRE 20 COMPAGNIE · 10 AEROPORTI",
+  "20+ AIRLINES · 4,000+ AIRPORTS": "OLTRE 20 COMPAGNIE · 4.000+ AEROPORTI",
   "CHECK IN, SWITCH OFF": "CHECK-IN E RELAX",
   "Stay": "Resta",
   "a little longer.": "un po' di più.",
@@ -374,6 +374,10 @@ const it = {
   "Traveller details": "Dati dei viaggiatori",
   "Payment": "Pagamento",
   "{count} of {total} flights": "{count} di {total} voli",
+  "All countries": "Tutti i paesi",
+  "{count} airport": "{count} aeroporto",
+  "{count} airports": "{count} aeroporti",
+  "Showing the first {count}. Type more letters to narrow it down.": "Sono mostrati i primi {count}. Digita altre lettere per restringere.",
 };
 
 export default it;

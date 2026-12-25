@@ -58,7 +58,7 @@ const ms = {
     "Bandingkan tambang lebih 20 syarikat penerbangan dan terbang mengikut jadual anda.",
   "Now boarding": "Sedang menaiki pesawat",
   "KUL → Anywhere": "KUL → Ke mana sahaja",
-  "20+ AIRLINES · 10 AIRPORTS": "20+ SYARIKAT PENERBANGAN · 10 LAPANGAN TERBANG",
+  "20+ AIRLINES · 4,000+ AIRPORTS": "20+ SYARIKAT PENERBANGAN · 4,000+ LAPANGAN TERBANG",
   "CHECK IN, SWITCH OFF": "DAFTAR MASUK, LUPAKAN SEMUA",
   Stay: "Tinggal",
   "a little longer.": "lebih lama sedikit.",
@@ -412,6 +412,10 @@ const ms = {
   "Traveller details": "Butiran pengembara",
   Payment: "Pembayaran",
   "{count} of {total} flights": "{count} daripada {total} penerbangan",
+  "All countries": "Semua negara",
+  "{count} airport": "{count} lapangan terbang",
+  "{count} airports": "{count} lapangan terbang",
+  "Showing the first {count}. Type more letters to narrow it down.": "Menunjukkan {count} yang pertama. Taip lebih banyak huruf untuk mengecilkan senarai.",
 };
 
 export default ms;

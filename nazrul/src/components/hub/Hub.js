@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Briefcase, Camera, Images, Loader2, Lock, MapPin, MessageCircle, Newspaper, PiggyBank, Plane, UserRound, Users } from "lucide-react";
+import { Briefcase, Camera, Headset, Images, Loader2, Lock, MapPin, MessageCircle, Newspaper, PiggyBank, Plane, UserRound, Users } from "lucide-react";
 import Avatar from "./Avatar";
 import FeedTab from "./FeedTab";
 import ProfileTab from "./ProfileTab";
@@ -10,7 +10,9 @@ import TripsTab from "./TripsTab";
 import MessagesTab from "./MessagesTab";
 import { CallProvider } from "./CallManager";
 import { mapi } from "../../lib/messaging";
-import Dashboard from "../dashboard";
+import BookingsTab from "./BookingsTab";
+import SupportTab from "./SupportTab";
+import { supportApi } from "../../lib/support";
 import { COVERS, api, resizeImage } from "../../lib/social";
 import { countryName, flagOf } from "../../lib/countries";
 import PostModal from "./PostModal";
@@ -24,6 +26,7 @@ const TABS = [
   ["friends", "Friends", Users],
   ["trips", "Trips & savings", PiggyBank],
   ["bookings", "Bookings", Plane],
+  ["support", "Customer service", Headset],
 ];
 
 const PENDING_INVITE = "bookingflexPendingInvite";
@@ -36,6 +39,7 @@ export default function Hub() {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [unread, setUnread] = useState(0);
+  const [answers, setAnswers] = useState(0);
   const [coverBusy, setCoverBusy] = useState(false);
   const coverInput = useRef(null);
   const signedIn = (() => {
@@ -81,6 +85,24 @@ export default function Hub() {
       load();
     })();
   }, [signedIn, load]);
+
+  // On phones the tab bar scrolls sideways: keep the open tab in view.
+  const tabBar = useRef(null);
+  useEffect(() => {
+    const bar = tabBar.current;
+    const on = bar && bar.querySelector(".is-on");
+    if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+  }, [tab, signedIn]);
+
+  // New answers from customer service.
+  const loadAnswers = useCallback(() => {
+    supportApi("/support")
+      .then((d) => setAnswers(d.cases.filter((x) => x.unread).length))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (signedIn) loadAnswers();
+  }, [signedIn, loadAnswers]);
 
   // Unread messages badge, refreshed every 20 seconds.
   useEffect(() => {
@@ -200,12 +222,13 @@ export default function Hub() {
         </div>
       </header>
 
-      <nav className="hub-tabs" aria-label="Your space">
+      <nav className="hub-tabs" aria-label="Your space" ref={tabBar}>
         {TABS.map(([id, label, Icon]) => (
           <button key={id} type="button" className={tab === id ? "is-on" : ""} aria-current={tab === id ? "page" : undefined} onClick={() => go(id)}>
             <Icon size={16} /> {label}
             {id === "friends" && c?.incoming > 0 && <b className="hub-badge">{c.incoming}</b>}
             {id === "messages" && unread > 0 && <b className="hub-badge">{unread}</b>}
+            {id === "support" && answers > 0 && <b className="hub-badge">{answers}</b>}
           </button>
         ))}
       </nav>
@@ -224,11 +247,8 @@ export default function Hub() {
         {tab === "messages" && <MessagesTab onUnreadChange={setUnread} />}
         {tab === "friends" && <FriendsTab me={p} onSaved={(np) => setMe((m) => ({ ...m, profile: np }))} onChange={load} />}
         {tab === "trips" && <TripsTab onChange={load} />}
-        {tab === "bookings" && (
-          <div className="hub-bookings">
-            <Dashboard />
-          </div>
-        )}
+        {tab === "bookings" && <BookingsTab />}
+        {tab === "support" && <SupportTab key={params.get("ref") || ""} onSeen={loadAnswers} />}
       </main>
       {sharedPost && <PostModal id={sharedPost} me={p} onClose={() => setParams(tab === "feed" ? {} : { tab })} />}
     </div>

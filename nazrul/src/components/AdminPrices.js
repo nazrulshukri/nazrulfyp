@@ -3,17 +3,17 @@ import { BedDouble, Plane, TrainFront } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
 import { authHeaders } from "../lib/adminAccess";
 import { formatPrice } from "../lib/currency";
-import { airportByCode, fitFlightsToRoute } from "../lib/airports";
-import { generateMockFlights } from "../mockdata/flights";
 import { generateMockHotels } from "../mockdata/Hotel";
 import { planJourneys } from "../lib/trainNetwork";
+import AdminLivePrices from "./AdminLivePrices";
+import AdminRoutes from "./AdminRoutes";
+import "./hub/Hub.css";
 
 const KIND = {
   flight: { label: "Flights", icon: Plane },
   train: { label: "Trains", icon: TrainFront },
   hotel: { label: "Hotels", icon: BedDouble },
 };
-const FLIGHT_ROUTES = ["SIN", "BKK", "DPS", "BKI", "HND", "ICN", "DXB", "LHR", "CDG", "SYD", "JFK"];
 const TRAIN_ROUTES = [
   ["KL Sentral", "KLIA"],
   ["KL Sentral", "Ipoh"],
@@ -27,26 +27,11 @@ const isoDay = (offset) => {
   return d.toISOString().slice(0, 10);
 };
 const money = (v) => formatPrice(v, { whole: true });
-const hm = (min) => `${Math.floor(min / 60)}h ${String(Math.round(min % 60)).padStart(2, "0")}m`;
 
 /** What BookingFlex quotes today, from the same engines the booking pages use. */
 function useQuotes() {
   return useMemo(() => {
-    const kul = airportByCode("KUL");
     const date = isoDay(14);
-    const flights = FLIGHT_ROUTES.map((code) => {
-      const to = airportByCode(code);
-      const list = fitFlightsToRoute(generateMockFlights(date, "", kul.value, to.value), kul.value, to.value);
-      const prices = list.map((f) => f.price);
-      const mins = list.map((f) => (new Date(`${f.arrival}Z`) - new Date(`${f.departure}Z`)) / 60000);
-      return {
-        item: `KUL → ${code}`,
-        sub: to.city,
-        min: Math.min(...prices),
-        max: Math.max(...prices),
-        note: `${list.length} flights · from ${hm(Math.min(...mins))}`,
-      };
-    });
     const trains = TRAIN_ROUTES.map(([from, to]) => {
       const { journeys } = planJourneys(from, to);
       const fares = (journeys || []).map((j) => Number(j.fare)).filter((n) => Number.isFinite(n) && n > 0);
@@ -61,7 +46,7 @@ function useQuotes() {
       max: h.oldPrice,
       note: "per night · usual price shown as the top of the range",
     }));
-    return { date, flight: flights, train: trains, hotel: hotels };
+    return { date, train: trains, hotel: hotels };
   }, []);
 }
 
@@ -180,6 +165,7 @@ export default function AdminPrices() {
 
   return (
     <div className="ad-prices">
+      <AdminLivePrices />
       <section className="ad-card">
         <div className="ad-card-head">
           <h2>Prices BookingFlex quotes today</h2>
@@ -192,7 +178,7 @@ export default function AdminPrices() {
             </button>
           ))}
         </div>
-        <RangeRows rows={quotes[kind]} />
+        {kind === "flight" ? <AdminRoutes date={quotes.date} /> : <RangeRows rows={quotes[kind]} />}
       </section>
 
       <section className="ad-card ad-card-wide">

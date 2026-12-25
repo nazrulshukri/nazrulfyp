@@ -24,9 +24,7 @@ import {
 import { API_BASE } from "../lib/apiConfig";
 import { getBookingHistory, formatMoney } from "../lib/bookingStorage";
 import { getSession } from "../lib/auth";
-import { pnrFor } from "../lib/ticketMeta";
-import { airportMeta } from "../lib/travelMeta";
-import { stationCode, stationLabel } from "../lib/trainNetwork";
+import { normalizeBooking as normalize } from "../lib/tripItems";
 import { AirlineBadge } from "./flightresults";
 
 const TABS = [
@@ -136,93 +134,6 @@ function LiveBar({ live, label, source, refreshEvery }) {
 
 /* ---------------------------------------------------------- my bookings */
 
-const validDates = (item) =>
-  item && !Number.isNaN(item.start.getTime()) && !Number.isNaN(item.end.getTime()) ? item : null;
-
-// Skip anything unreadable so one bad saved booking can't break the page.
-function normalize(b) {
-  try {
-    return validDates(toTrackItem(b));
-  } catch {
-    return null;
-  }
-}
-
-function toTrackItem(b) {
-  if (!b) return null;
-  const kind = b.kind || (b.outboundFlight ? "flight" : b.hotelName ? "hotel" : b.trainDetails ? "train" : null);
-  if (kind === "flight" && b.outboundFlight) {
-    const out = b.outboundFlight;
-    const from = airportMeta(out.origin);
-    const to = airportMeta(out.destination);
-    const end = (b.returnFlight && b.returnFlight.arrival) || out.arrival;
-    return {
-      kind,
-      ref: pnrFor(b.bookingId),
-      icon: Plane,
-      title: `${from.code} → ${to.code}`,
-      subtitle: `${out.airline} ${out.flightNumber}${b.returnFlight?.flightNumber ? " · return trip" : " · one way"}`,
-      start: new Date(out.departure),
-      end: new Date(end),
-      steps: [
-        ["Booked", b.paidAt ? new Date(b.paidAt) : null],
-        ["Check-in opens", new Date(new Date(out.departure).getTime() - 86400000)],
-        ["Departure", new Date(out.departure)],
-        ["Trip complete", new Date(end)],
-      ],
-      amount: b.amount,
-      airline: out.airline,
-      // The header treats a top-level "email" in route state as a sign-in.
-      open: (navigate) => {
-        const { email, ...rest } = b;
-        navigate("/ticketpage", { state: { ...rest, sentTo: rest.sentTo || email } });
-      },
-    };
-  }
-  if (kind === "train") {
-    const start = new Date(`${b.startDate}T${String(b.departureTime || "00:00").replace(".", ":")}:00`);
-    const end = b.returnDate ? new Date(`${b.returnDate}T23:59:00`) : new Date(`${b.startDate}T${String(b.arrivalTime || "23:59").replace(".", ":")}:00`);
-    return {
-      kind,
-      ref: pnrFor(String(b._id || b.bookingId || b.trainId || "")),
-      icon: TrainFront,
-      title: `${stationCode(b.origin)} → ${stationCode(b.destination)}`,
-      subtitle: `${b.trainDetails || "Train"} · ${stationLabel(b.origin)} to ${stationLabel(b.destination)}`,
-      start,
-      end,
-      steps: [
-        ["Booked", b.paidAt ? new Date(b.paidAt) : null],
-        ["Platform gate closes", new Date(start.getTime() - 600000)],
-        ["Departure", start],
-        ["Trip complete", end],
-      ],
-      amount: b.totalPrice,
-      open: (navigate) => navigate("/trainconfirmation", { state: { bookingDetails: b } }),
-    };
-  }
-  if (kind === "hotel") {
-    const start = new Date(`${b.checkInDate}T15:00:00`);
-    const end = new Date(`${b.checkOutDate}T11:00:00`);
-    return {
-      kind,
-      ref: pnrFor(`${b.hotelName}${b.checkInDate}${(b.userData && b.userData.email) || ""}`),
-      icon: BedDouble,
-      title: b.hotelName,
-      subtitle: `${b.location || ""} · ${b.roomType || "Room"}`,
-      start,
-      end,
-      steps: [
-        ["Booked", b.paidAt ? new Date(b.paidAt) : null],
-        ["Check-in", start],
-        ["Check-out", end],
-      ],
-      amount: b.totalPrice,
-      open: (navigate) => navigate("/hotelpaymentdone", { state: { paymentData: b } }),
-    };
-  }
-  return null;
-}
-
 function allDeviceBookings() {
   try {
     const all = JSON.parse(localStorage.getItem("bookingflexBookings:v1")) || {};
@@ -242,7 +153,7 @@ const countdown = (ms) => {
 
 function BookingCard({ item, now }) {
   const navigate = useNavigate();
-  const Icon = item.icon;
+  const Icon = { flight: Plane, train: TrainFront, hotel: BedDouble }[item.kind] || Ticket;
   const status =
     now > item.end.getTime()
       ? ["Completed", "is-done"]

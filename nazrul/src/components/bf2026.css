@@ -7833,3 +7833,12 @@ html[data-theme="dark"] body {
     transition: none;
   }
 }
+
+/* Browse-by-country rows in the worldwide airport list */
+.bf26-place-sub {
+  padding: 14px 12px 6px;
+  font: 700 11px/1 var(--bf26-font);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bf26-muted);
+}

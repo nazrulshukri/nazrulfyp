@@ -74,10 +74,10 @@ export function EmailStatus({ status, email, onResend, docName = "E-ticket" }) {
       <MailWarning size={20} />
       <span>
         <strong>We couldn’t email your {docName.toLowerCase()} yet</strong>
-        <small>Your booking is confirmed. Make sure the BookingFlex backend is running, then try again.</small>
+        <small>Your booking is confirmed and saved. Our email isn’t working right now, so please download your {docName.toLowerCase()} below. It’s also in My trips → Bookings.</small>
       </span>
       <button type="button" className="bf26-ghost" onClick={resend}>
-        <RefreshCw size={15} /> Email my {docName.toLowerCase()}
+        <RefreshCw size={15} /> Try the email again
       </button>
     </div>
   );
@@ -151,8 +151,11 @@ export function TripTimeline({ items }) {
 export function HomeLinks() {
   return (
     <div className="bf26-home-links">
-      <Link to="/dashboard" className="bf26-ghost">
-        My trips
+      <Link to="/dashboard?tab=bookings&guide=next" className="bf26-primary">
+        Get ready for your trip
+      </Link>
+      <Link to="/dashboard?tab=bookings" className="bf26-ghost">
+        My bookings
       </Link>
       <Link to="/" className="bf26-ghost">
         Back to home

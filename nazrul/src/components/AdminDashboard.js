@@ -24,6 +24,7 @@ import AdminPrices from "./AdminPrices";
 import AdminStructure from "./AdminStructure";
 import AdminArchitecture from "./AdminArchitecture";
 import AdminNews from "./AdminNews";
+import AdminSupport from "./AdminSupport";
 import "./AdminDashboard.css";
 
 const RANGES = [
@@ -289,6 +290,13 @@ export default function AdminDashboard() {
   const [{ loading, error, hint, status, data }, reload] = useSummary(days);
   const role = useAdminRole("dashboard");
   const [tab, setTab] = useState("overview");
+  // On phones the tab bar scrolls sideways: keep the open tab in view.
+  const tabBar = useRef(null);
+  useEffect(() => {
+    const bar = tabBar.current;
+    const on = bar && bar.querySelector(".is-on");
+    if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+  }, [tab]);
   const email = useMemo(() => {
     try {
       return localStorage.getItem("userEmail");
@@ -368,10 +376,11 @@ export default function AdminDashboard() {
       </header>
 
       {role && (
-        <div className="ad-tabs" role="tablist" aria-label="Admin sections">
+        <div className="ad-tabs" role="tablist" aria-label="Admin sections" ref={tabBar}>
           {[
             ["overview", "Overview"],
             ["news", "News"],
+            ["support", "Customer service"],
             ...(role === "super"
               ? [
                   ["prices", "Prices"],
@@ -390,6 +399,8 @@ export default function AdminDashboard() {
 
       {tab === "news" && role ? (
         <AdminNews />
+      ) : tab === "support" && role ? (
+        <AdminSupport />
       ) : tab !== "overview" && role === "super" ? (
         tab === "prices" ? (
           <AdminPrices />

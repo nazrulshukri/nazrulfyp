@@ -1,6 +1,9 @@
 import React from "react";
-import markLight from "../img/brand/mark-light.svg";
-import markDark from "../img/brand/mark-dark.svg";
+import markLight from "../img/brand/mark-light.png";
+import markDark from "../img/brand/mark-dark.png";
+
+// PNGs made from the .svg files beside them: Safari sometimes ignores the
+// mask that cuts out the round globe and shows a square instead.
 
 /**
  * The BookingFlex logo: globe, wave and plane beside the "Booking FLEX" name.

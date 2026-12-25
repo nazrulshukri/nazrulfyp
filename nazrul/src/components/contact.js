@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Plane, Ticket, UserRound } from "lucide-react";
+import { ArrowUpRight, Headset, Plane, Ticket, UserRound } from "lucide-react";
 export default function Contact() {
   return (
     <section className="bf-help">
@@ -15,7 +15,13 @@ export default function Contact() {
         works.
       </p>
       <div className="bf-help-links">
-        <Link to="/dashboard">
+        <Link to="/dashboard?tab=support">
+          <Headset />
+          <strong>Customer service</strong>
+          <span>Ask our team a question and get an answer.</span>
+          <ArrowUpRight />
+        </Link>
+        <Link to="/dashboard?tab=bookings">
           <Ticket />
           <strong>Find your bookings</strong>
           <span>View saved trips and booking details.</span>
@@ -46,7 +52,7 @@ export default function Contact() {
         ],
         [
           "Where can I see my bookings?",
-          "Sign in and open My trips to see bookings saved for your account on this browser. Unsaved searches are not confirmed bookings.",
+          "Sign in, open My trips and choose Bookings. Flights, trains and hotels you booked while signed in are there, on any device. Unsaved searches are not confirmed bookings.",
         ],
         [
           "Can I change my search?",
