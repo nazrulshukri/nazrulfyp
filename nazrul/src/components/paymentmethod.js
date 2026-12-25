@@ -10,6 +10,8 @@ import { AirlineBadge } from "./AirlineBadge";
 import { BookingSteps } from "./flightresults";
 import { saveBookingForUser, formatMoney } from "../lib/bookingStorage";
 import { recordOrder } from "../lib/orders";
+import { namesOnly } from "../lib/travellers";
+import { cabinLook } from "./CabinLook";
 import { cabinOf } from "../lib/cabins";
 import { airportMeta, formatDay } from "../lib/travelMeta";
 import "./paymentmethod.css";
@@ -55,6 +57,7 @@ const PaymentMethodPage = () => {
     selectedSeats = [],
     selectedInsurance,
     extras,
+    travellers,
     people = 1,
   } = location.state || {};
 
@@ -83,14 +86,15 @@ const PaymentMethodPage = () => {
       kind: "flight", bookingId, amount: totalAmount, status: "Requested", paymentMethod: "Not paid", email,
       outboundFlight, returnFlight, passengerDetails, extras, people, paidAt: new Date().toISOString(),
     };
-    if (!(await recordOrder(email, request))) {
+    // Birth dates go to BookingFlex only. This browser keeps just the names.
+    if (!(await recordOrder(email, { ...request, travellers }))) {
       setStep(-1);
       setFailed(true);
       return;
     }
     saveBookingForUser(localStorage.getItem("userEmail") || email, request);
     const { email: sentTo, ...rest } = request;
-    const ticket = { ...rest, sentTo };
+    const ticket = { ...rest, sentTo, travellers: namesOnly(travellers) };
     sessionStorage.setItem("lastFlightTicket", JSON.stringify(ticket));
     navigate("/ticketpage", { state: ticket, replace: true });
   }
@@ -149,7 +153,7 @@ const PaymentMethodPage = () => {
   const insurance = Number(selectedInsurance?.price) || 0;
 
   return (
-    <div className="bf26-page bf26-checkout">
+    <div className={`bf26-page bf26-checkout ${cabinLook(outboundFlight?.cabin)}`}>
       <div className="bf26-results-top">
         <button type="button" className="bf-back" onClick={() => navigate(-1)}>
           <ArrowLeft size={15} /> Back to traveller details

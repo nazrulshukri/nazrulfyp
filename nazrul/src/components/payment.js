@@ -5,10 +5,12 @@ import axios from "axios";
 import { ArrowLeft, ArrowRight, Lock, BedDouble, Plane } from "lucide-react";
 
 import FlightDetails from "./flightdetails";
+import { contactErrors } from "./flightdetails";
+import CabinBand, { cabinLook } from "./CabinLook";
 import { ExtrasRows } from "./TripExtras";
+import { travellerErrors, travellersFor } from "../lib/travellers";
 import { BookingSteps } from "./flightresults";
 import { formatMoney } from "../lib/bookingStorage";
-import Modal from "./modal";
 
 import "./payment.css";
 import { flightTotals } from "../lib/flightPricing";
@@ -37,11 +39,13 @@ const Payment = ({ user }) => {
   const people = Number(state?.people || state?.totalPeople) || 1;
   const totals = flightTotals(outboundFlight, returnFlight, people, selectedSeatsFromState.length, selectedInsuranceFromState?.price);
 
-  const [passengerDetails, setPassengerDetails] = useState(passengerDetailsFromState || {});
+  const [travellers, setTravellers] = useState(() => state?.travellers || travellersFor(state?.passengers, people));
+  const [contact, setContact] = useState({ email: passengerDetailsFromState?.email || "", phone: passengerDetailsFromState?.phone || "" });
+  const [openTraveller, setOpenTraveller] = useState(0);
+  const [showErrors, setShowErrors] = useState(false);
   const [selectedInsurance, setSelectedInsurance] = useState(selectedInsuranceFromState || null);
   const [selectedSeats, setSelectedSeats] = useState(selectedSeatsFromState || []);
   const [extras, setExtras] = useState(state?.extras || {}); // real flights only
-  const [showModal, setShowModal] = useState(false);
   const returnPrice = totals.returning;
 
   const insurancePrice = Number(selectedInsurance?.price) || 0;
@@ -76,12 +80,32 @@ const Payment = ({ user }) => {
       insurancePrice,
   };
 
-  // ✅ FIXED BOOKING FUNCTION
+  const lastFlightDay = String((returnFlight || outboundFlight).departure || "").slice(0, 10);
+
+  /** Opens the first thing that still needs fixing. */
+  const firstProblem = () => {
+    const at = travellers.findIndex((t) => Object.keys(travellerErrors(t, lastFlightDay)).length);
+    if (at >= 0) {
+      setOpenTraveller(at);
+      return `traveller-${at}-${Object.keys(travellerErrors(travellers[at], lastFlightDay))[0]}`;
+    }
+    const [field] = Object.keys(contactErrors(contact));
+    return field ? `passenger-${field}` : "";
+  };
+
   const handleBooking = async () => {
-    if (!passengerDetails?.firstName?.trim() || !passengerDetails?.lastName?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(passengerDetails?.email || "") || !passengerDetails?.phone?.trim()) {
-      setShowModal(true);
+    const problem = firstProblem();
+    if (problem) {
+      setShowErrors(true);
+      setTimeout(() => {
+        const field = document.getElementById(problem);
+        field?.focus({ preventScroll: true });
+        field?.scrollIntoView({ block: "center" });
+      }, 60);
       return;
     }
+    const [lead] = travellers;
+    const passengerDetails = { firstName: lead.firstName.trim(), lastName: lead.lastName.trim(), email: contact.email.trim(), phone: contact.phone };
 
     const bookingData = {
       outboundFlight,
@@ -112,6 +136,8 @@ const Payment = ({ user }) => {
       console.error("Backend error:", error);
     }
 
+    // So that going back shows what was typed.
+    navigate("/payment", { replace: true, state: { ...state, passengerDetails, travellers, extras, selectedSeats, selectedInsurance } });
     navigate("/paymentmethod", {
       state: {
         bookingId,
@@ -123,7 +149,7 @@ const Payment = ({ user }) => {
         selectedSeats,
         selectedInsurance,
         returnPrice,
-        ...(real ? { extras } : {}),
+        ...(real ? { extras, travellers } : {}),
       },
     });
   };
@@ -134,7 +160,7 @@ const Payment = ({ user }) => {
   ];
 
   return (
-    <div className="bf26-page bf26-checkout">
+    <div className={`bf26-page bf26-checkout ${cabinLook(outboundFlight.cabin)}`}>
       <div className="bf26-results-top">
         <button type="button" className="bf-back" onClick={() => navigate(-1)}>
           <ArrowLeft size={15} /> Back to flights
@@ -149,16 +175,23 @@ const Payment = ({ user }) => {
         <span className="bf26-kicker">Almost there</span>
         <h1>Review and add traveller details</h1>
       </header>
+      <CabinBand cabin={outboundFlight.cabin} />
 
       <div className="bf26-checkout-layout">
         <FlightDetails
           outboundFlight={outboundFlight}
           returnFlight={returnFlight}
           returnPrice={returnPrice}
-          initialPassengerDetails={passengerDetails}
+          travellers={travellers}
+          onTravellersChange={setTravellers}
+          contact={contact}
+          onContactChange={setContact}
+          lastFlightDay={lastFlightDay}
+          showErrors={showErrors}
+          openTraveller={openTraveller}
+          onOpenTraveller={setOpenTraveller}
           initialSelectedSeats={selectedSeats}
           initialSelectedInsurance={selectedInsurance}
-          onPassengerDetailsChange={setPassengerDetails}
           onSelectedSeatsChange={setSelectedSeats}
           onSelectedInsuranceChange={setSelectedInsurance}
           people={people}
@@ -221,13 +254,6 @@ const Payment = ({ user }) => {
           )}
         </aside>
       </div>
-
-      <Modal
-        show={showModal}
-        onClose={() => setShowModal(false)}
-        title="Incomplete Information"
-        message="Please add the lead traveller’s first and last name, a valid email and a phone number."
-      />
     </div>
   );
 };

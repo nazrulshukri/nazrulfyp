@@ -1,9 +1,8 @@
 import TripExtras from "./TripExtras";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { formatPrice } from "../lib/currency";
 import {
   Plane,
-  User,
   Mail,
   ShieldCheck,
   ShieldPlus,
@@ -17,6 +16,8 @@ import { airportMeta, formatDay, minutesToLabel } from "../lib/travelMeta";
 import { cabinOf } from "../lib/cabins";
 import FlightWeather from "./FlightWeather";
 import SeatPicker from "./seatmap/SeatPicker";
+import Travellers from "./Travellers";
+import { cabinLook } from "./CabinLook";
 import "./flightdetails.css";
 
 const time = (value) =>
@@ -91,6 +92,14 @@ export function FlightDetails({ outboundFlight, returnFlight }) {
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** What still needs fixing in the contact details. */
+export function contactErrors({ email = "", phone = "" }) {
+  return {
+    ...(emailPattern.test(email.trim()) ? {} : { email: "Enter a valid email address" }),
+    ...(isValidPhone(phone) ? {} : { phone: "Enter a valid mobile number" }),
+  };
+}
+
 function Field({ id, label, icon: Icon, error, ...props }) {
   return (
     <label className={`bf26-input ${error ? "has-error" : ""}`} htmlFor={id}>
@@ -104,50 +113,14 @@ function Field({ id, label, icon: Icon, error, ...props }) {
   );
 }
 
-const PassengerForm = ({ setPassengerDetails, initialPassengerDetails = {}, real }) => {
-  const [values, setValues] = useState({
-    firstName: initialPassengerDetails.firstName || "",
-    lastName: initialPassengerDetails.lastName || "",
-    email: initialPassengerDetails.email || "",
-    phone: initialPassengerDetails.phone || "",
-  });
+/** Where the airline and we can reach the lead traveller. */
+const ContactForm = ({ value, onChange, showAll, real }) => {
   const [touched, setTouched] = useState({});
-
-  useEffect(() => {
-    setPassengerDetails(values);
-  }, [values, setPassengerDetails]);
-
-  const errors = {
-    firstName: !values.firstName.trim() && "Enter a first name",
-    lastName: !values.lastName.trim() && "Enter a last name",
-    email: !emailPattern.test(values.email) && "Enter a valid email address",
-    phone: !isValidPhone(values.phone) && "Enter a valid mobile number",
-  };
-  const bind = (key) => ({
-    value: values[key],
-    onChange: (e) => setValues((v) => ({ ...v, [key]: e.target.value })),
-    onBlur: () => setTouched((t) => ({ ...t, [key]: true })),
-    error: touched[key] ? errors[key] : "",
-  });
-
+  const errors = contactErrors(value);
+  const seen = (key) => () => setTouched((t) => ({ ...t, [key]: true }));
+  const error = (key) => (showAll || touched[key] ? errors[key] : "");
   return (
     <div className="bf26-form-grid">
-      <Field
-        id="passenger-first"
-        label="First name"
-        icon={User}
-        placeholder="As shown on passport"
-        autoComplete="given-name"
-        {...bind("firstName")}
-      />
-      <Field
-        id="passenger-last"
-        label="Last name"
-        icon={User}
-        placeholder="As shown on passport"
-        autoComplete="family-name"
-        {...bind("lastName")}
-      />
       <Field
         id="passenger-email"
         label="Email"
@@ -155,17 +128,14 @@ const PassengerForm = ({ setPassengerDetails, initialPassengerDetails = {}, real
         type="email"
         placeholder="you@example.com"
         autoComplete="email"
-        {...bind("email")}
+        value={value.email || ""}
+        onChange={(e) => onChange({ ...value, email: e.target.value })}
+        onBlur={seen("email")}
+        error={error("email")}
       />
-      <PhoneField
-        id="passenger-phone"
-        value={values.phone}
-        onChange={(phone) => setValues((v) => ({ ...v, phone }))}
-        onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-        error={touched.phone ? errors.phone : ""}
-      />
+      <PhoneField id="passenger-phone" value={value.phone || ""} onChange={(phone) => onChange({ ...value, phone })} onBlur={seen("phone")} error={error("phone")} />
       <p className="bf26-note bf26-form-note">
-        {real ? "Used only for this booking request." : "We’ll send your e-ticket and trip updates to this email."}
+        {real ? "Traveller and contact details are used only for this booking request. We don't ask for passport numbers." : "We’ll send your e-ticket and trip updates to this email."}
       </p>
     </div>
   );
@@ -243,10 +213,16 @@ const InsuranceSelection = ({ setSelectedInsurance, initialSelectedInsurance = n
 const FlightDetailsPage = ({
   outboundFlight,
   returnFlight,
-  initialPassengerDetails = {},
+  travellers,
+  onTravellersChange,
+  contact,
+  onContactChange,
+  lastFlightDay,
+  showErrors,
+  openTraveller,
+  onOpenTraveller,
   initialSelectedSeats = [],
   initialSelectedInsurance = null,
-  onPassengerDetailsChange,
   onSelectedSeatsChange,
   onSelectedInsuranceChange,
   people = 1,
@@ -272,30 +248,34 @@ const FlightDetailsPage = ({
         <div className="bf26-panel-head">
           <span className="bf26-step-no">2</span>
           <div>
-            <h2>Lead traveller</h2>
-            <p>
-              Booking for {people} {people === 1 ? "traveller" : "travellers"}.
-              Names must match travel documents.
-            </p>
+            <h2>{people === 1 ? "Who's travelling?" : `Who's travelling? ${people} people`}</h2>
+            <p>Names must match the passport.</p>
           </div>
         </div>
-        <PassengerForm
-          setPassengerDetails={onPassengerDetailsChange || noop}
-          initialPassengerDetails={initialPassengerDetails}
-          real={outboundFlight?.real}
-        />
+        <Travellers value={travellers} onChange={onTravellersChange} lastFlightDay={lastFlightDay} showAll={showErrors} open={openTraveller} onOpen={onOpenTraveller} />
+      </section>
+
+      <section className="bf26-panel">
+        <div className="bf26-panel-head">
+          <span className="bf26-step-no">3</span>
+          <div>
+            <h2>Contact details</h2>
+            <p>For news about this booking.</p>
+          </div>
+        </div>
+        <ContactForm value={contact} onChange={onContactChange} showAll={showErrors} real={outboundFlight?.real} />
       </section>
 
       {outboundFlight?.real && (
         <section className="bf26-panel">
           <div className="bf26-panel-head">
-            <span className="bf26-step-no">3</span>
+            <span className="bf26-step-no">4</span>
             <div>
               <h2>Seat, bags, food and insurance</h2>
               <p>Tell us what you'd like. You can skip this.</p>
             </div>
           </div>
-          <TripExtras value={extras} onChange={onExtrasChange || noop} people={people} flights={flights} />
+          <TripExtras value={extras} onChange={onExtrasChange || noop} people={people} flights={flights} cards={Boolean(cabinLook(outboundFlight.cabin))} />
         </section>
       )}
 
@@ -304,7 +284,7 @@ const FlightDetailsPage = ({
 
       <section className="bf26-panel">
         <div className="bf26-panel-head">
-          <span className="bf26-step-no">3</span>
+          <span className="bf26-step-no">4</span>
           <div>
             <h2>Seats</h2>
             <p>Sit together, or pick the window. Up to {people} seat{people > 1 ? "s" : ""}.</p>
@@ -320,7 +300,7 @@ const FlightDetailsPage = ({
 
       <section className="bf26-panel">
         <div className="bf26-panel-head">
-          <span className="bf26-step-no">4</span>
+          <span className="bf26-step-no">5</span>
           <div>
             <h2>Travel protection</h2>
             <p>Cover for the unexpected. You can skip this.</p>
