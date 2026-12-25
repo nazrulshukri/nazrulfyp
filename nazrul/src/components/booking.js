@@ -15,6 +15,7 @@ import { localDate, validateSearch } from "../lib/searchValidation";
 import { airportMeta } from "../lib/travelMeta";
 import { PlacePicker, DateRangeFields, TravellersPicker } from "./searchControls";
 import { WORLD_AIRPORTS } from "../lib/airports";
+import { CABINS } from "../lib/cabins";
 
 // Values stay identical to the strings the results pages already understand.
 export const AIRPORTS = WORLD_AIRPORTS;
@@ -55,6 +56,7 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
   const [destination, setDestination] = useState("");
   const [departureDate, setDepartureDate] = useState("");
   const [returnDate, setReturnDate] = useState("");
+  const [cabin, setCabin] = useState("Economy");
   const [party, setParty] = useState({ adults: 1, children: 0, infants: 0 });
   const [error, setError] = useState("");
   const { adults, children, infants } = party;
@@ -91,6 +93,7 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
       adults,
       children,
       infants,
+      ...(mode === "flight" || mode === "vacation" ? { cabin } : {}),
     };
     const problem = validateSearch(search);
     if (problem) {
@@ -183,15 +186,24 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
               ))}
             </div>
           )}
-          <span>
-            {mode === "hotel"
-              ? t("Find somewhere to call your own")
-              : mode === "vacation"
-                ? t("Return flights + hotel for the same dates")
-                : mode === "train"
-                  ? t("Standard class")
-                  : t("Economy cabin")}
-          </span>
+          {mode !== "flight" && (
+            <span>
+              {mode === "hotel"
+                ? t("Find somewhere to call your own")
+                : mode === "vacation"
+                  ? t("Return flights + hotel for the same dates")
+                  : t("Standard class")}
+            </span>
+          )}
+          {(mode === "flight" || mode === "vacation") && (
+            <select className="bf26-cabin-select" aria-label={t("Cabin class")} value={cabin} onChange={(e) => setCabin(e.target.value)}>
+              {CABINS.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {t(c.id)}
+                </option>
+              ))}
+            </select>
+          )}
           <TravellersPicker
             value={party}
             onChange={setParty}

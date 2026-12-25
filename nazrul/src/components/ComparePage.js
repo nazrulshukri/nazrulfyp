@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, BedDouble, Check, Clock, ExternalLink, Info, Loader2, Plane, Search, Sparkles, Star, TrainFront } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
-import { authHeaders } from "../lib/adminAccess";
+import { authHeaders, useAdminRole } from "../lib/adminAccess";
 import { WORLD_AIRPORTS, airportByCode, findAirport } from "../lib/airports";
 import { formatMoney } from "../lib/bookingStorage";
+import { CABINS, cabinOf } from "../lib/cabins";
 import { ECRL_CHECKED, ECRL_FARES, ECRL_TICKETS } from "../lib/ecrl";
 import { otherSites, pickHotel, pickTrip } from "../lib/smartPick";
 import { STATIONS, planJourneys, stationLabel } from "../lib/trainNetwork";
@@ -234,7 +235,7 @@ const SORTS = [
 function Results({ kind, data, search }) {
   const [sort, setSort] = useState("price");
   const [count, setCount] = useState(10);
-  const best = useMemo(() => (kind === "hotel" ? pickHotel : pickTrip)(data.offers), [kind, data]);
+  const best = useMemo(() => (kind === "hotel" ? pickHotel(data.offers) : pickTrip(data.offers, search?.cabin)), [kind, data, search]);
   const sorts = SORTS.filter(([id]) => (kind === "hotel" ? id !== "time" : id !== "rating") && (id !== "time" || data.offers.some((o) => o.minutes)));
   const rows = useMemo(() => [...data.offers].sort((SORTS.find(([id]) => id === sort) || SORTS[0])[2]), [data, sort]);
   if (!best) return null;
@@ -334,10 +335,12 @@ function LiveCompare({ kind, live }) {
   const [from, setFrom] = useState(() => airport("from", "KUL"));
   const [to, setTo] = useState(() => airport("to", ""));
   const [date, setDate] = useState(params.get("date") || day(30));
+  const [cabin, setCabin] = useState(cabinOf(params.get("cabin")).id);
   const [city, setCity] = useState(params.get("city") || "");
   const [checkIn, setCheckIn] = useState(params.get("in") || day(30));
   const [checkOut, setCheckOut] = useState(params.get("out") || day(32));
   const [adults, setAdults] = useState(Math.min(6, Math.max(1, Number(params.get("adults")) || 2)));
+  const admin = useAdminRole("compare");
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -346,9 +349,9 @@ function LiveCompare({ kind, live }) {
   const search = useMemo(
     () =>
       kind === "flight"
-        ? { mode: kind, from: findAirport(from)?.code, to: findAirport(to)?.code, date }
+        ? { mode: kind, from: findAirport(from)?.code, to: findAirport(to)?.code, date, cabin }
         : { mode: kind, city: city.trim(), checkIn, checkOut, adults },
-    [kind, from, to, date, city, checkIn, checkOut, adults],
+    [kind, from, to, date, cabin, city, checkIn, checkOut, adults],
   );
   const complete = kind === "flight" ? search.from && search.to && search.date : search.city && checkIn && checkOut;
 
@@ -382,7 +385,7 @@ function LiveCompare({ kind, live }) {
   const submit = (e) => {
     e.preventDefault();
     if (!signedIn) {
-      const back = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date } : { city, in: checkIn, out: checkOut, adults: String(adults) }) });
+      const back = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin } : { city, in: checkIn, out: checkOut, adults: String(adults) }) });
       navigate("/signin", { state: { from: `/compare?${back}` } });
       return;
     }
@@ -400,6 +403,14 @@ function LiveCompare({ kind, live }) {
               <label>
                 Date
                 <input className="hub-input" type="date" min={day(0)} max={day(325)} value={date} required onChange={(e) => setDate(e.target.value)} />
+              </label>
+              <label>
+                Cabin
+                <select className="hub-input" value={cabin} onChange={(e) => setCabin(e.target.value)}>
+                  {CABINS.map((c) => (
+                    <option key={c.id}>{c.id}</option>
+                  ))}
+                </select>
               </label>
             </>
           ) : (
@@ -442,22 +453,30 @@ function LiveCompare({ kind, live }) {
               </label>
             </>
           )}
-          <button type="submit" className="hub-btn" disabled={busy || live !== true}>
-            {busy ? <Loader2 size={17} className="hub-spin" /> : <Search size={17} />} {signedIn || !live ? "Compare prices" : "Sign in to compare"}
-          </button>
+          {live !== false && (
+            <button type="submit" className="hub-btn" disabled={busy || live !== true}>
+              {busy ? <Loader2 size={17} className="hub-spin" /> : <Search size={17} />} {signedIn || !live ? "Compare prices" : "Sign in to compare"}
+            </button>
+          )}
         </div>
         {live === false && (
           <p className="cp-note" role="status">
             <Info size={15} />
             <span>
-              <strong>Live price comparison opens soon.</strong> For now, you can open the same search on these sites.
+              <strong>Live price comparison opens soon.</strong>{" "}
+              {complete ? "For now, open the same search on these sites:" : `${kind === "flight" ? "Choose where you want to go" : "Type a city"}, and links to the same search on other sites appear here.`}
+              {admin && (
+                <span className="cp-admin">
+                  Only admins see this: the price key isn't set up yet. <Link to="/admin?tab=prices">See the steps</Link>
+                </span>
+              )}
             </span>
           </p>
         )}
         {error && <p className="hub-error" role="alert">{error}</p>}
         {complete && (
-          <p className="cp-others">
-            Same search on:
+          <p className={`cp-others${live === false ? " is-main" : ""}`}>
+            {live !== false && "Same search on:"}
             {otherSites(search).map(([name, url]) => (
               <a key={name} href={url} target="_blank" rel="noopener noreferrer">
                 {name} <ExternalLink size={13} />

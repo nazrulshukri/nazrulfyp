@@ -1,7 +1,7 @@
 // Live travel data for the Track page.
 //   GET /live/trains         KTM trains now (data.gov.my GTFS-Realtime, no key)
 //   GET /live/flights        aircraft over Malaysia now (OpenSky, or adsb.lol as backup; no key)
-//   GET /live/flight-status  ?flight=MH370 (AviationStack, needs AVIATIONSTACK_KEY)
+//   GET /live/flight-status  ?flight=MH4 (AviationStack, needs AVIATIONSTACK_KEY)
 const express = require("express");
 const GtfsRealtime = require("gtfs-realtime-bindings");
 
@@ -227,7 +227,7 @@ const STATUS_LABELS = {
 router.get("/flight-status", async (req, res) => {
   const flight = String(req.query.flight || "").replace(/\s+/g, "").toUpperCase();
   if (!/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(flight)) {
-    return res.status(400).json({ message: "Enter a flight number like MH370 or AK6100." });
+    return res.status(400).json({ message: "Enter a flight number like MH4 or AK6100." });
   }
   const key = process.env.AVIATIONSTACK_KEY;
   if (!key) {

@@ -380,6 +380,14 @@ const fr = {
   "Showing the first {count}. Type more letters to narrow it down.": "Les {count} premiers sont affichés. Tapez plus de lettres pour préciser.",
   "Compare": "Comparer",
   "Compare real prices from other sites": "Comparer les vrais prix d’autres sites",
+  "Cabin class": "Classe de cabine",
+  "Premium Economy": "Premium Economy",
+  "Business": "Affaires",
+  "First": "Première",
+  "14 kg cabin": "14 kg en cabine",
+  "35 kg checked": "35 kg en soute",
+  "40 kg checked": "40 kg en soute",
+  "50 kg checked": "50 kg en soute",
 };
 
 export default fr;

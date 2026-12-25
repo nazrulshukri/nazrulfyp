@@ -34,7 +34,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 1,
       airline: 'Malaysia Airlines',
-      flightNumber: 'A350',
+      flightNumber: 'MH3',
       departure: returnDate + 'T10:00:00',
       arrival: calculateArrivalTime(returnDate + 'T10:00:00', 13),
       price: pricePerPerson['Malaysia Airlines'],
@@ -56,7 +56,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 3,
       airline: 'Qatar',
-      flightNumber: 'A330',
+      flightNumber: 'QR5002',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 18),
       price: pricePerPerson['Qatar'],
@@ -67,7 +67,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 4,
       airline: 'Emirates',
-      flightNumber: 'A350-900',
+      flightNumber: 'EK457',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 14),
       price: pricePerPerson['Emirates'],
@@ -89,7 +89,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 6,
       airline: 'Korean Airline',
-      flightNumber: 'Boeing 747',
+      flightNumber: 'KE908',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 17),
       price: pricePerPerson['Korean Airline'],
@@ -100,7 +100,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 7,
       airline: 'Air India',
-      flightNumber: 'AI 737 Max',
+      flightNumber: 'AI112',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 18),
       price: pricePerPerson['Air India'],
@@ -111,7 +111,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 8,
       airline: 'Etihad',
-      flightNumber: 'EY 418',
+      flightNumber: 'EY418',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 19),
       price: pricePerPerson['Etihad'],
@@ -122,7 +122,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 9,
       airline: 'Turkish Airlines',
-      flightNumber: 'TA 450',
+      flightNumber: 'TK1450',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 14),
       price: pricePerPerson['Turkish Airlines'],
@@ -133,7 +133,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 10,
       airline: 'Singapore Airlines',
-      flightNumber: 'QR5001',
+      flightNumber: 'SQ104',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 15),
       price: pricePerPerson['Singapore Airlines'],
@@ -144,7 +144,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 11,
       airline: 'Oman Air',
-      flightNumber: 'QR5001',
+      flightNumber: 'WY102',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 16),
       price: pricePerPerson['Oman Air'],
@@ -155,7 +155,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 12,
       airline: 'Biman Bangladesh Airlines',
-      flightNumber: 'QR5001',
+      flightNumber: 'BG202',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 20),
       price: pricePerPerson['Biman Bangladesh Airlines'],
@@ -166,7 +166,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 13,
       airline: 'Kuwait Airways',
-      flightNumber: 'QR5001',
+      flightNumber: 'KU104',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 15),
       price: pricePerPerson['Kuwait Airways'],
@@ -177,7 +177,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 14,
       airline: 'Thai Airways',
-      flightNumber: 'QR5001',
+      flightNumber: 'TG911',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 17),
       price: pricePerPerson['Thai Airways'],
@@ -188,7 +188,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 15,
       airline: 'Emirates Airline',
-      flightNumber: 'QR5001',
+      flightNumber: 'EK459',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 18),
       price: pricePerPerson['Emirates1'],
@@ -199,7 +199,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 16,
       airline: 'Malaysia Airlines',
-      flightNumber: 'Boeing 777',
+      flightNumber: 'MH5',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 13),
       price: pricePerPerson['Malaysia Airlines1'],
@@ -210,7 +210,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 17,
       airline: 'Finnair',
-      flightNumber: 'ATR 72',
+      flightNumber: 'AY141',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 16),
       price: pricePerPerson['Finnair'],
@@ -221,7 +221,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 18,
       airline: 'China southern Airlines',
-      flightNumber: 'B737',
+      flightNumber: 'CZ304',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 17),
       price: pricePerPerson['China southern Airlines'],
@@ -232,7 +232,7 @@ export const generateMockReturnFlights1 = (departureDate, returnDate, origin, de
     {
       id: 19,
       airline: 'KLM Royal Dutch Airlines',
-      flightNumber: 'A321 NEO',
+      flightNumber: 'KL809',
       departure: returnDate + 'T20:00:00',
       arrival: calculateArrivalTime(returnDate + 'T20:00:00', 18),
       price: pricePerPerson['KLM Royal Dutch Airlines'],

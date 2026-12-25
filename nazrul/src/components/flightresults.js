@@ -31,6 +31,7 @@ import { generateMockReturnFlights1 } from "../mockdata/returnlondon";
 import { validateSearch, localDate } from "../lib/searchValidation";
 import { formatMoney } from "../lib/bookingStorage";
 import { fitFlightsToRoute } from "../lib/airports";
+import { CABINS, cabinFare, cabinOf, inCabin } from "../lib/cabins";
 import {
   airlineMeta,
   airportMeta,
@@ -128,8 +129,9 @@ export default function FlightResults({ returnLeg = false }) {
   const [expanded, setExpanded] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const people = Number(params?.people) || 1;
+  const cabin = cabinOf(params?.cabin);
 
-  const flights = useMemo(() => {
+  const economy = useMemo(() => {
     if (
       !params ||
       validateSearch({
@@ -153,6 +155,7 @@ export default function FlightResults({ returnLeg = false }) {
       params.destination,
     );
   }, [params, returnLeg, people]);
+  const flights = useMemo(() => inCabin(economy, cabin.id), [economy, cabin.id]);
 
   const stats = useMemo(() => {
     if (!flights.length) return null;
@@ -223,6 +226,12 @@ export default function FlightResults({ returnLeg = false }) {
     navigate(pathname, { replace: true, state: { ...state, flightParams: next } });
   }
 
+  function changeCabin(id) {
+    const next = { ...params, cabin: id };
+    if (!returnLeg) localStorage.setItem("flightParams", JSON.stringify(next));
+    navigate(pathname, { replace: true, state: { ...state, flightParams: next } });
+  }
+
   function select(flight) {
     if (!returnLeg && params.tripType === "return") {
       navigate("/return", {
@@ -286,7 +295,7 @@ export default function FlightResults({ returnLeg = false }) {
           tripType={params.tripType}
         />
       </div>
-      <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}`}>
+      <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}&cabin=${encodeURIComponent(cabin.id)}`}>
         <Search size={16} /> {t("Compare real prices from other sites")}
       </Link>
 
@@ -317,7 +326,7 @@ export default function FlightResults({ returnLeg = false }) {
             <span>
               <Users size={15} /> {people} {people === 1 ? "traveller" : "travellers"}
             </span>
-            <span>{t("Economy")}</span>
+            <span>{t(cabin.id)}</span>
             <span>{params.tripType === "return" ? "Round trip" : "One way"}</span>
           </p>
         </div>
@@ -332,7 +341,7 @@ export default function FlightResults({ returnLeg = false }) {
                     {time(outbound.departure)} – {time(outbound.arrival)}
                   </strong>
                   <small>
-                    {outbound.airline} · {formatDay(outbound.departure)}
+                    {outbound.airline} · {formatDay(outbound.departure)} · {t(cabinOf(outbound.cabin).id)}
                   </small>
                 </span>
               </div>
@@ -372,6 +381,21 @@ export default function FlightResults({ returnLeg = false }) {
           </Link>
         </div>
       )}
+
+      <div className="bf26-cabins" role="group" aria-label={t("Cabin class")}>
+        {CABINS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={c.id === cabin.id}
+            className={c.id === cabin.id ? "is-active" : ""}
+            onClick={() => c.id !== cabin.id && changeCabin(c.id)}
+          >
+            <strong>{t(c.id)}</strong>
+            <small>{formatMoney(cabinFare(Math.min(...economy.map((f) => f.price)), c.id)).replace(".00", "")}</small>
+          </button>
+        ))}
+      </div>
 
       <nav className="bf26-datestrip" aria-label={t("Nearby dates")}>
         {dates.map((date) => {
@@ -572,7 +596,7 @@ export default function FlightResults({ returnLeg = false }) {
                     <AirlineBadge name={flight.airline} />
                     <span>
                       <strong>{flight.airline}</strong>
-                      <small>{flight.flightNumber} · Economy</small>
+                      <small>{flight.flightNumber} · {t(cabin.id)}</small>
                     </span>
                   </div>
 
@@ -629,10 +653,10 @@ export default function FlightResults({ returnLeg = false }) {
                   onClick={() => setExpanded(open ? null : flight.id)}
                 >
                   <span>
-                    <Briefcase size={14} /> {t("7 kg cabin")}
+                    <Briefcase size={14} /> {t(cabin.cabinBag)}
                   </span>
                   <span>
-                    <Luggage size={14} /> {t("30 kg checked")}
+                    <Luggage size={14} /> {t(cabin.checked)}
                   </span>
                   <span className="bf26-hide-sm">
                     <Utensils size={14} /> {t("Meal")}

@@ -7895,3 +7895,60 @@ html[data-theme="dark"] body {
     gap: 17px;
   }
 }
+
+/* Cabin class: on the home search and above the flight results */
+.bf26-cabin-select {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 999px;
+  background: var(--bf26-soft);
+  color: var(--bf26-ink);
+  font: 600 13px var(--bf26-font);
+}
+.bf26-cabins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0 0;
+}
+.bf26-cabins button {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 16px;
+  background: var(--bf26-card);
+  color: var(--bf26-ink);
+  text-align: left;
+}
+.bf26-cabins strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.bf26-cabins small {
+  font-size: 12px;
+  color: var(--bf26-muted);
+}
+.bf26-cabins button:hover {
+  border-color: #b2c4d3;
+}
+.bf26-cabins button.is-active {
+  border-color: var(--bf26-forest);
+  background: var(--bf26-forest);
+  color: #fff;
+}
+.bf26-cabins button.is-active small {
+  color: #fff;
+}
+.dark-mode .bf26-tags .is-sky {
+  color: #a9d2ff;
+}
+@media (max-width: 760px) {
+  .bf26-cabins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bf26-cabin-select {
+    font-size: 16px;
+  }
+}

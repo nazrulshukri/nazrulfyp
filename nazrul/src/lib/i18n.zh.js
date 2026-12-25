@@ -401,6 +401,14 @@ const zh = {
   "Showing the first {count}. Type more letters to narrow it down.": "仅显示前 {count} 个，请输入更多字母以缩小范围。",
   "Compare": "比价",
   "Compare real prices from other sites": "比较其他网站的真实价格",
+  "Cabin class": "舱位",
+  "Premium Economy": "超级经济舱",
+  "Business": "商务舱",
+  "First": "头等舱",
+  "14 kg cabin": "14公斤手提",
+  "35 kg checked": "35公斤托运",
+  "40 kg checked": "40公斤托运",
+  "50 kg checked": "50公斤托运",
 };
 
 export default zh;

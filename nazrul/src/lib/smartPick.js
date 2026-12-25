@@ -1,12 +1,15 @@
+import { cabinOf } from "./cabins";
+
 // Chooses the best offer, not just the cheapest one. Everything that makes a
 // trip worse is turned into ringgit and added to the price; the lowest wins.
 // The amounts grow with the ticket: nobody pays RM 25 to save an hour on a
-// RM 38 train, but many do on a RM 1,600 flight.
+// RM 38 train, but many do on a RM 1,600 flight. In dearer cabins the upper
+// limits (`scale`) rise too, so the choice is as careful there as in Economy.
 const share = (price, part, low, high) => Math.min(high, Math.max(low, price * part));
-const costs = (price) => ({
-  hour: share(price, 0.15, 8, 30), // one extra hour of travelling
-  stop: share(price, 0.15, 10, 80), // one change of plane or train
-  night: share(price, 0.1, 8, 50), // leaving between midnight and 5 am
+const costs = (price, scale) => ({
+  hour: share(price, 0.15, 8, 30 * scale), // one extra hour of travelling
+  stop: share(price, 0.15, 10, 80 * scale), // one change of plane or train
+  night: share(price, 0.1, 8, 50 * scale), // leaving between midnight and 5 am
 });
 
 const hourOf = (time) => {
@@ -24,12 +27,12 @@ const typical = (offers) => {
 };
 
 /** Flights or trains: { pick, cheapest, fastest, reasons, below } or null. */
-export function pickTrip(offers) {
+export function pickTrip(offers, cabin) {
   if (!offers || !offers.length) return null;
   const timed = offers.filter((o) => o.minutes);
   const fastest = timed.length ? minBy(timed, (o) => o.minutes) : null;
   const cheapest = minBy(offers, (o) => o.price);
-  const cost = costs(cheapest.price);
+  const cost = costs(cheapest.price, cabinOf(cabin).fare);
   const score = (o) =>
     o.price + (fastest && o.minutes ? ((o.minutes - fastest.minutes) / 60) * cost.hour : 0) + (o.stops || 0) * cost.stop + (isNight(o) ? cost.night : 0);
   const pick = minBy(offers, score);
@@ -82,9 +85,10 @@ export function otherSites(s) {
   const q = encodeURIComponent;
   if (s.mode === "flight") {
     const short = s.date.slice(2).replace(/-/g, "");
+    const cabin = s.cabin && s.cabin !== "Economy" ? s.cabin.toLowerCase() : "";
     return [
-      ["Skyscanner", `https://www.skyscanner.com/transport/flights/${s.from.toLowerCase()}/${s.to.toLowerCase()}/${short}/`],
-      ["Google Flights", `https://www.google.com/travel/flights?q=${q(`One way flights from ${s.from} to ${s.to} on ${s.date}`)}`],
+      ["Skyscanner", `https://www.skyscanner.com/transport/flights/${s.from.toLowerCase()}/${s.to.toLowerCase()}/${short}/${cabin && `?cabinclass=${cabin.replace(" ", "")}`}`],
+      ["Google Flights", `https://www.google.com/travel/flights?q=${q(`One way flights from ${s.from} to ${s.to} on ${s.date}${cabin && ` ${cabin} class`}`)}`],
     ];
   }
   return [

@@ -26,7 +26,7 @@ export const generateMockFlights = (departureDate, returnDate, origin, destinati
     {
       id: 1,
       airline: 'Malaysia Airlines',
-      flightNumber: 'MH360',
+      flightNumber: 'MH4',
       departure: departureDate + 'T10:00:00',
       arrival: calculateArrivalTime(departureDate + 'T10:00:00', 7), // 7-hour flight
       price: pricePerPerson['Malaysia Airlines'],
@@ -136,7 +136,7 @@ export const generateMockFlights = (departureDate, returnDate, origin, destinati
     {
       id: 11,
       airline: 'All Nippon Airways',
-      flightNumber: 'A380',
+      flightNumber: 'NH886',
       departure: departureDate + 'T08:00:00',
       arrival: calculateArrivalTime(departureDate + 'T08:00:00', 15), // 15-hour flight
       price: pricePerPerson['All Nippon Airways'],

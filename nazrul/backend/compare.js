@@ -1,6 +1,6 @@
 // Compares real prices from many booking sites for travellers.
 //   GET  /compare/status          { live }: whether real prices are switched on
-//   POST /compare/flights         one-way flights for one adult { from, to, date }
+//   POST /compare/flights         one-way flights for one adult { from, to, date, cabin }
 //   POST /compare/flights/sellers which sites sell one of those flights, with prices
 //   POST /compare/hotels          hotels { city, checkIn, checkOut, adults }
 //   POST /compare/hotels/sellers  which sites sell one of those hotels, with prices
@@ -181,15 +181,20 @@ const readHotelSellers = (nights) => (body) => {
   return { data: { sellers, link: https(body.link) } };
 };
 
+// Google Flights numbers for the cabins the site offers (src/lib/cabins.js).
+const CABINS = { Economy: "1", "Premium Economy": "2", Business: "3", First: "4" };
+
 function flightSearch(b) {
   const from = String(b.from || "").toUpperCase();
   const to = String(b.to || "").toUpperCase();
   if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) throw new Refused(400, "Choose both airports from the list.");
   if (from === to) throw new Refused(400, "Choose two different airports.");
   const date = dateOf(b.date, "a date");
+  const cabin = b.cabin === undefined ? "Economy" : b.cabin;
+  if (typeof cabin !== "string" || !Object.prototype.hasOwnProperty.call(CABINS, cabin)) throw new Refused(400, "Choose a cabin from the list.");
   return {
-    key: `flight:${from}-${to}:${date}`,
-    params: { engine: "google_flights", type: "2", departure_id: from, arrival_id: to, outbound_date: date, adults: "1" },
+    key: `flight:${from}-${to}:${date}:${CABINS[cabin]}`,
+    params: { engine: "google_flights", type: "2", departure_id: from, arrival_id: to, outbound_date: date, adults: "1", travel_class: CABINS[cabin] },
   };
 }
 function hotelSearch(b) {

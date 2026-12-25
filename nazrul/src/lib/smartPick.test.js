@@ -18,6 +18,12 @@ test("says what is wrong with the cheapest one", () => {
   expect(pickTrip([f("slow", 1610, 1505, 1, "2027-03-01 02:15"), f("direct", 1842, 845, 0)]).but).toEqual(["takes 11 h longer", "has 1 more stop", "leaves in the middle of the night"]);
 });
 
+test("a long detour is not the best choice in Business either", () => {
+  const offers = [f("slow", 4830, 1505, 1, "2027-03-01 02:15"), f("direct", 5526, 845, 0)];
+  expect(pickTrip(offers, "Business").pick.id).toBe("direct");
+  expect(pickTrip([f("stop", 5000, 900, 1), f("direct", 9500, 845, 0)], "Business").pick.id).toBe("stop");
+});
+
 test("a big saving still wins", () => {
   expect(pickTrip([f("stop", 600, 700, 1), f("direct", 2000, 420, 0)]).pick.id).toBe("stop");
 });
