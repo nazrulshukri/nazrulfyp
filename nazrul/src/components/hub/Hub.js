@@ -159,6 +159,7 @@ export default function Hub() {
                 </span>
               )}
             </h1>
+            {p?.handle && <p className="hub-handle">@{p.handle}</p>}
             {p && (
               <p className="hub-hero-meta">
                 {p.profession && (
@@ -221,7 +222,7 @@ export default function Hub() {
         {tab === "profile" && p && <ProfileTab profile={p} onSaved={(np) => setMe((m) => ({ ...m, profile: np }))} />}
         {tab === "media" && <GalleryTab me={p} onChange={load} />}
         {tab === "messages" && <MessagesTab onUnreadChange={setUnread} />}
-        {tab === "friends" && <FriendsTab onChange={load} />}
+        {tab === "friends" && <FriendsTab me={p} onSaved={(np) => setMe((m) => ({ ...m, profile: np }))} onChange={load} />}
         {tab === "trips" && <TripsTab onChange={load} />}
         {tab === "bookings" && (
           <div className="hub-bookings">

@@ -53,6 +53,7 @@ const ProfileSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     name: { type: String, trim: true, maxlength: 80 },
+    handle: { type: String, lowercase: true, unique: true, sparse: true }, // the @id friends add you by
     avatar: {
       kind: { type: String, enum: ["character", "photo"], default: "character" },
       character: { type: String, default: "traveller" },
@@ -174,7 +175,47 @@ const listOf = (arr, keys, max = 10) =>
     .map((row) => Object.fromEntries(keys.map((k) => [k, clip(row && row[k], 80) || ""])))
     .filter((row) => Object.values(row).some(Boolean));
 
-async function myProfile(email) {
+/* @ids: 3-20 letters, numbers or underscores, starting with a letter. */
+const HANDLE_RE = /^[a-z][a-z0-9_]{2,19}$/;
+const RESERVED = ["admin", "administrator", "bookingflex", "flexi", "support", "help", "official", "staff", "team", "system"];
+const plainHandle = (value) => String(value || "").trim().toLowerCase().replace(/^@/, "");
+
+// Everyone gets an @id from their name; a number is added when it's taken.
+// Never built from the email address, which stays private.
+async function ensureHandle(p) {
+  if (!p || p.handle) return p;
+  const fromEmail = p.name === p.email.split("@")[0];
+  const letters = (fromEmail ? "" : String(p.name || ""))
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .replace(/^[0-9]+/, "")
+    .slice(0, 20);
+  const usable = HANDLE_RE.test(letters) && !RESERVED.includes(letters);
+  const base = usable ? letters : "traveller";
+  for (let i = usable ? 0 : 1; i < 10; i += 1) {
+    const handle = i === 0 ? base : `${base.slice(0, 14)}${crypto.randomInt(10, 999999)}`;
+    try {
+      const saved = await Profile.findOneAndUpdate({ _id: p._id, handle: { $exists: false } }, { $set: { handle } }, { new: true }).lean();
+      return saved || (await Profile.findById(p._id).lean());
+    } catch (error) {
+      if (!error || error.code !== 11000) throw error;
+    }
+  }
+  return p;
+}
+
+// Turns "@id" (or an email) from a request into the person's email.
+async function emailOf(value) {
+  const text = String(value || "").trim().toLowerCase();
+  if (!text.startsWith("@")) return text;
+  const p = await Profile.findOne({ handle: plainHandle(text) }).select("email").lean();
+  return p ? p.email : null;
+}
+
+const myProfile = async (email) => ensureHandle(await loadProfile(email));
+
+async function loadProfile(email) {
   const existing = await Profile.findOne({ email }).lean();
   if (existing) return existing;
   const User = mongoose.models.User;
@@ -207,6 +248,7 @@ function publicView(p, { self, friend }) {
   const out = {
     email: self || friend ? p.email : undefined,
     name: p.name,
+    handle: p.handle,
     avatar: p.avatar,
     cover: p.cover,
     coverPhoto: p.coverPhoto,
@@ -240,7 +282,15 @@ const cards = async (emails) => {
     profession: by[email] && by[email].profession,
     mood: by[email] && by[email].mood,
     country: by[email] && by[email].country,
+    handle: by[email] && by[email].handle,
   }));
+};
+
+// People who aren't friends yet are shown by @id, without their email.
+const pendingCards = async (emails) => {
+  const profiles = await Profile.find({ email: { $in: emails }, handle: { $exists: false } }).lean();
+  await Promise.all(profiles.map(ensureHandle));
+  return (await cards(emails)).map((c) => (c.handle ? { ...c, email: undefined, id: `@${c.handle}` } : { ...c, id: c.email }));
 };
 
 /* ---------- Profile ---------- */
@@ -311,14 +361,29 @@ router.put("/me", async (req, res) => {
       update.avatar = { kind: "character", character: clip(a.character, 30) || "traveller" };
     }
   }
+  if ("handle" in b) {
+    const handle = plainHandle(b.handle);
+    if (!HANDLE_RE.test(handle)) return res.status(400).json({ message: "Use 3 to 20 letters, numbers or underscores, starting with a letter." });
+    const mine = await myProfile(req.user.email);
+    if (handle !== mine.handle && (RESERVED.includes(handle) || (await Profile.exists({ handle })))) {
+      return res.status(409).json({ message: `@${handle} is taken. Try another one.` });
+    }
+    update.handle = handle;
+  }
   await myProfile(req.user.email);
-  const p = await Profile.findOneAndUpdate({ email: req.user.email }, { $set: update }, { new: true, runValidators: true }).lean();
+  let p;
+  try {
+    p = await Profile.findOneAndUpdate({ email: req.user.email }, { $set: update }, { new: true, runValidators: true }).lean();
+  } catch (error) {
+    if (error && error.code === 11000 && update.handle) return res.status(409).json({ message: `@${update.handle} is taken. Try another one.` });
+    throw error;
+  }
   res.json({ profile: publicView(p, { self: true }) });
 });
 
 router.get("/people/:email", async (req, res) => {
-  const email = String(req.params.email).toLowerCase();
-  const p = await Profile.findOne({ email }).lean();
+  const email = await emailOf(req.params.email);
+  const p = email && (await Profile.findOne({ email }).lean());
   if (!p) return res.status(404).json({ message: "No profile found." });
   const self = email === req.user.email;
   const friend = !self && (await areFriends(req.user.email, email));
@@ -336,8 +401,8 @@ router.get("/friends", async (req, res) => {
   ]);
   res.json({
     friends: await cards(friends),
-    incoming: await cards(incoming.map((r) => r.from)),
-    outgoing: await cards(outgoing.map((r) => r.to)),
+    incoming: await pendingCards(incoming.map((r) => r.from)),
+    outgoing: await pendingCards(outgoing.map((r) => r.to)),
   });
 });
 
@@ -347,9 +412,16 @@ const appUrl = (req) =>
 
 router.post("/friends", async (req, res) => {
   const me = req.user.email;
-  const email = String((req.body || {}).email || "").trim().toLowerCase();
-  if (!EMAIL_RE.test(email)) return res.status(400).json({ message: "Enter a valid email address." });
-  if (email === me) return res.status(400).json({ message: "That's your own email." });
+  const body = req.body || {};
+  const typed = String(body.to || body.email || "").trim().toLowerCase();
+  let email = typed;
+  if (!EMAIL_RE.test(typed)) {
+    const handle = plainHandle(typed);
+    if (!HANDLE_RE.test(handle)) return res.status(400).json({ message: "Enter an ID like @nazrul, or an email address." });
+    email = await emailOf(`@${handle}`);
+    if (!email) return res.status(404).json({ message: `Nobody has the ID @${handle}. Check the spelling with your friend.` });
+  }
+  if (email === me) return res.status(400).json({ message: "That's you! Enter a friend's ID." });
   if (await areFriends(me, email)) return res.status(409).json({ message: "You're already friends." });
 
   const User = mongoose.models.User;
@@ -390,7 +462,7 @@ router.post("/friends", async (req, res) => {
 });
 
 router.post("/friends/:email/accept", async (req, res) => {
-  const r = await Friend.findOne({ from: String(req.params.email).toLowerCase(), to: req.user.email, status: "pending" });
+  const r = await Friend.findOne({ from: String(await emailOf(req.params.email)), to: req.user.email, status: "pending" });
   if (!r) return res.status(404).json({ message: "No request from that person." });
   r.status = "accepted";
   await r.save();
@@ -398,7 +470,7 @@ router.post("/friends/:email/accept", async (req, res) => {
 });
 
 router.delete("/friends/:email", async (req, res) => {
-  const other = String(req.params.email).toLowerCase();
+  const other = String(await emailOf(req.params.email));
   const me = req.user.email;
   const { deletedCount } = await Friend.deleteMany({ $or: [{ from: me, to: other }, { from: other, to: me }] });
   res.json({ removed: deletedCount > 0 });
