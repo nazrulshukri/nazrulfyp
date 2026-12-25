@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Link2, Loader2, Mail, UserMinus, UserPlus, X } from "lucide-react";
+import { AtSign, Check, Copy, Link2, Loader2, Pencil, UserMinus, UserPlus, X } from "lucide-react";
 import Avatar from "./Avatar";
 import GalleryTab from "./GalleryTab";
 import { RELATIONSHIPS, api } from "../../lib/social";
@@ -43,6 +43,7 @@ function FriendProfile({ email, onClose }) {
                     </span>
                   )}
                 </h2>
+                {p.handle && <p className="hub-handle">@{p.handle}</p>}
                 <p className="hub-muted">{[p.profession, p.location].filter(Boolean).join(" · ")}</p>
                 {p.mood?.emoji && (
                   <p className="hub-feeling">
@@ -107,7 +108,7 @@ function PersonRow({ person, children, onOpen }) {
           </strong>
           <small>
             {person.mood?.emoji ? `${person.mood.emoji} ` : ""}
-            {person.profession || person.email}
+            {person.handle ? `@${person.handle}` : person.profession || person.email}
           </small>
         </span>
       </button>
@@ -116,10 +117,82 @@ function PersonRow({ person, children, onOpen }) {
   );
 }
 
-/** Add friends by email, share an invite link, answer requests. */
-export default function FriendsTab({ onChange }) {
+/** Your own @id: copy it for friends, or change it. */
+function MyId({ me, onSaved }) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  if (!me?.handle) return null;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(`@${me.handle}`);
+      setMsg({ text: "Copied. Send it to your friends." });
+    } catch {
+      setMsg({ text: `Your ID is @${me.handle}` });
+    }
+  }
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { profile } = await api("/me", { method: "PUT", body: { handle: value } });
+      onSaved(profile);
+      setEditing(false);
+      setMsg({ text: `Your ID is now @${profile.handle}.` });
+    } catch (err) {
+      setMsg({ error: true, text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="hub-card">
+      <div className="hub-card-head">
+        <h2>
+          <AtSign size={18} /> Your ID
+        </h2>
+      </div>
+      {editing ? (
+        <form className="hub-inline" onSubmit={save}>
+          <input className="hub-input" value={value} maxLength={21} aria-label="Your new ID" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus onFocus={(e) => e.target.select()} onChange={(e) => setValue(e.target.value)} />
+          <button type="submit" className="hub-btn" disabled={busy}>
+            {busy ? <Loader2 size={16} className="hub-spin" /> : <Check size={16} />} Save
+          </button>
+          <button type="button" className="hub-btn hub-btn-ghost" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+        </form>
+      ) : (
+        <div className="hub-my-id">
+          <strong>@{me.handle}</strong>
+          <button type="button" className="hub-btn hub-btn-ghost" onClick={copy}>
+            <Copy size={15} /> Copy
+          </button>
+          <button
+            type="button"
+            className="hub-btn hub-btn-ghost"
+            onClick={() => {
+              setValue(`@${me.handle}`);
+              setMsg(null);
+              setEditing(true);
+            }}
+          >
+            <Pencil size={15} /> Change
+          </button>
+        </div>
+      )}
+      {msg && <p className={msg.error ? "hub-error" : "hub-notice"}>{msg.text}</p>}
+    </section>
+  );
+}
+
+/** Add friends by @id or email, share an invite link, answer requests. */
+export default function FriendsTab({ me, onSaved, onChange }) {
   const [data, setData] = useState(null);
-  const [email, setEmail] = useState("");
+  const [who, setWho] = useState("");
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState(null);
@@ -145,8 +218,10 @@ export default function FriendsTab({ onChange }) {
       if (text) setMsg({ text });
       await load();
       onChange && onChange();
+      return true;
     } catch (e) {
       setMsg({ error: true, text: e.message });
+      return false;
     } finally {
       setBusy(false);
     }
@@ -154,10 +229,10 @@ export default function FriendsTab({ onChange }) {
 
   async function add(e) {
     e.preventDefault();
-    const to = email.trim();
+    const to = who.trim();
     if (!to) return;
-    await act(
-      () => api("/friends", { method: "POST", body: { email: to } }),
+    const sent = await act(
+      () => api("/friends", { method: "POST", body: { to } }),
       (r) =>
         r.status === "accepted"
           ? `You and ${to} are now friends.`
@@ -167,7 +242,7 @@ export default function FriendsTab({ onChange }) {
               ? `${to} isn't on BookingFlex yet, so we emailed them an invite.`
               : `${to} isn't on BookingFlex yet. Share this invite link with them: ${r.link}`,
     );
-    setEmail("");
+    if (sent) setWho(""); // keep a mistyped ID so it can be corrected
   }
 
   async function makeLink() {
@@ -187,16 +262,17 @@ export default function FriendsTab({ onChange }) {
 
   return (
     <div className="hub-friends">
+      <MyId me={me} onSaved={onSaved} />
       <section className="hub-card">
         <div className="hub-card-head">
           <h2>
-            <UserPlus size={18} /> Invite friends
+            <UserPlus size={18} /> Add friends
           </h2>
         </div>
         <form className="hub-inline" onSubmit={add}>
-          <input className="hub-input" type="email" required value={email} placeholder="Friend's email" aria-label="Friend's email" onChange={(e) => setEmail(e.target.value)} />
+          <input className="hub-input" required value={who} placeholder="Friend's @id or email" aria-label="Friend's ID or email" autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => setWho(e.target.value)} />
           <button type="submit" className="hub-btn" disabled={busy}>
-            {busy ? <Loader2 size={16} className="hub-spin" /> : <Mail size={16} />} Add or invite
+            {busy ? <Loader2 size={16} className="hub-spin" /> : <UserPlus size={16} />} Add friend
           </button>
         </form>
         <div className="hub-invite-link">
@@ -222,11 +298,11 @@ export default function FriendsTab({ onChange }) {
           </div>
           <ul className="hub-people">
             {data.incoming.map((p) => (
-              <PersonRow key={p.email} person={p} onOpen={() => setOpen(p.email)}>
-                <button type="button" className="hub-btn" disabled={busy} onClick={() => act(() => api(`/friends/${encodeURIComponent(p.email)}/accept`, { method: "POST" }), `You and ${p.name} are now friends.`)}>
+              <PersonRow key={p.id} person={p} onOpen={() => setOpen(p.id)}>
+                <button type="button" className="hub-btn" disabled={busy} onClick={() => act(() => api(`/friends/${encodeURIComponent(p.id)}/accept`, { method: "POST" }), `You and ${p.name} are now friends.`)}>
                   <Check size={15} /> Accept
                 </button>
-                <button type="button" className="hub-btn hub-btn-ghost" disabled={busy} onClick={() => act(() => api(`/friends/${encodeURIComponent(p.email)}`, { method: "DELETE" }), null)}>
+                <button type="button" className="hub-btn hub-btn-ghost" disabled={busy} onClick={() => act(() => api(`/friends/${encodeURIComponent(p.id)}`, { method: "DELETE" }), null)}>
                   Decline
                 </button>
               </PersonRow>
@@ -265,8 +341,8 @@ export default function FriendsTab({ onChange }) {
           </div>
           <ul className="hub-people">
             {data.outgoing.map((p) => (
-              <PersonRow key={p.email} person={p} onOpen={() => {}}>
-                <button type="button" className="hub-btn hub-btn-ghost" disabled={busy} onClick={() => act(() => api(`/friends/${encodeURIComponent(p.email)}`, { method: "DELETE" }), null)}>
+              <PersonRow key={p.id} person={p} onOpen={() => {}}>
+                <button type="button" className="hub-btn hub-btn-ghost" disabled={busy} onClick={() => act(() => api(`/friends/${encodeURIComponent(p.id)}`, { method: "DELETE" }), null)}>
                   Cancel
                 </button>
               </PersonRow>

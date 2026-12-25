@@ -2745,3 +2745,34 @@ span.hub-chip {
 .app.dark-mode .bf26-strength li.is-ok {
   color: #7bdcff;
 }
+
+/* @ids */
+.hub-handle {
+  margin: 2px 0 0;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.hub-my-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.hub-my-id strong {
+  margin-right: 6px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  /* Accept and Decline go under the name instead of over it. */
+  .hub-people:not(.hub-people-grid) .hub-person {
+    flex-wrap: wrap;
+  }
+  .hub-people:not(.hub-people-grid) .hub-person-main {
+    flex: 1 1 100%;
+  }
+}
+.hub-my-id + p,
+.hub-inline + p {
+  margin-top: 12px;
+}
