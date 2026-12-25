@@ -389,7 +389,6 @@ const es = {
   "40 kg checked": "40 kg facturados",
   "50 kg checked": "50 kg facturados",
   "Looking for real prices. This can take up to 20 seconds.": "Buscando precios reales. Puede tardar hasta 20 segundos.",
-  "All airlines": "Todas las aerolíneas",
   "These are sample prices.": "Estos son precios de ejemplo.",
   "Sign in to see real prices": "Inicia sesión para ver precios reales",
   "Show real prices": "Mostrar precios reales",
@@ -402,6 +401,18 @@ const es = {
   "Extra space and lounge access": "Más espacio y acceso a la sala VIP",
   "The most space and privacy": "El máximo espacio y privacidad",
   "{count} travellers, one way · real price": "{count} viajeros, solo ida · precio real",
+  "Best": "Mejor",
+  "Night": "Noche",
+  "2+ stops": "2+ escalas",
+  "{count} stops": "{count} escalas",
+  "per traveller": "por viajero",
+  "total for {count} travellers": "total para {count} viajeros",
+  "from {price}": "desde {price}",
+  "Hide sites": "Ocultar sitios",
+  "Flight details": "Detalles del vuelo",
+  "Hide details": "Ocultar detalles",
+  "Show {count} flights": "Mostrar {count} vuelos",
+  "Show more": "Mostrar más",
 };
 
 export default es;

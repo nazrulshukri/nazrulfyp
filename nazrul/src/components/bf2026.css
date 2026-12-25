@@ -7755,7 +7755,7 @@ html[data-theme="dark"] body {
   }
 }
 /* The chat bubble steps aside while a calendar or list is open. */
-.app:has(.bf26-pop) .bf26-chat-fab {
+.app:has(.bf26-pop, .bf26-filters.is-open) .bf26-chat-fab {
   visibility: hidden;
 }
 
@@ -8026,9 +8026,6 @@ html[data-theme="dark"] body {
   }
   .bf26-choice {
     width: 100%;
-  }
-  .lf-filters .bf26-choice {
-    width: auto;
   }
   .bf26-choice-pop {
     width: 100%;

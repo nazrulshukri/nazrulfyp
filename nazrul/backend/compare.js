@@ -40,6 +40,7 @@ class Refused extends Error {
 const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
 const num = (v) => (Number(v) > 0 ? Number(v) : null);
 const https = (v) => (/^https:\/\//i.test(String(v || "")) ? String(v).slice(0, 4000) : undefined);
+const logoUrl = (v) => (/^https:\/\/www\.gstatic\.com\/flights\/airline_logos\//.test(String(v || "")) ? String(v).slice(0, 200) : undefined);
 const googleUrl = (v) => (/^https:\/\/www\.google\.com\//.test(String(v || "")) ? String(v).slice(0, 4000) : undefined);
 
 function dateOf(value, name) {
@@ -115,12 +116,38 @@ function readFlights(body) {
       minutes: num(f.total_duration),
       stops: legs.length - 1,
       via: (f.layovers || []).map((l) => clip(l.id, 4)).filter(Boolean),
+      legs: legs.map((l) => ({
+        airline: clip(l.airline, 60),
+        no: clip(l.flight_number, 12),
+        logo: logoUrl(l.airline_logo),
+        plane: clip(l.airplane, 40) || undefined,
+        by: clip(l.plane_and_crew_by, 60) || undefined,
+        minutes: num(l.duration),
+        departs: clip(l.departure_airport && l.departure_airport.time, 20),
+        from: clip(l.departure_airport && l.departure_airport.id, 4),
+        fromName: clip(l.departure_airport && l.departure_airport.name, 80),
+        arrives: clip(l.arrival_airport && l.arrival_airport.time, 20),
+        to: clip(l.arrival_airport && l.arrival_airport.id, 4),
+        toName: clip(l.arrival_airport && l.arrival_airport.name, 80),
+      })),
+      waits: (f.layovers || []).map((l) => ({ minutes: num(l.duration), overnight: Boolean(l.overnight) })),
+      co2: f.carbon_emissions && Number.isInteger(f.carbon_emissions.difference_percent) ? f.carbon_emissions.difference_percent : undefined,
+      bags: (Array.isArray(f.extensions) ? f.extensions : []).filter((x) => /bag|carry/i.test(x)).slice(0, 3).map((x) => clip(x, 60)),
       sellers: Boolean(f.booking_token),
     });
   }
   if (!offers.length) throw new Refused(404, "No flights with a price were found for that date.");
   offers.sort((a, b) => a.price - b.price);
-  return { data: { offers: offers.slice(0, 40), link: googleUrl(body.search_metadata && body.search_metadata.google_flights_url) }, tokens };
+  return { data: { offers: offers.slice(0, 150), link: googleUrl(body.search_metadata && body.search_metadata.google_flights_url) }, tokens };
+}
+
+/** Where a seller's own page opens: Google passes the traveller on, usually from a form it has signed. */
+function sellerPage(request) {
+  const url = request && googleUrl(request.url);
+  if (!url || !url.startsWith("https://www.google.com/travel/clk")) return {};
+  if (!request.post_data) return { link: url };
+  const form = String(request.post_data);
+  return form.length <= 8000 && /^[\w%=&.+~*-]+$/.test(form) ? { go: { url, form } } : {};
 }
 
 function readFlightSellers(body) {
@@ -130,7 +157,7 @@ function readFlightSellers(body) {
     const price = s && num(s.price);
     const name = s && clip(s.book_with, 60);
     if (!price || !name || (best.has(name) && best.get(name).price <= price)) continue;
-    best.set(name, { name, price, official: Boolean(s.airline), note: clip(s.option_title, 60) || undefined });
+    best.set(name, { name, price, official: Boolean(s.airline), note: clip(s.option_title, 60) || undefined, bags: (Array.isArray(s.baggage_prices) ? s.baggage_prices : []).slice(0, 3).map((x) => clip(x, 60)), ...sellerPage(s.booking_request) });
   }
   const sellers = [...best.values()].sort((a, b) => a.price - b.price).slice(0, 20);
   if (!sellers.length) throw new Refused(404, "No site shows a price for this flight right now.");
@@ -200,8 +227,8 @@ function flightSearch(b) {
   if (infants > adults) throw new Refused(400, "Each infant needs an adult's lap.");
   const party = { adults: String(adults), ...(children ? { children: String(children) } : {}), ...(infants ? { infants_on_lap: String(infants) } : {}) };
   return {
-    key: `flight:${from}-${to}:${date}:${CABINS[cabin]}:${adults}-${children}-${infants}`,
-    params: { engine: "google_flights", type: "2", departure_id: from, arrival_id: to, outbound_date: date, ...party, travel_class: CABINS[cabin] },
+    key: `flight2:${from}-${to}:${date}:${CABINS[cabin]}:${adults}-${children}-${infants}`,
+    params: { engine: "google_flights", type: "2", departure_id: from, arrival_id: to, outbound_date: date, ...party, travel_class: CABINS[cabin], show_hidden: "true" },
   };
 }
 

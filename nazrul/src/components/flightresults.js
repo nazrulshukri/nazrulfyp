@@ -31,10 +31,10 @@ import { generateMockReturnFlights1 } from "../mockdata/returnlondon";
 import { validateSearch, localDate } from "../lib/searchValidation";
 import { formatMoney } from "../lib/bookingStorage";
 import { fitFlightsToRoute } from "../lib/airports";
+import { AirlineBadge } from "./AirlineBadge";
 import LiveFlights, { useLiveFlights, useLiveStatus } from "./LiveFlights";
 import { CABINS, cabinFare, cabinOf, inCabin } from "../lib/cabins";
 import {
-  airlineMeta,
   airportMeta,
   formatDay,
   shiftDate,
@@ -59,37 +59,14 @@ const minutes = (flight) =>
   Math.round((new Date(flight.arrival) - new Date(flight.departure)) / 60000);
 const hourOf = (flight) => new Date(flight.departure).getHours();
 
+export { AirlineBadge };
+
 const TIME_SLOTS = [
   ["morning", "Morning", "05–12", Sunrise, (h) => h >= 5 && h < 12],
   ["afternoon", "Afternoon", "12–18", Sun, (h) => h >= 12 && h < 18],
   ["evening", "Evening", "18–24", Sunset, (h) => h >= 18],
   ["night", "Night", "00–05", Moon, (h) => h < 5],
 ];
-
-export function AirlineBadge({ name, size = 44 }) {
-  const { code, color, logo } = airlineMeta(name);
-  const [failed, setFailed] = useState(false);
-  if (logo && !failed) {
-    return (
-      <span
-        className="bf26-airline has-logo"
-        style={{ width: size, height: size }}
-        aria-hidden="true"
-      >
-        <img src={logo} alt="" onError={() => setFailed(true)} />
-      </span>
-    );
-  }
-  return (
-    <span
-      className="bf26-airline"
-      style={{ "--airline": color, width: size, height: size }}
-      aria-hidden="true"
-    >
-      {code}
-    </span>
-  );
-}
 
 export function BookingSteps({ current, tripType, steps: custom }) {
   const steps = custom ? [...custom] : ["Search", "Outbound"];

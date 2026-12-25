@@ -9,7 +9,8 @@ import { cabinOf } from "../lib/cabins";
 import { ECRL_CHECKED, ECRL_FARES, ECRL_TICKETS } from "../lib/ecrl";
 import { otherSites, pickHotel, pickTrip } from "../lib/smartPick";
 import { STATIONS, planJourneys, stationLabel } from "../lib/trainNetwork";
-import { AirlineBadge } from "./flightresults";
+import { isNativeApp } from "../lib/native";
+import { AirlineBadge } from "./AirlineBadge";
 import CabinMenu from "./ChoiceMenu";
 import { DateRangeFields, PlacePicker, TravellersPicker } from "./searchControls";
 import "./hub/Hub.css";
@@ -64,7 +65,29 @@ export async function post(path, body) {
 }
 
 /** What each booking site charges for one flight or hotel. */
-function Sellers({ kind, search, offer, onLowest }) {
+/** Opens the seller's own page. Google passes flight buyers on from a form, which the app can't open. */
+function SellerLink({ s }) {
+  const label = { "aria-label": `Book on ${s.name}` };
+  if (s.link)
+    return (
+      <a href={s.link} target="_blank" rel="noopener noreferrer" {...label}>
+        Book <ExternalLink size={13} />
+      </a>
+    );
+  if (!s.go || isNativeApp) return null;
+  return (
+    <form method="post" action={s.go.url} target="_blank" rel="noopener noreferrer">
+      {[...new URLSearchParams(s.go.form)].map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+      <button type="submit" {...label}>
+        Book <ExternalLink size={13} />
+      </button>
+    </form>
+  );
+}
+
+export function Sellers({ kind, search, offer, onLowest }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -89,6 +112,7 @@ function Sellers({ kind, search, offer, onLowest }) {
       </p>
     );
   }
+  const opens = data.sellers.some((s) => s.link || (s.go && !isNativeApp));
   const low = data.sellers[0].price;
   const high = data.sellers[data.sellers.length - 1].price;
   return (
@@ -97,12 +121,12 @@ function Sellers({ kind, search, offer, onLowest }) {
         {data.sellers.length === 1 ? "1 site sells this" : `${data.sellers.length} sites sell this`}
         {high > low && <small>Choosing the cheapest saves up to {formatMoney(high - low)}</small>}
       </h4>
-      <ul className={data.sellers.some((s) => s.link) ? "" : "no-links"}>
+      <ul className={opens ? "" : "no-links"}>
         {data.sellers.map((s, i) => (
           <li key={s.name} className={i === 0 ? "is-best" : ""}>
             <span className="cp-site">
               <strong>{s.name}</strong>
-              <small>{[s.official && "Official site", s.freeCancel && "Free cancellation", s.note].filter(Boolean).join(" · ")}</small>
+              <small>{[s.official && "Official site", s.freeCancel && "Free cancellation", s.note, s.bags?.[0]].filter(Boolean).join(" · ")}</small>
             </span>
             <span className="cp-bar" aria-hidden="true">
               <i style={{ width: `${(s.price / high) * 100}%` }} />
@@ -111,17 +135,13 @@ function Sellers({ kind, search, offer, onLowest }) {
               <strong>{formatMoney(s.price)}</strong>
               <small>{i === 0 ? "Cheapest" : s.price > low ? `+${formatMoney(s.price - low)}` : "Same price"}</small>
             </span>
-            {s.link && (
-              <a href={s.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${s.name}`}>
-                Open <ExternalLink size={13} />
-              </a>
-            )}
+            <SellerLink s={s} />
           </li>
         ))}
       </ul>
       {kind === "flight" && data.link && (
-        <a className="hub-btn" href={data.link} target="_blank" rel="noopener noreferrer">
-          Book with one of these sites <ExternalLink size={15} />
+        <a className={opens ? "hub-btn hub-btn-ghost" : "hub-btn"} href={data.link} target="_blank" rel="noopener noreferrer">
+          {opens ? "See it on Google Flights" : "Book with one of these sites"} <ExternalLink size={15} />
         </a>
       )}
     </div>
@@ -131,7 +151,7 @@ function Sellers({ kind, search, offer, onLowest }) {
 function FlightLine({ o }) {
   return (
     <div className="cp-flight">
-      <AirlineBadge name={o.airlines[0]} size={42} />
+      <AirlineBadge name={o.airlines[0]} size={42} src={o.legs?.[0]?.logo} />
       <span className="cp-main">
         <strong>
           {clock(o.departs)} {o.from} <ArrowRight size={15} /> {clock(o.arrives)} {o.to}
@@ -177,8 +197,7 @@ function TrainLine({ o }) {
 }
 const LINES = { flight: FlightLine, hotel: HotelLine, train: TrainLine };
 
-function SmartPick({ kind, best, search, count, lazy }) {
-  const [open, setOpen] = useState(!lazy);
+function SmartPick({ kind, best, search, count }) {
   const [lowest, setLowest] = useState(null); // the cheapest site, once we know it
   const Line = LINES[kind];
   const o = best.pick;
@@ -221,14 +240,7 @@ function SmartPick({ kind, best, search, count, lazy }) {
           {best.but.length > 1 ? `${best.but.slice(0, -1).join(", ")} and ${best.but[best.but.length - 1]}` : best.but[0]}.
         </p>
       )}
-      {o.sellers &&
-        (open ? (
-          <Sellers kind={kind} search={search} offer={o} onLowest={setLowest} />
-        ) : (
-          <button type="button" className="hub-btn" onClick={() => setOpen(true)}>
-            See which sites sell it <ArrowRight size={16} />
-          </button>
-        ))}
+      {o.sellers && <Sellers kind={kind} search={search} offer={o} onLowest={setLowest} />}
     </section>
   );
 }
@@ -272,7 +284,7 @@ const SORTS = [
 ];
 
 /** The smart pick and every option. `lazy`: only look up sites when asked, to save searches. */
-export function Results({ kind, data, search, lazy = false }) {
+function Results({ kind, data, search }) {
   const [sort, setSort] = useState("price");
   const [count, setCount] = useState(10);
   const best = useMemo(() => (kind === "hotel" ? pickHotel(data.offers) : pickTrip(data.offers, search?.cabin, peopleIn(search))), [kind, data, search]);
@@ -281,7 +293,7 @@ export function Results({ kind, data, search, lazy = false }) {
   if (!best) return null;
   return (
     <>
-      <SmartPick key={best.pick.id} kind={kind} best={best} search={search} count={data.offers.length} lazy={lazy} />
+      <SmartPick key={best.pick.id} kind={kind} best={best} search={search} count={data.offers.length} />
       <section className="hub-card">
         <div className="hub-card-head">
           <h2>All {data.offers.length} options</h2>

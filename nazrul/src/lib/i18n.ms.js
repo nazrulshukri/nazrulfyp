@@ -427,7 +427,6 @@ const ms = {
   "40 kg checked": "40 kg daftar masuk",
   "50 kg checked": "50 kg daftar masuk",
   "Looking for real prices. This can take up to 20 seconds.": "Mencari harga sebenar. Ini boleh mengambil masa sehingga 20 saat.",
-  "All airlines": "Semua syarikat penerbangan",
   "These are sample prices.": "Ini ialah harga contoh.",
   "Sign in to see real prices": "Log masuk untuk melihat harga sebenar",
   "Show real prices": "Tunjukkan harga sebenar",
@@ -440,6 +439,18 @@ const ms = {
   "Extra space and lounge access": "Lebih ruang dan akses lounge",
   "The most space and privacy": "Paling luas dan paling peribadi",
   "{count} travellers, one way · real price": "{count} pengembara, sehala · harga sebenar",
+  "Best": "Terbaik",
+  "Night": "Malam",
+  "2+ stops": "2+ persinggahan",
+  "{count} stops": "{count} persinggahan",
+  "per traveller": "setiap pengembara",
+  "total for {count} travellers": "jumlah untuk {count} pengembara",
+  "from {price}": "dari {price}",
+  "Hide sites": "Sembunyikan laman",
+  "Flight details": "Butiran penerbangan",
+  "Hide details": "Sembunyikan butiran",
+  "Show {count} flights": "Tunjukkan {count} penerbangan",
+  "Show more": "Tunjukkan lagi",
 };
 
 export default ms;

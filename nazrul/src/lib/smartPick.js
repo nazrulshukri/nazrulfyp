@@ -26,7 +26,7 @@ const typical = (offers) => {
   return p[Math.floor(p.length / 2)];
 };
 
-/** Flights or trains: { pick, cheapest, fastest, reasons, below } or null. Prices are for all `people`. */
+/** Flights or trains: { pick, ranked, cheapest, fastest, reasons, below } or null. Prices are for all `people`. */
 export function pickTrip(offers, cabin, people = 1) {
   if (!offers || !offers.length) return null;
   const timed = offers.filter((o) => o.minutes);
@@ -36,6 +36,7 @@ export function pickTrip(offers, cabin, people = 1) {
   const score = (o) =>
     o.price + (fastest && o.minutes ? ((o.minutes - fastest.minutes) / 60) * cost.hour : 0) + (o.stops || 0) * cost.stop + (isNight(o) ? cost.night : 0);
   const pick = minBy(offers, score);
+  const ranked = [...offers].sort((a, b) => score(a) - score(b));
   const reasons = [];
   if (pick.price === cheapest.price) reasons.push("Lowest price");
   if (pick.stops === 0) reasons.push("Direct");
@@ -52,7 +53,7 @@ export function pickTrip(offers, cabin, people = 1) {
   const more = (cheapest.stops || 0) - (pick.stops || 0);
   if (more > 0) but.push(`has ${more} more stop${more > 1 ? "s" : ""}`);
   if (isNight(cheapest) && !isNight(pick)) but.push("leaves in the middle of the night");
-  return { pick, cheapest, fastest, reasons, but, below: Math.max(0, typical(offers) - pick.price), extra: pick.price - cheapest.price };
+  return { pick, ranked, cheapest, fastest, reasons, but, below: Math.max(0, typical(offers) - pick.price), extra: pick.price - cheapest.price };
 }
 
 // A 5.0 from 3 people says less than a 4.5 from 2,000, so ratings with few
