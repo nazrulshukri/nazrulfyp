@@ -526,7 +526,7 @@ export default function AdminDashboard() {
                             {o.title}
                             {o.status === "requested" && (
                               <small className="ad-request">
-                                {[o.startAt && new Date(o.startAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), o.subtitle, o.contact].filter(Boolean).join(" · ")}
+                                {[o.startAt && new Date(o.startAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), o.subtitle, o.contact, o.extras].filter(Boolean).join(" · ")}
                               </small>
                             )}
                           </td>

@@ -30,6 +30,7 @@ const OrderSchema = new mongoose.Schema(
     amountMyr: { type: Number, min: 0, max: 1_000_000, required: true },
     paymentMethod: { type: String, trim: true },
     contact: { type: String, trim: true }, // lead traveller of a requested flight
+    extras: { type: String, trim: true }, // seat, bag, food and insurance they asked for
     // "requested": a real flight someone asked for. Not paid, not ticketed.
     status: { type: String, enum: ["requested", "confirmed", "changed", "cancelled"], default: "confirmed" },
     refundMyr: { type: Number, default: 0 },
@@ -70,6 +71,7 @@ ordersRouter.post("/", async (req, res) => {
     amountMyr: Math.round(amount * 100) / 100,
     paymentMethod: clip(b.paymentMethod, 40),
     ...(b.contact ? { contact: clip(b.contact, 160) } : {}),
+    ...(b.extras ? { extras: clip(b.extras, 200) } : {}),
   };
   const status = b.request === true && b.kind === "flight" ? "requested" : "confirmed";
   try {
@@ -211,6 +213,7 @@ adminRouter.get("/summary", requireAdmin, async (req, res) => {
         title: o.title,
         subtitle: o.status === "requested" ? o.subtitle : undefined,
         contact: o.contact,
+        extras: o.extras,
         startAt: o.startAt,
         email: o.email,
         amountMyr: o.amountMyr,

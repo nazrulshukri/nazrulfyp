@@ -1,3 +1,4 @@
+import TripExtras from "./TripExtras";
 import React, { useEffect, useState } from "react";
 import { formatPrice } from "../lib/currency";
 import {
@@ -249,6 +250,8 @@ const FlightDetailsPage = ({
   onSelectedSeatsChange,
   onSelectedInsuranceChange,
   people = 1,
+  extras,
+  onExtrasChange,
 }) => {
   const noop = () => {};
   return (
@@ -281,6 +284,19 @@ const FlightDetailsPage = ({
           real={outboundFlight?.real}
         />
       </section>
+
+      {outboundFlight?.real && (
+        <section className="bf26-panel">
+          <div className="bf26-panel-head">
+            <span className="bf26-step-no">3</span>
+            <div>
+              <h2>Seat, bags, food and insurance</h2>
+              <p>Tell us what you'd like. You can skip this.</p>
+            </div>
+          </div>
+          <TripExtras value={extras} onChange={onExtrasChange || noop} people={people} />
+        </section>
+      )}
 
       {!outboundFlight?.real && (
         <>
