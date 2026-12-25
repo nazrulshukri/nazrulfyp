@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import BrandLogo from "./BrandLogo";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -167,13 +168,7 @@ export default function AboutUs() {
           <div className="ab-ring ab-ring-1" />
           <div className="ab-ring ab-ring-2" />
           <div className="ab-logo-card">
-            <span className="ab-logo-mark">
-              <Plane size={44} />
-            </span>
-            <strong>
-              booking<span>flex</span>
-              <i />
-            </strong>
+            <BrandLogo stacked />
           </div>
           <div className="ab-float ab-float-1">
             <Plane size={16} /> KUL → HND

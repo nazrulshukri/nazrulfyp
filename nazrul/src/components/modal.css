@@ -7,7 +7,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(8, 24, 21, 0.35);
+  background: rgba(4, 17, 28, 0.35);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: bf26-dialog-fade 0.18s ease-out;
@@ -22,9 +22,9 @@
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.72);
-  color: var(--bf26-ink, #133634);
+  color: var(--bf26-ink, #0b2a44);
   text-align: center;
-  box-shadow: 0 30px 80px -24px rgba(6, 28, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  box-shadow: 0 30px 80px -24px rgba(3, 18, 31, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   font-family: var(--bf26-font, Inter, sans-serif);
@@ -32,8 +32,8 @@
 }
 .app.dark-mode .bf26-dialog {
   border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(22, 34, 31, 0.72);
-  color: #eef4ef;
+  background: rgba(18, 29, 38, 0.72);
+  color: #edf5fb;
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .app.dark-mode .bf26-dialog-overlay {
@@ -78,21 +78,21 @@
   padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  background: var(--bf26-forest, #1d4a3f) !important;
+  background: var(--bf26-forest, #0a6ebd) !important;
   color: #fff;
   font: 600 15px var(--bf26-font, Inter, sans-serif);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 .app.dark-mode .bf26-dialog-btn {
-  background: var(--bf26-lime, #d9ef7d) !important;
-  color: #0f2c26;
+  background: var(--bf26-lime, #7bdcff) !important;
+  color: #062a47;
 }
 .bf26-dialog-btn:hover {
   transform: translateY(-1px);
 }
 .bf26-dialog-btn:focus-visible {
-  outline: 3px solid var(--bf26-lime, #d9ef7d);
+  outline: 3px solid var(--bf26-lime, #7bdcff);
   outline-offset: 3px;
 }
 @keyframes bf26-dialog-fade {

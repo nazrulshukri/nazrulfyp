@@ -1,7 +1,7 @@
 /* Theme tokens */
 :root{
   --bg: #f6f7fb;
-  --panel: rgba(255,255,255,0.78);
+  --panel: rgba(255, 255, 255,0.78);
   --panel-solid: #ffffff;
   --text: #0b1220;
   --muted: rgba(15, 23, 42, 0.62);
@@ -10,7 +10,7 @@
   --shadow-soft: 0 12px 35px rgba(2, 6, 23, 0.10);
 
   --accent: #3b82f6;
-  --accent2: #22c55e;
+  --accent2: #117dd6;
 
   --radius-xl: 22px;
   --radius-lg: 18px;
@@ -28,18 +28,18 @@
 
   padding: 16px !important;
   border-radius: 22px !important;
-  border: 1px solid rgba(148,163,184,0.16) !important;
-  background: rgba(255,255,255,0.65) !important;
-  box-shadow: 0 22px 70px rgba(2,6,23,0.10) !important;
+  border: 1px solid rgba(148, 163, 184,0.16) !important;
+  background: rgba(255, 255, 255,0.65) !important;
+  box-shadow: 0 22px 70px rgba(2, 6, 23,0.10) !important;
 
   position: relative !important;
   overflow: hidden !important;
 }
 
 .app.dark-mode .flight-detailsSheet{
-  background: rgba(2,6,23,0.42) !important;
-  border-color: rgba(148,163,184,0.14) !important;
-  box-shadow: 0 30px 90px rgba(0,0,0,0.55) !important;
+  background: rgba(2, 6, 23,0.42) !important;
+  border-color: rgba(148, 163, 184,0.14) !important;
+  box-shadow: 0 30px 90px rgba(0, 0, 0,0.55) !important;
 }
 
 /* Left rail */
@@ -78,34 +78,34 @@
 
   background: linear-gradient(
     180deg,
-    rgba(148,163,184,0.70),
-    rgba(59,130,246,0.45),
-    rgba(45,212,191,0.35)
+    rgba(148, 163, 184,0.70),
+    rgba(59, 130, 246,0.45),
+    rgba(21, 139, 236,0.35)
   );
 
   box-shadow:
-    0 0 0 1px rgba(59,130,246,0.10),
-    0 0 18px rgba(59,130,246,0.10);
+    0 0 0 1px rgba(59, 130, 246,0.10),
+    0 0 18px rgba(59, 130, 246,0.10);
 }
 
 /* dark mode */
 .app.dark-mode .fd-dot{
-  background: rgba(2,6,23,0.9);
-  border-color: rgba(96,165,250,0.65);
-  box-shadow: 0 0 0 6px rgba(96,165,250,0.12);
+  background: rgba(2, 6, 23,0.9);
+  border-color: rgba(96, 165, 250,0.65);
+  box-shadow: 0 0 0 6px rgba(96, 165, 250,0.12);
 }
 
 .app.dark-mode .fd-rail{
   background: linear-gradient(
     180deg,
-    rgba(255,95,109,0.55),
-    rgba(96,165,250,0.55),
-    rgba(45,212,191,0.30)
+    rgba(255, 95, 109,0.55),
+    rgba(96, 165, 250,0.55),
+    rgba(21, 139, 236,0.30)
   );
 
   box-shadow:
-    0 0 0 1px rgba(96,165,250,0.12),
-    0 0 22px rgba(96,165,250,0.12);
+    0 0 0 1px rgba(96, 165, 250,0.12),
+    0 0 22px rgba(96, 165, 250,0.12);
 }
 
 .fd-rail-short{ flex: 0.35; }
@@ -115,18 +115,18 @@
   height: 14px;
   border-radius: 999px;
   background: #fff;
-  border: 3px solid rgba(148,163,184,0.75);
-  box-shadow: 0 0 0 6px rgba(59,130,246,0.08);
+  border: 3px solid rgba(148, 163, 184,0.75);
+  box-shadow: 0 0 0 6px rgba(59, 130, 246,0.08);
 }
 
 .app.dark-mode .fd-dot{
-  background: rgba(2,6,23,0.9) !important;
-  border-color: rgba(96,165,250,0.65) !important;
-  box-shadow: 0 0 0 6px rgba(96,165,250,0.12) !important;
+  background: rgba(2, 6, 23,0.9) !important;
+  border-color: rgba(96, 165, 250,0.65) !important;
+  box-shadow: 0 0 0 6px rgba(96, 165, 250,0.12) !important;
 }
 
 .app.dark-mode .fd-rail{
-  background: linear-gradient(180deg, rgba(96,165,250,0.55), rgba(45,212,191,0.18));
+  background: linear-gradient(180deg, rgba(96, 165, 250,0.55), rgba(21, 139, 236,0.18));
 }
 
 .fd-head{
@@ -135,7 +135,7 @@
   justify-content:space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(148,163,184,0.14);
+  border-bottom: 1px solid rgba(148, 163, 184,0.14);
 }
 
 
@@ -155,14 +155,14 @@
 /* Segment card */
 .fd-segment{
   border-radius: 18px;
-  border: 1px solid rgba(148,163,184,0.16);
-  background: rgba(255,255,255,0.55);
+  border: 1px solid rgba(148, 163, 184,0.16);
+  background: rgba(255, 255, 255,0.55);
   padding: 14px;
 }
 
 .app.dark-mode .fd-segment{
-  background: rgba(2,6,23,0.30);
-  border: 1px solid rgba(148,163,184,0.14);
+  background: rgba(2, 6, 23,0.30);
+  border: 1px solid rgba(148, 163, 184,0.14);
 }
 
 /* Segment header */
@@ -178,8 +178,8 @@
   font-weight: 1000;
 }
 
-.fd-airline{ color: rgba(15,23,42,0.85); }
-.fd-flightNo{ color: rgba(15,23,42,0.55); }
+.fd-airline{ color: rgba(15, 23, 42,0.85); }
+.fd-flightNo{ color: rgba(15, 23, 42,0.55); }
 
 .fd-flightNo{
   opacity: 0.7;
@@ -188,14 +188,14 @@
 
 .fd-infoBtn{
   margin-left: auto !important;   /* pushes button to the right */
-  border: 1px solid rgba(59,130,246,0.28) !important;
-  background: linear-gradient(135deg, rgba(59,130,246,0.14), rgba(45,212,191,0.10)) !important;
-  color: rgba(59,130,246,0.98) !important;
+  border: 1px solid rgba(59, 130, 246,0.28) !important;
+  background: linear-gradient(135deg, rgba(59, 130, 246,0.14), rgba(21, 139, 236,0.10)) !important;
+  color: rgba(59, 130, 246,0.98) !important;
   border-radius: 999px !important;
   padding: 10px 14px !important;
   font-weight: 1000 !important;
   cursor: pointer !important;
-  box-shadow: 0 14px 35px rgba(2,6,23,0.10) !important;
+  box-shadow: 0 14px 35px rgba(2, 6, 23,0.10) !important;
   transition: transform .18s ease, filter .18s ease, box-shadow .18s ease !important;
   width: fit-content !important;  /* prevents full-width pill */
 }
@@ -203,16 +203,16 @@
 .fd-infoBtn:hover{
   transform: translateY(-1px) !important;
   filter: brightness(1.04) !important;
-  box-shadow: 0 18px 45px rgba(59,130,246,0.16) !important;
+  box-shadow: 0 18px 45px rgba(59, 130, 246,0.16) !important;
 }
 .fd-infoBtn:active{
   transform: translateY(0) scale(.99);
 }
 
 .app.dark-mode .fd-infoBtn{
-  border-color: rgba(45,212,191,0.22) !important;
-  background: linear-gradient(135deg, rgba(45,212,191,0.14), rgba(96,165,250,0.12)) !important;
-  color: rgba(45,212,191,0.95) !important;
+  border-color: rgba(21, 139, 236,0.22) !important;
+  background: linear-gradient(135deg, rgba(21, 139, 236,0.14), rgba(96, 165, 250,0.12)) !important;
+  color: rgba(21, 139, 236,0.95) !important;
 }
 
 .fd-stop{
@@ -220,7 +220,7 @@
 }
 
 .fd-stop + .fd-stop{
-  border-top: 1px dashed rgba(148,163,184,0.22);
+  border-top: 1px dashed rgba(148, 163, 184,0.22);
 }
 
 .fd-expand{
@@ -240,14 +240,14 @@
 .fd-expandInner{
   margin-top: 12px;
   border-radius: 18px;
-  border: 1px solid rgba(148,163,184,0.16);
-  background: rgba(255,255,255,0.60);
+  border: 1px solid rgba(148, 163, 184,0.16);
+  background: rgba(255, 255, 255,0.60);
   padding: 14px 16px;
 }
 
 .app.dark-mode .fd-expandInner{
-  background: rgba(2,6,23,0.30);
-  border-color: rgba(148,163,184,0.14);
+  background: rgba(2, 6, 23,0.30);
+  border-color: rgba(148, 163, 184,0.14);
 }
 
 /* Info rows */
@@ -257,11 +257,11 @@
   gap: 10px;
   padding: 8px 0;
   font-weight: 900;
-  color: rgba(15,23,42,0.75);
+  color: rgba(15, 23, 42,0.75);
 }
 
 .app.dark-mode .fd-infoRow{
-  color: rgba(226,232,240,0.78);
+  color: rgba(226, 232, 240,0.78);
 }
 
 
@@ -269,14 +269,14 @@
 /* dashed divider inside expand */
 .fd-dash{
   height: 1px;
-  border-top: 2px dashed rgba(148,163,184,0.22);
+  border-top: 2px dashed rgba(148, 163, 184,0.22);
   margin: 10px 0;
 }
 
 /* ===== Layover pill nicer ===== */
 .fd-layover{
-  background: rgba(236,72,153,0.08);
-  border: 1px solid rgba(236,72,153,0.22);
+  background: rgba(236, 72, 153,0.08);
+  border: 1px solid rgba(236, 72, 153,0.22);
   border-radius: 16px;
   padding: 12px 14px;
 }
@@ -285,8 +285,8 @@
 .fd-time{ font-size: 20px; font-weight: 1000; }
 .fd-code{ font-size: 18px; font-weight: 1000; }
 
-.app.dark-mode .fd-airline{ color: rgba(226,232,240,0.92); }
-.app.dark-mode .fd-flightNo{ color: rgba(226,232,240,0.62); }
+.app.dark-mode .fd-airline{ color: rgba(226, 232, 240,0.92); }
+.app.dark-mode .fd-flightNo{ color: rgba(226, 232, 240,0.62); }
 
 /* Time row */
 .fd-row{
@@ -310,9 +310,9 @@
   text-overflow: ellipsis;
 }
 
-.app.dark-mode .fd-time{ color: rgba(226,232,240,0.95); }
-.app.dark-mode .fd-code{ color: rgba(226,232,240,0.80); }
-.app.dark-mode .fd-place{ color: rgba(226,232,240,0.62); }
+.app.dark-mode .fd-time{ color: rgba(226, 232, 240,0.95); }
+.app.dark-mode .fd-code{ color: rgba(226, 232, 240,0.80); }
+.app.dark-mode .fd-place{ color: rgba(226, 232, 240,0.62); }
 
 /* Meta chips */
 .fd-meta{
@@ -330,9 +330,9 @@
   padding: 10px 12px;
   border-radius: 999px;
 
-  border: 1px solid rgba(148,163,184,0.18);
-  background: rgba(59,130,246,0.08);
-  color: rgba(15,23,42,0.75);
+  border: 1px solid rgba(148, 163, 184,0.18);
+  background: rgba(59, 130, 246,0.08);
+  color: rgba(15, 23, 42,0.75);
 
   font-weight: 900;
   font-size: 13px;
@@ -347,30 +347,30 @@
 
 /* Dark mode chips */
 .app.dark-mode .fd-chip{
-  background: rgba(96,165,250,0.10);
-  border-color: rgba(148,163,184,0.14);
-  color: rgba(226,232,240,0.78);
+  background: rgba(96, 165, 250,0.10);
+  border-color: rgba(148, 163, 184,0.14);
+  color: rgba(226, 232, 240,0.78);
 }
 
 .fd-link{
   margin-left: auto;
   font-weight: 900;
-  color: rgba(59,130,246,0.95);
+  color: rgba(59, 130, 246,0.95);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .app.dark-mode .fd-link{
-  color: rgba(45,212,191,0.95);
+  color: rgba(21, 139, 236,0.95);
 }
 
 /* Layover pill (like screenshot) */
 .fd-layover{
   border-radius: 16px;
   padding: 12px 14px;
-  border: 1px solid rgba(236,72,153,0.25);
-  background: rgba(236,72,153,0.08);
+  border: 1px solid rgba(236, 72, 153,0.25);
+  background: rgba(236, 72, 153,0.08);
   display: flex;
   gap: 12px;
   align-items: center;
@@ -379,50 +379,50 @@
 
 .fd-layoverTime{
   font-weight: 1000;
-  color: rgba(236,72,153,0.95);
+  color: rgba(236, 72, 153,0.95);
 }
 
 .fd-layoverText{
   font-weight: 900;
-  color: rgba(15,23,42,0.72);
+  color: rgba(15, 23, 42,0.72);
 }
 
 .fd-layoverTag{
   margin-left: auto;
   font-weight: 1000;
-  color: rgba(236,72,153,0.95);
+  color: rgba(236, 72, 153,0.95);
 }
 
 .app.dark-mode .fd-layover{
-  background: rgba(236,72,153,0.10);
-  border-color: rgba(236,72,153,0.25);
+  background: rgba(236, 72, 153,0.10);
+  border-color: rgba(236, 72, 153,0.25);
 }
 .app.dark-mode .fd-layoverText{
-  color: rgba(226,232,240,0.72);
+  color: rgba(226, 232, 240,0.72);
 }
 
 /* Baggage */
 .fd-baggage{
-  border-top: 1px solid rgba(148,163,184,0.14);
+  border-top: 1px solid rgba(148, 163, 184,0.14);
   padding-top: 12px;
 }
 .fd-bagTitle{
   font-weight: 1000;
-  color: rgba(15,23,42,0.80);
+  color: rgba(15, 23, 42,0.80);
   margin-bottom: 10px;
 }
 .app.dark-mode .fd-bagTitle{
-  color: rgba(226,232,240,0.85);
+  color: rgba(226, 232, 240,0.85);
 }
 .fd-bagRow{
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(15,23,42,0.65);
+  color: rgba(15, 23, 42,0.65);
   font-weight: 700;
 }
 .app.dark-mode .fd-bagRow{
-  color: rgba(226,232,240,0.70);
+  color: rgba(226, 232, 240,0.70);
 }
 
 /* Close button */
@@ -433,7 +433,7 @@
   font-weight: 1000;
   color: #031018;
   background: linear-gradient(135deg, #ef4444, #f97316);
-  box-shadow: 0 20px 45px rgba(239,68,68,0.18);
+  box-shadow: 0 20px 45px rgba(239, 68, 68,0.18);
   cursor: pointer;
 }
 .fd-closeBtn:hover{ filter: brightness(1.03); transform: translateY(-1px); }
@@ -448,18 +448,18 @@
   --text: #e5e7eb;
   --muted: rgba(226, 232, 240, 0.62);
   --border: rgba(148, 163, 184, 0.14);
-  --shadow: 0 40px 120px rgba(0,0,0,0.60);
-  --shadow-soft: 0 20px 60px rgba(0,0,0,0.40);
+  --shadow: 0 40px 120px rgba(0, 0, 0,0.60);
+  --shadow-soft: 0 20px 60px rgba(0, 0, 0,0.40);
 
   --accent: #60a5fa;
-  --accent2: #2dd4bf;
+  --accent2: #158bec;
 }
 
 /* Page background */
 .flight-results-container{
   background:
-    radial-gradient(900px 500px at 20% -10%, rgba(59,130,246,0.22), transparent 60%),
-    radial-gradient(900px 500px at 90% 0%, rgba(34,197,94,0.18), transparent 55%),
+    radial-gradient(900px 500px at 20% -10%, rgba(59, 130, 246,0.22), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(17, 125, 214,0.18), transparent 55%),
     var(--bg);
   padding: 22px;
   margin-top: 110px;
@@ -489,8 +489,8 @@
 }
 
 .filter-section{
-  background: rgba(255,255,255,0.55);
-  border: 1px solid rgba(2,6,23,0.08);
+  background: rgba(255, 255, 255,0.55);
+  border: 1px solid rgba(2, 6, 23,0.08);
   border-radius: var(--radius-lg);
   padding: 14px;
   margin-bottom: 14px;
@@ -498,7 +498,7 @@
 
 
 .app.dark-mode .filter-section{
-  background: rgba(2,6,23,0.30);
+  background: rgba(2, 6, 23,0.30);
   border: 1px solid var(--border);
 }
 
@@ -517,29 +517,29 @@
   padding: 10px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,0.55);
+  background: rgba(255, 255, 255,0.55);
   transition: transform .18s ease, border-color .18s ease, background .18s ease;
 }
 
 .app.dark-mode .radio-label{
-  background: rgba(2,6,23,0.35);
+  background: rgba(2, 6, 23,0.35);
 }
 
 .radio-label:hover{
   transform: translateY(-2px);
-  border-color: rgba(59,130,246,0.45);
+  border-color: rgba(59, 130, 246,0.45);
 }
 .filter-section select{
   width: 100%;
   border-radius: 12px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,0.65);
+  background: rgba(255, 255, 255,0.65);
   color: var(--text);
 }
 
 .app.dark-mode .filter-section select{
-  background: rgba(2,6,23,0.45);
+  background: rgba(2, 6, 23,0.45);
   color: var(--text);
 }
 
@@ -555,7 +555,7 @@
   font-weight: 800;
   color: white;
   background: linear-gradient(135deg, var(--accent), #38bdf8);
-  box-shadow: 0 18px 40px rgba(59,130,246,0.28);
+  box-shadow: 0 18px 40px rgba(59, 130, 246,0.28);
   transition: transform .18s ease, filter .18s ease;
 }
 
@@ -582,13 +582,13 @@
   color: #e5e7eb !important;
 }
 .app.dark-mode .timeline-time90 p{
-  color: rgba(226,232,240,0.82) !important;
+  color: rgba(226, 232, 240,0.82) !important;
 }
 .app.dark-mode .timeline-content90{
-  background: rgba(2,6,23,0.35) !important;
+  background: rgba(2, 6, 23,0.35) !important;
 }
 .app.dark-mode .timeline-content90 p{
-  color: rgba(226,232,240,0.82) !important;
+  color: rgba(226, 232, 240,0.82) !important;
 }
 
 .timeline-time90,
@@ -608,7 +608,7 @@
 .app.dark-mode .timeline-content90 {
   background: rgba(2, 6, 23, 0.35) !important; /* glass */
   border: 1px solid rgba(148, 163, 184, 0.16) !important;
-  box-shadow: 0 24px 70px rgba(0,0,0,0.55) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0,0.55) !important;
 }
 
 .flight-results-content{
@@ -627,10 +627,10 @@
 }
 /* Card */
 .flight-item{
-  background: rgba(255,255,255,0.75);
-  border: 1px solid rgba(2,6,23,0.10);
+  background: rgba(255, 255, 255,0.75);
+  border: 1px solid rgba(2, 6, 23,0.10);
   border-radius: var(--radius-xl);
-  box-shadow: 0 20px 55px rgba(2,6,23,0.10);
+  box-shadow: 0 20px 55px rgba(2, 6, 23,0.10);
   padding: 16px;
   margin-bottom: 14px;
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
@@ -638,13 +638,13 @@
   position: relative;
 }
 .app.dark-mode .flight-item{
-  background: rgba(2,6,23,0.45);
+  background: rgba(2, 6, 23,0.45);
   border: 1px solid var(--border);
-  box-shadow: 0 26px 70px rgba(0,0,0,0.45);
+  box-shadow: 0 26px 70px rgba(0, 0, 0,0.45);
 }
 .flight-item:hover{
   transform: translateY(-4px);
-  border-color: rgba(59,130,246,0.35);
+  border-color: rgba(59, 130, 246,0.35);
 }
 
 .flight-header {
@@ -654,11 +654,11 @@
   border-radius: 18px !important;
   padding: 14px 16px !important;
 
-  border: 1px solid rgba(59,130,246,0.28) !important;
+  border: 1px solid rgba(59, 130, 246,0.28) !important;
  
   box-shadow:
-    inset 0 0 0 1px rgba(34,197,94,0.12),
-    0 20px 60px rgba(2,6,23,0.12) !important;
+    inset 0 0 0 1px rgba(17, 125, 214,0.12),
+    0 20px 60px rgba(2, 6, 23,0.12) !important;
   position: relative !important;
   overflow: hidden !important;
   /* display:flex; */
@@ -674,8 +674,8 @@
   background: linear-gradient(
     110deg,
     transparent 0%,
-    rgba(59,130,246,0.18) 35%,
-    rgba(45,212,191,0.16) 55%,
+    rgba(59, 130, 246,0.18) 35%,
+    rgba(21, 139, 236,0.16) 55%,
     transparent 75%
   );
   transform: translateX(-60%);
@@ -692,10 +692,10 @@
 
 /* Dark mode: stronger outline + glow */
 .app.dark-mode .flight-header {
-  border: 1px solid rgba(96,165,250,0.22) !important;
+  border: 1px solid rgba(96, 165, 250,0.22) !important;
   box-shadow:
-    inset 0 0 0 1px rgba(45,212,191,0.10),
-    0 28px 90px rgba(0,0,0,0.55) !important;
+    inset 0 0 0 1px rgba(21, 139, 236,0.10),
+    0 28px 90px rgba(0, 0, 0,0.55) !important;
 }
 
 .flight-header h3,
@@ -711,11 +711,11 @@
 
 
 .app.dark-mode .flight-header h3 {
-  color: rgba(226,232,240,0.95) !important;
+  color: rgba(226, 232, 240,0.95) !important;
 }
 
 .app.dark-mode .flight-header h5 {
-  color: rgba(226,232,240,0.70) !important;
+  color: rgba(226, 232, 240,0.70) !important;
 }
 
 /* Card glow */
@@ -723,7 +723,7 @@
   content:"";
   position:absolute;
   inset:-2px;
-  background: radial-gradient(700px 200px at 20% 0%, rgba(59,130,246,0.18), transparent 55%);
+  background: radial-gradient(700px 200px at 20% 0%, rgba(59, 130, 246,0.18), transparent 55%);
   opacity: 0;
   transition: opacity .18s ease;
   pointer-events:none;
@@ -736,14 +736,14 @@
   border-radius: 16px;
 
   /* outline badge */
-  border: 1px solid rgba(148,163,184,0.18);
-  box-shadow: 0 14px 40px rgba(2,6,23,0.10);
+  border: 1px solid rgba(148, 163, 184,0.18);
+  box-shadow: 0 14px 40px rgba(2, 6, 23,0.10);
 }
 
 /* Dark mode: glass outline + glow */
 .app.dark-mode .flight-header img {
-  border: 1px solid rgba(96,165,250,0.22);
-  background: rgba(2,6,23,0.18) !important;
+  border: 1px solid rgba(96, 165, 250,0.22);
+  background: rgba(2, 6, 23,0.18) !important;
   filter: brightness(1.1) contrast(1.2);
   mix-blend-mode: screen;
 }
@@ -783,11 +783,11 @@
   width: clamp(26px, 80vw, 200px); /* min, responsive, max */
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(56,189,248,0.20), rgba(56,189,248,0.95));
+  background: linear-gradient(90deg, rgba(56, 189, 248,0.20), rgba(56, 189, 248,0.95));
 }
 
 .route-line1.right1{
-  background: linear-gradient(90deg, rgba(56,189,248,0.95), rgba(56,189,248,0.20));
+  background: linear-gradient(90deg, rgba(56, 189, 248,0.95), rgba(56, 189, 248,0.20));
 }
 
 .route-plane{
@@ -815,8 +815,8 @@
 
 
 .flight-details-button{
-  background: rgba(59,130,246,0.10);
-  border: 1px solid rgba(59,130,246,0.28);
+  background: rgba(59, 130, 246,0.10);
+  border: 1px solid rgba(59, 130, 246,0.28);
   color: var(--text);
   border-radius: 14px;
   padding: 10px 12px;
@@ -824,12 +824,12 @@
   transition: transform .18s ease, background .18s ease, border-color .18s ease;
 }
 .app.dark-mode .flight-details-button{
-  background: rgba(59,130,246,0.12);
-  border-color: rgba(96,165,250,0.30);
+  background: rgba(59, 130, 246,0.12);
+  border-color: rgba(96, 165, 250,0.30);
 }
 .flight-details-button:hover{
   transform: translateY(-2px);
-  border-color: rgba(59,130,246,0.55);
+  border-color: rgba(59, 130, 246,0.55);
 }
 
 
@@ -846,7 +846,7 @@
   font-weight: 900;
   color: #031018;
   background: linear-gradient(135deg, var(--accent2), #38bdf8);
-  box-shadow: 0 18px 40px rgba(45,212,191,0.22);
+  box-shadow: 0 18px 40px rgba(21, 139, 236,0.22);
   transition: transform .18s ease, filter .18s ease;
 }
 .flight-select-button:hover{
@@ -932,9 +932,9 @@
   color: #555;
 }
 .timeline-icon90 {
-  background: rgba(255,255,255,0.6) !important;
-  border: 1px solid rgba(2,6,23,0.10) !important;
-  box-shadow: 0 12px 30px rgba(2,6,23,0.12) !important;
+  background: rgba(255, 255, 255,0.6) !important;
+  border: 1px solid rgba(2, 6, 23,0.10) !important;
+  box-shadow: 0 12px 30px rgba(2, 6, 23,0.12) !important;
 }
 
 .timeline-item90:not(:last-child) .timeline-icon90::after{
@@ -968,8 +968,8 @@
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: radial-gradient(circle at 30% 30%, #ffffff, rgba(96,165,250,0.95));
-  box-shadow: 0 0 0 3px rgba(96,165,250,0.18);
+  background: radial-gradient(circle at 30% 30%, #ffffff, rgba(96, 165, 250,0.95));
+  box-shadow: 0 0 0 3px rgba(96, 165, 250,0.18);
   opacity: 0.9;
   z-index: 4;
 }
@@ -977,9 +977,9 @@
 /* Darkmode: stronger glow */
 .app.dark-mode .timeline-item90:not(:last-child) .timeline-icon90::after{
   box-shadow:
-    0 0 0 1px rgba(96,165,250,0.22),
-    0 0 20px rgba(96,165,250,0.16),
-    0 0 22px rgba(255,77,90,0.10);
+    0 0 0 1px rgba(96, 165, 250,0.22),
+    0 0 20px rgba(96, 165, 250,0.16),
+    0 0 22px rgba(255, 77, 90,0.10);
 }
 
 .timeline-icon90 {
@@ -993,9 +993,9 @@
   transform: scale(1.1);
 }
 .app.dark-mode .flight-timeline90{
-  background: rgba(2,6,23,0.45);
+  background: rgba(2, 6, 23,0.45);
   border: 1px solid var(--border);
-  box-shadow: 0 30px 90px rgba(0,0,0,0.55);
+  box-shadow: 0 30px 90px rgba(0, 0, 0,0.55);
 }
 
 .timeline-content90 {
@@ -1083,17 +1083,17 @@
 .timeline-content90 img.airline-logo {
   padding: 10px 14px;
   border-radius: 16px;
-  border: 1px solid rgba(148,163,184,0.20);
-  background: rgba(255,255,255,0.40);
+  border: 1px solid rgba(148, 163, 184,0.20);
+  background: rgba(255, 255, 255,0.40);
 }
 
 
 .app.dark-mode .timeline-content90 img.airline-logo {
-  background: rgba(2,6,23,0.20);
-  border: 1px solid rgba(148,163,184,0.18);
+  background: rgba(2, 6, 23,0.20);
+  border: 1px solid rgba(148, 163, 184,0.18);
 
   /* outline-ish effect in dark mode */
-  filter: brightness(1.1) contrast(1.15) drop-shadow(0 10px 24px rgba(0,0,0,0.45));
+  filter: brightness(1.1) contrast(1.15) drop-shadow(0 10px 24px rgba(0, 0, 0,0.45));
 }
 
 .app.dark-mode .timeline-content90 img.airline-logo {
@@ -1202,9 +1202,9 @@
 }
 
 .app.dark-mode .timeline-icon90 {
-  background: rgba(2,6,23,0.50) !important;
-  border: 1px solid rgba(148,163,184,0.18) !important;
-  box-shadow: 0 16px 40px rgba(0,0,0,0.45) !important;
+  background: rgba(2, 6, 23,0.50) !important;
+  border: 1px solid rgba(148, 163, 184,0.18) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0,0.45) !important;
   color: #ff4d5a !important;
 }
 
@@ -1269,13 +1269,13 @@
 
 /* Form row becomes a “chip bar” */
 .form-inline{
-  background: rgba(255,255,255,0.55);
-  border: 1px solid rgba(2,6,23,0.08);
+  background: rgba(255, 255, 255,0.55);
+  border: 1px solid rgba(2, 6, 23,0.08);
   border-radius: var(--radius-lg);
   padding: 12px;
 }
 .app.dark-mode .form-inline{
-  background: rgba(2,6,23,0.30);
+  background: rgba(2, 6, 23,0.30);
   border: 1px solid var(--border);
 }
 
@@ -1285,21 +1285,21 @@
 }
 
 .form-input{
-  background: rgba(255,255,255,0.75);
-  border: 1px solid rgba(2,6,23,0.12);
+  background: rgba(255, 255, 255,0.75);
+  border: 1px solid rgba(2, 6, 23,0.12);
   color: var(--text);
   border-radius: 14px;
-  box-shadow: 0 10px 22px rgba(2,6,23,0.06);
+  box-shadow: 0 10px 22px rgba(2, 6, 23,0.06);
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 .app.dark-mode .form-input{
-  background: rgba(2,6,23,0.45);
+  background: rgba(2, 6, 23,0.45);
   border: 1px solid var(--border);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+  box-shadow: 0 10px 24px rgba(0, 0, 0,0.35);
 }
 .form-input:focus{
-  border-color: rgba(59,130,246,0.6);
-  box-shadow: 0 14px 30px rgba(59,130,246,0.18);
+  border-color: rgba(59, 130, 246,0.6);
+  box-shadow: 0 14px 30px rgba(59, 130, 246,0.18);
   transform: translateY(-1px);
 }
 
@@ -1512,7 +1512,7 @@ body {
 .nf-overlay{
   position: fixed;
   inset: 0;
-  background: rgba(2,6,23,0.55);
+  background: rgba(2, 6, 23,0.55);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   display: grid;
@@ -1524,37 +1524,37 @@ body {
 .nf-modal{
   width: min(520px, 100%);
   border-radius: 22px;
-  border: 1px solid rgba(148,163,184,0.18);
-  background: rgba(255,255,255,0.78);
-  box-shadow: 0 30px 90px rgba(2,6,23,0.22);
+  border: 1px solid rgba(148, 163, 184,0.18);
+  background: rgba(255, 255, 255,0.78);
+  box-shadow: 0 30px 90px rgba(2, 6, 23,0.22);
   padding: 18px 18px 16px;
 }
 
 .app.dark-mode .nf-modal{
-  background: rgba(2,6,23,0.62);
-  border-color: rgba(148,163,184,0.14);
-  box-shadow: 0 40px 120px rgba(0,0,0,0.65);
+  background: rgba(2, 6, 23,0.62);
+  border-color: rgba(148, 163, 184,0.14);
+  box-shadow: 0 40px 120px rgba(0, 0, 0,0.65);
 }
 
 .nf-title{
   font-weight: 1000;
   font-size: 1.2rem;
-  color: rgba(15,23,42,0.92);
+  color: rgba(15, 23, 42,0.92);
 }
 
 .app.dark-mode .nf-title{
-  color: rgba(226,232,240,0.92);
+  color: rgba(226, 232, 240,0.92);
 }
 
 .nf-text{
   margin-top: 8px;
-  color: rgba(15,23,42,0.70);
+  color: rgba(15, 23, 42,0.70);
   font-weight: 700;
   line-height: 1.35;
 }
 
 .app.dark-mode .nf-text{
-  color: rgba(226,232,240,0.72);
+  color: rgba(226, 232, 240,0.72);
 }
 
 .nf-actions{
@@ -1573,19 +1573,19 @@ body {
 }
 
 .nf-btn.secondary{
-  background: rgba(148,163,184,0.22);
-  color: rgba(15,23,42,0.85);
+  background: rgba(148, 163, 184,0.22);
+  color: rgba(15, 23, 42,0.85);
 }
 
 .app.dark-mode .nf-btn.secondary{
-  background: rgba(148,163,184,0.14);
-  color: rgba(226,232,240,0.86);
+  background: rgba(148, 163, 184,0.14);
+  color: rgba(226, 232, 240,0.86);
 }
 
 .nf-btn.primary{
   background: linear-gradient(135deg, var(--accent2), #38bdf8);
   color: #031018;
-  box-shadow: 0 18px 40px rgba(45,212,191,0.22);
+  box-shadow: 0 18px 40px rgba(21, 139, 236,0.22);
 }
 
 
@@ -1757,7 +1757,7 @@ body {
     object-fit: contain !important;
     border-radius: 12px !important;
     padding: 6px !important;
-    background: rgba(255,255,255,0.10) !important; /* stops huge white slab */
+    background: rgba(255, 255, 255,0.10) !important; /* stops huge white slab */
   }
 
   /* 4) Times area: stack nicely */
@@ -1955,7 +1955,7 @@ body {
   .flight-results-container {
     background:
       radial-gradient(420px 260px at 12% 0%, rgba(59, 130, 246, 0.24), transparent 62%),
-      radial-gradient(380px 260px at 100% 12%, rgba(45, 212, 191, 0.18), transparent 60%),
+      radial-gradient(380px 260px at 100% 12%, rgba(21, 139, 236, 0.18), transparent 60%),
       linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%) !important;
     padding: 10px !important;
     gap: 10px !important;
@@ -1964,7 +1964,7 @@ body {
   .app.dark-mode .flight-results-container {
     background:
       radial-gradient(420px 260px at 12% 0%, rgba(96, 165, 250, 0.20), transparent 62%),
-      radial-gradient(380px 260px at 100% 12%, rgba(45, 212, 191, 0.13), transparent 60%),
+      radial-gradient(380px 260px at 100% 12%, rgba(21, 139, 236, 0.13), transparent 60%),
       linear-gradient(180deg, #050812 0%, #0a1020 100%) !important;
   }
 
@@ -2009,7 +2009,7 @@ body {
     gap: 10px !important;
     padding: 10px !important;
     border-radius: 20px !important;
-    background: linear-gradient(135deg, rgba(255,255,255,.62), rgba(239,246,255,.38)) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255,.62), rgba(239, 246, 255,.38)) !important;
   }
 
   .flight-header img {
@@ -2048,7 +2048,7 @@ body {
 
   .route-line1 {
     width: 24px !important;
-    background: linear-gradient(90deg, rgba(59,130,246,.15), rgba(45,212,191,.9)) !important;
+    background: linear-gradient(90deg, rgba(59, 130, 246,.15), rgba(21, 139, 236,.9)) !important;
   }
 
   .route-plane {
@@ -2093,7 +2093,7 @@ body {
     width: 10px !important;
     height: 10px !important;
     border-width: 2px !important;
-    box-shadow: 0 0 0 4px rgba(59,130,246,.10) !important;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246,.10) !important;
   }
 
   .fd-rail {
@@ -2260,8 +2260,8 @@ body {
     font-size: 1rem !important;
     font-weight: 1000 !important;
     color: #0f172a !important;
-    background: linear-gradient(135deg, rgba(255,255,255,.62), rgba(239,246,255,.38)) !important;
-    border: 1px solid rgba(59,130,246,.16) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255,.62), rgba(239, 246, 255,.38)) !important;
+    border: 1px solid rgba(59, 130, 246,.16) !important;
   }
 
   .app.dark-mode .filter-text {
@@ -2274,9 +2274,9 @@ body {
     margin: 0 !important;
     padding: 10px !important;
     border-radius: 20px !important;
-    background: rgba(255,255,255,.58) !important;
+    background: rgba(255, 255, 255,.58) !important;
     border: 1px solid rgba(148, 163, 184, 0.20) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.45) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.45) !important;
   }
 
   .app.dark-mode .filter-section {
@@ -2325,31 +2325,31 @@ body {
     font-size: .76rem !important;
     font-weight: 1000 !important;
     color: rgba(15, 23, 42, 0.78) !important;
-    background: rgba(255,255,255,.68) !important;
-    border: 1px solid rgba(59,130,246,.15) !important;
+    background: rgba(255, 255, 255,.68) !important;
+    border: 1px solid rgba(59, 130, 246,.15) !important;
   }
 
   .radio-label:has(input:checked) {
     color: #06223a !important;
-    background: linear-gradient(135deg, rgba(45,212,191,.36), rgba(96,165,250,.28)) !important;
-    border-color: rgba(45,212,191,.45) !important;
-    box-shadow: 0 12px 26px rgba(45, 212, 191, 0.15) !important;
+    background: linear-gradient(135deg, rgba(21, 139, 236,.36), rgba(96, 165, 250,.28)) !important;
+    border-color: rgba(21, 139, 236,.45) !important;
+    box-shadow: 0 12px 26px rgba(21, 139, 236, 0.15) !important;
   }
 
   .app.dark-mode .radio-label {
-    color: rgba(226,232,240,.78) !important;
+    color: rgba(226, 232, 240,.78) !important;
     background: rgba(2, 6, 23, 0.42) !important;
     border-color: rgba(148, 163, 184, 0.14) !important;
   }
 
   .app.dark-mode .radio-label:has(input:checked) {
-    color: rgba(248,250,252,.96) !important;
-    background: linear-gradient(135deg, rgba(45,212,191,.22), rgba(96,165,250,.18)) !important;
-    border-color: rgba(45,212,191,.36) !important;
+    color: rgba(248, 250, 252,.96) !important;
+    background: linear-gradient(135deg, rgba(21, 139, 236,.22), rgba(96, 165, 250,.18)) !important;
+    border-color: rgba(21, 139, 236,.36) !important;
   }
 
   .radio-label input {
-    accent-color: #2dd4bf !important;
+    accent-color: #158bec !important;
   }
 
   .filter-section select,
@@ -2364,12 +2364,12 @@ body {
     font-size: .84rem !important;
     font-weight: 800 !important;
     color: #0f172a !important;
-    background: rgba(255,255,255,.72) !important;
+    background: rgba(255, 255, 255,.72) !important;
     border: 1px solid rgba(148, 163, 184, 0.24) !important;
   }
 
   .app.dark-mode .filter-section select {
-    color: rgba(248,250,252,.92) !important;
+    color: rgba(248, 250, 252,.92) !important;
     background: rgba(2, 6, 23, 0.56) !important;
     border-color: rgba(148, 163, 184, 0.16) !important;
   }
@@ -2377,7 +2377,7 @@ body {
   .filter-section input[type="range"] {
     height: 6px !important;
     margin: 4px 0 0 !important;
-    accent-color: #2dd4bf !important;
+    accent-color: #158bec !important;
   }
 
   .filter-button {
@@ -2386,9 +2386,9 @@ body {
     border-radius: 999px !important;
     font-size: .9rem !important;
     font-weight: 1000 !important;
-    color: #021915 !important;
-    background: linear-gradient(135deg, #2dd4bf, #60a5fa) !important;
-    box-shadow: 0 16px 34px rgba(45, 212, 191, 0.20) !important;
+    color: #020f19 !important;
+    background: linear-gradient(135deg, #158bec, #60a5fa) !important;
+    box-shadow: 0 16px 34px rgba(21, 139, 236, 0.20) !important;
   }
 
   .filter-button:active {
@@ -2399,7 +2399,7 @@ body {
   .flight-results-content .booking-form {
     padding: 10px !important;
     border-radius: 20px !important;
-    background: rgba(255,255,255,.58) !important;
+    background: rgba(255, 255, 255,.58) !important;
     border: 1px solid rgba(148, 163, 184, 0.18) !important;
   }
 
@@ -2446,14 +2446,14 @@ body {
     grid-template-columns: minmax(0, 1fr) !important;
     background:
       radial-gradient(360px 220px at 8% 0%, rgba(14, 165, 233, .22), transparent 68%),
-      radial-gradient(320px 220px at 94% 5%, rgba(45, 212, 191, .20), transparent 64%),
+      radial-gradient(320px 220px at 94% 5%, rgba(21, 139, 236, .20), transparent 64%),
       linear-gradient(180deg, #f8fbff 0%, #eef5ff 52%, #f8fafc 100%) !important;
   }
 
   .app.dark-mode .flight-results-container {
     background:
       radial-gradient(360px 220px at 8% 0%, rgba(96, 165, 250, .18), transparent 68%),
-      radial-gradient(320px 220px at 94% 5%, rgba(45, 212, 191, .14), transparent 64%),
+      radial-gradient(320px 220px at 94% 5%, rgba(21, 139, 236, .14), transparent 64%),
       linear-gradient(180deg, #030712 0%, #08111f 54%, #050812 100%) !important;
   }
 
@@ -2475,8 +2475,8 @@ body {
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(130deg, rgba(255,255,255,.34), transparent 30%),
-      radial-gradient(220px 90px at 8% 0%, rgba(59,130,246,.13), transparent 70%);
+      linear-gradient(130deg, rgba(255, 255, 255,.34), transparent 30%),
+      radial-gradient(220px 90px at 8% 0%, rgba(59, 130, 246,.13), transparent 70%);
     opacity: .72;
   }
 
@@ -2484,8 +2484,8 @@ body {
   .app.dark-mode .flight-results-content::before,
   .app.dark-mode .flight-item::after {
     background:
-      linear-gradient(130deg, rgba(255,255,255,.07), transparent 32%),
-      radial-gradient(240px 100px at 8% 0%, rgba(96,165,250,.12), transparent 70%);
+      linear-gradient(130deg, rgba(255, 255, 255,.07), transparent 32%),
+      radial-gradient(240px 100px at 8% 0%, rgba(96, 165, 250,.12), transparent 70%);
     opacity: .9;
   }
 
@@ -2498,38 +2498,38 @@ body {
     border-radius: 28px !important;
     padding: 12px !important;
     background:
-      linear-gradient(145deg, rgba(255,255,255,.92), rgba(239,246,255,.78)) !important;
+      linear-gradient(145deg, rgba(255, 255, 255,.92), rgba(239, 246, 255,.78)) !important;
     border: 1px solid rgba(59, 130, 246, .18) !important;
     box-shadow:
       0 18px 48px rgba(15, 23, 42, .13),
-      inset 0 1px 0 rgba(255,255,255,.68) !important;
+      inset 0 1px 0 rgba(255, 255, 255,.68) !important;
     transform-origin: center top;
     animation: flightFutureEnter .48s cubic-bezier(.18,.9,.2,1) both !important;
   }
 
   .app.dark-mode .flight-item {
     background:
-      linear-gradient(145deg, rgba(15,23,42,.88), rgba(3,7,18,.78)) !important;
-    border-color: rgba(96,165,250,.22) !important;
+      linear-gradient(145deg, rgba(15, 23, 42,.88), rgba(3, 7, 18,.78)) !important;
+    border-color: rgba(96, 165, 250,.22) !important;
     box-shadow:
-      0 24px 70px rgba(0,0,0,.56),
-      inset 0 1px 0 rgba(255,255,255,.06),
-      0 0 34px rgba(45,212,191,.06) !important;
+      0 24px 70px rgba(0, 0, 0,.56),
+      inset 0 1px 0 rgba(255, 255, 255,.06),
+      0 0 34px rgba(21, 139, 236,.06) !important;
   }
 
   .flight-header {
     border-radius: 22px !important;
     background:
-      linear-gradient(135deg, rgba(255,255,255,.74), rgba(219,234,254,.46)) !important;
-    border: 1px solid rgba(59,130,246,.18) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.64) !important;
+      linear-gradient(135deg, rgba(255, 255, 255,.74), rgba(219, 234, 254,.46)) !important;
+    border: 1px solid rgba(59, 130, 246,.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.64) !important;
   }
 
   .app.dark-mode .flight-header {
     background:
-      linear-gradient(135deg, rgba(30,41,59,.72), rgba(15,23,42,.50)) !important;
-    border-color: rgba(125,211,252,.18) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.06) !important;
+      linear-gradient(135deg, rgba(30, 41, 59,.72), rgba(15, 23, 42,.50)) !important;
+    border-color: rgba(125, 211, 252,.18) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.06) !important;
   }
 
   .flight-header h3,
@@ -2541,62 +2541,62 @@ body {
   .app.dark-mode .flight-header h3,
   .app.dark-mode .departure1 .time1,
   .app.dark-mode .arrival .time1 {
-    color: rgba(248,250,252,.97) !important;
+    color: rgba(248, 250, 252,.97) !important;
   }
 
   .departure1 .airport1,
   .arrival .airport1 {
-    color: rgba(15,23,42,.58) !important;
+    color: rgba(15, 23, 42,.58) !important;
   }
 
   .app.dark-mode .departure1 .airport1,
   .app.dark-mode .arrival .airport1 {
-    color: rgba(203,213,225,.70) !important;
+    color: rgba(203, 213, 225,.70) !important;
   }
 
   .flight-header h5 {
-    border: 1px solid rgba(59,130,246,.16) !important;
+    border: 1px solid rgba(59, 130, 246,.16) !important;
   }
 
   .app.dark-mode .flight-header h5 {
-    color: rgba(125,211,252,.96) !important;
-    background: rgba(14,165,233,.12) !important;
-    border-color: rgba(125,211,252,.18) !important;
+    color: rgba(125, 211, 252,.96) !important;
+    background: rgba(14, 165, 233,.12) !important;
+    border-color: rgba(125, 211, 252,.18) !important;
   }
 
   .route-line1 {
     height: 3px !important;
     border-radius: 999px !important;
-    box-shadow: 0 0 18px rgba(45,212,191,.20) !important;
+    box-shadow: 0 0 18px rgba(21, 139, 236,.20) !important;
     animation: futureRoutePulse 2.8s ease-in-out infinite !important;
   }
 
   .app.dark-mode .route-line1 {
-    background: linear-gradient(90deg, rgba(96,165,250,.16), rgba(45,212,191,.96)) !important;
-    box-shadow: 0 0 22px rgba(45,212,191,.18) !important;
+    background: linear-gradient(90deg, rgba(96, 165, 250,.16), rgba(21, 139, 236,.96)) !important;
+    box-shadow: 0 0 22px rgba(21, 139, 236,.18) !important;
   }
 
   .flight-details-button {
     color: #1d4ed8 !important;
-    background: rgba(59,130,246,.12) !important;
-    border: 1px solid rgba(59,130,246,.18) !important;
+    background: rgba(59, 130, 246,.12) !important;
+    border: 1px solid rgba(59, 130, 246,.18) !important;
   }
 
   .flight-select-button {
-    color: #021915 !important;
-    background: linear-gradient(135deg, #2dd4bf, #60a5fa) !important;
-    border: 1px solid rgba(45,212,191,.24) !important;
+    color: #020f19 !important;
+    background: linear-gradient(135deg, #158bec, #60a5fa) !important;
+    border: 1px solid rgba(21, 139, 236,.24) !important;
   }
 
   .app.dark-mode .flight-details-button {
-    color: rgba(125,211,252,.96) !important;
-    background: rgba(14,165,233,.12) !important;
-    border-color: rgba(125,211,252,.18) !important;
+    color: rgba(125, 211, 252,.96) !important;
+    background: rgba(14, 165, 233,.12) !important;
+    border-color: rgba(125, 211, 252,.18) !important;
   }
 
   .app.dark-mode .flight-select-button {
-    color: #021915 !important;
-    background: linear-gradient(135deg, #2dd4bf, #60a5fa) !important;
+    color: #020f19 !important;
+    background: linear-gradient(135deg, #158bec, #60a5fa) !important;
   }
 }
 
@@ -2630,16 +2630,16 @@ body {
 @media (max-width: 740px) {
   .flight-results-content .booking-form {
     background:
-      linear-gradient(145deg, rgba(255,255,255,.74), rgba(239,246,255,.54)) !important;
-    border: 1px solid rgba(59,130,246,.14) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.58) !important;
+      linear-gradient(145deg, rgba(255, 255, 255,.74), rgba(239, 246, 255,.54)) !important;
+    border: 1px solid rgba(59, 130, 246,.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.58) !important;
   }
 
   .app.dark-mode .flight-results-content .booking-form {
     background:
-      linear-gradient(145deg, rgba(15,23,42,.62), rgba(2,6,23,.42)) !important;
-    border-color: rgba(148,163,184,.14) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important;
+      linear-gradient(145deg, rgba(15, 23, 42,.62), rgba(2, 6, 23,.42)) !important;
+    border-color: rgba(148, 163, 184,.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.05) !important;
   }
 
   .flight-results-content .form-inline {
@@ -2657,15 +2657,15 @@ body {
     margin: 0 !important;
     padding: 8px 9px !important;
     border-radius: 18px !important;
-    background: rgba(255,255,255,.62) !important;
-    border: 1px solid rgba(59,130,246,.12) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.54) !important;
+    background: rgba(255, 255, 255,.62) !important;
+    border: 1px solid rgba(59, 130, 246,.12) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.54) !important;
   }
 
   .app.dark-mode .flight-results-content .form-inline label {
-    background: rgba(2,6,23,.36) !important;
-    border-color: rgba(148,163,184,.14) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+    background: rgba(2, 6, 23,.36) !important;
+    border-color: rgba(148, 163, 184,.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.04) !important;
   }
 
   .flight-search-label {
@@ -2691,24 +2691,24 @@ body {
   }
 
   .app.dark-mode .flight-search-label svg {
-    color: rgba(45, 212, 191, 0.95) !important;
-    filter: drop-shadow(0 0 12px rgba(45, 212, 191, 0.18));
+    color: rgba(21, 139, 236, 0.95) !important;
+    filter: drop-shadow(0 0 12px rgba(21, 139, 236, 0.18));
   }
 
   .flight-results-content .form-input {
     min-height: 40px !important;
     border-radius: 15px !important;
-    background: rgba(255,255,255,.78) !important;
-    border: 1px solid rgba(148,163,184,.22) !important;
+    background: rgba(255, 255, 255,.78) !important;
+    border: 1px solid rgba(148, 163, 184,.22) !important;
     color: #0f172a !important;
     font-size: .84rem !important;
     font-weight: 800 !important;
   }
 
   .app.dark-mode .flight-results-content .form-input {
-    background: rgba(2,6,23,.54) !important;
-    border-color: rgba(148,163,184,.16) !important;
-    color: rgba(248,250,252,.94) !important;
+    background: rgba(2, 6, 23,.54) !important;
+    border-color: rgba(148, 163, 184,.16) !important;
+    color: rgba(248, 250, 252,.94) !important;
   }
 }
 
@@ -2726,14 +2726,14 @@ body {
   .flight-results-container {
     background:
       radial-gradient(760px 420px at 8% -4%, rgba(14, 165, 233, .20), transparent 64%),
-      radial-gradient(680px 420px at 94% 0%, rgba(45, 212, 191, .16), transparent 60%),
+      radial-gradient(680px 420px at 94% 0%, rgba(21, 139, 236, .16), transparent 60%),
       linear-gradient(180deg, #f8fbff 0%, #eef5ff 52%, #f8fafc 100%) !important;
   }
 
   .app.dark-mode .flight-results-container {
     background:
       radial-gradient(760px 420px at 8% -4%, rgba(96, 165, 250, .18), transparent 64%),
-      radial-gradient(680px 420px at 94% 0%, rgba(45, 212, 191, .12), transparent 60%),
+      radial-gradient(680px 420px at 94% 0%, rgba(21, 139, 236, .12), transparent 60%),
       linear-gradient(180deg, #030712 0%, #08111f 54%, #050812 100%) !important;
   }
 
@@ -2741,22 +2741,22 @@ body {
   .flight-results-content {
     border-radius: 30px !important;
     background:
-      linear-gradient(145deg, rgba(255,255,255,.84), rgba(239,246,255,.66)) !important;
+      linear-gradient(145deg, rgba(255, 255, 255,.84), rgba(239, 246, 255,.66)) !important;
     border: 1px solid rgba(59, 130, 246, .16) !important;
     box-shadow:
       0 24px 70px rgba(15, 23, 42, .13),
-      inset 0 1px 0 rgba(255,255,255,.72) !important;
+      inset 0 1px 0 rgba(255, 255, 255,.72) !important;
     overflow: hidden !important;
   }
 
   .app.dark-mode .filters,
   .app.dark-mode .flight-results-content {
     background:
-      linear-gradient(145deg, rgba(15,23,42,.88), rgba(3,7,18,.76)) !important;
-    border-color: rgba(96,165,250,.20) !important;
+      linear-gradient(145deg, rgba(15, 23, 42,.88), rgba(3, 7, 18,.76)) !important;
+    border-color: rgba(96, 165, 250,.20) !important;
     box-shadow:
-      0 28px 90px rgba(0,0,0,.55),
-      inset 0 1px 0 rgba(255,255,255,.06) !important;
+      0 28px 90px rgba(0, 0, 0,.55),
+      inset 0 1px 0 rgba(255, 255, 255,.06) !important;
   }
 
   .filter-text,
@@ -2766,34 +2766,34 @@ body {
 
   .app.dark-mode .filter-text,
   .app.dark-mode .flight-results-title {
-    color: rgba(248,250,252,.96) !important;
+    color: rgba(248, 250, 252,.96) !important;
   }
 
   .filter-section,
   .flight-results-content .booking-form {
     border-radius: 22px !important;
-    background: rgba(255,255,255,.60) !important;
-    border: 1px solid rgba(148,163,184,.20) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.56) !important;
+    background: rgba(255, 255, 255,.60) !important;
+    border: 1px solid rgba(148, 163, 184,.20) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.56) !important;
   }
 
   .app.dark-mode .filter-section,
   .app.dark-mode .flight-results-content .booking-form {
-    background: rgba(2,6,23,.38) !important;
-    border-color: rgba(148,163,184,.14) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+    background: rgba(2, 6, 23,.38) !important;
+    border-color: rgba(148, 163, 184,.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255,.04) !important;
   }
 
   .filter-section h6,
   .filter-section label,
   .flight-search-label {
-    color: rgba(15,23,42,.78) !important;
+    color: rgba(15, 23, 42,.78) !important;
   }
 
   .app.dark-mode .filter-section h6,
   .app.dark-mode .filter-section label,
   .app.dark-mode .flight-search-label {
-    color: rgba(226,232,240,.82) !important;
+    color: rgba(226, 232, 240,.82) !important;
   }
 
   .flight-results-content .form-inline {
@@ -2811,13 +2811,13 @@ body {
     margin: 0 !important;
     padding: 10px 12px !important;
     border-radius: 20px !important;
-    background: rgba(255,255,255,.64) !important;
-    border: 1px solid rgba(59,130,246,.12) !important;
+    background: rgba(255, 255, 255,.64) !important;
+    border: 1px solid rgba(59, 130, 246,.12) !important;
   }
 
   .app.dark-mode .flight-results-content .form-inline label {
-    background: rgba(2,6,23,.36) !important;
-    border-color: rgba(148,163,184,.14) !important;
+    background: rgba(2, 6, 23,.36) !important;
+    border-color: rgba(148, 163, 184,.14) !important;
   }
 
   .flight-search-label {
@@ -2833,56 +2833,56 @@ body {
   }
 
   .app.dark-mode .flight-search-label svg {
-    color: rgba(45,212,191,.95) !important;
-    filter: drop-shadow(0 0 12px rgba(45,212,191,.18));
+    color: rgba(21, 139, 236,.95) !important;
+    filter: drop-shadow(0 0 12px rgba(21, 139, 236,.18));
   }
 
   .flight-results-content .form-input,
   .filter-section select {
     border-radius: 16px !important;
-    background: rgba(255,255,255,.78) !important;
-    border: 1px solid rgba(148,163,184,.22) !important;
+    background: rgba(255, 255, 255,.78) !important;
+    border: 1px solid rgba(148, 163, 184,.22) !important;
     color: #0f172a !important;
     font-weight: 800 !important;
   }
 
   .app.dark-mode .flight-results-content .form-input,
   .app.dark-mode .filter-section select {
-    background: rgba(2,6,23,.54) !important;
-    border-color: rgba(148,163,184,.16) !important;
-    color: rgba(248,250,252,.94) !important;
+    background: rgba(2, 6, 23,.54) !important;
+    border-color: rgba(148, 163, 184,.16) !important;
+    color: rgba(248, 250, 252,.94) !important;
   }
 
   .flight-item {
     border-radius: 30px !important;
     background:
-      linear-gradient(145deg, rgba(255,255,255,.92), rgba(239,246,255,.78)) !important;
+      linear-gradient(145deg, rgba(255, 255, 255,.92), rgba(239, 246, 255,.78)) !important;
     border: 1px solid rgba(59, 130, 246, .18) !important;
     box-shadow:
-      0 22px 58px rgba(15,23,42,.13),
-      inset 0 1px 0 rgba(255,255,255,.68) !important;
+      0 22px 58px rgba(15, 23, 42,.13),
+      inset 0 1px 0 rgba(255, 255, 255,.68) !important;
     animation: flightFutureEnter .48s cubic-bezier(.18,.9,.2,1) both !important;
   }
 
   .app.dark-mode .flight-item {
     background:
-      linear-gradient(145deg, rgba(15,23,42,.88), rgba(3,7,18,.78)) !important;
-    border-color: rgba(96,165,250,.22) !important;
+      linear-gradient(145deg, rgba(15, 23, 42,.88), rgba(3, 7, 18,.78)) !important;
+    border-color: rgba(96, 165, 250,.22) !important;
     box-shadow:
-      0 28px 80px rgba(0,0,0,.56),
-      inset 0 1px 0 rgba(255,255,255,.06) !important;
+      0 28px 80px rgba(0, 0, 0,.56),
+      inset 0 1px 0 rgba(255, 255, 255,.06) !important;
   }
 
   .flight-header {
     border-radius: 24px !important;
     background:
-      linear-gradient(135deg, rgba(255,255,255,.74), rgba(219,234,254,.46)) !important;
-    border: 1px solid rgba(59,130,246,.18) !important;
+      linear-gradient(135deg, rgba(255, 255, 255,.74), rgba(219, 234, 254,.46)) !important;
+    border: 1px solid rgba(59, 130, 246,.18) !important;
   }
 
   .app.dark-mode .flight-header {
     background:
-      linear-gradient(135deg, rgba(30,41,59,.72), rgba(15,23,42,.50)) !important;
-    border-color: rgba(125,211,252,.18) !important;
+      linear-gradient(135deg, rgba(30, 41, 59,.72), rgba(15, 23, 42,.50)) !important;
+    border-color: rgba(125, 211, 252,.18) !important;
   }
 }

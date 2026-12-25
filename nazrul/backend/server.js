@@ -588,7 +588,7 @@ app.post('/signin', requireMongoConnection, async (req, res) => {
     if (!valid) {
       const hint =
         user && user.password === 'FIREBASE'
-          ? ' This account was made with Google: use "Continue with Google", or "Forgot password?" to add a password.'
+          ? ' This account was made with Google and has no password yet. On the website, use "Continue with Google", then open Dashboard → Profile → Password to add one.'
           : noPassword
             ? ' This account has no password yet: use "Email me a sign-in code", or "Forgot password?" to add one.'
             : '';
@@ -1040,12 +1040,12 @@ app.post(['/forgotpassword', '/forgot-password'], requireMongoConnection, async 
       to: user.email,
       subject: 'Reset your BookingFlex password',
       text: `Hi${user.name ? ` ${user.name}` : ''},\n\nUse this link to choose a new password (valid for 1 hour):\n${resetLink}\n\nIf you didn't ask for this, you can ignore this email.`,
-      html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#133634">
-        <p style="font-size:22px;font-weight:800;margin:0 0 18px">booking<span style="color:#7aa33a;font-weight:400">flex.</span></p>
+      html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#0b2a44">
+        <p style="font:italic 900 24px Georgia,serif;color:#07305a;margin:0 0 18px">Booking <span style="font:700 11px Arial,sans-serif;color:#0a6ebd;letter-spacing:4px">FLEX</span></p>
         <h1 style="font-size:22px;margin:0 0 10px">Reset your password</h1>
-        <p style="font-size:15px;line-height:1.6;color:#2b4c47">Hi${user.name ? ` ${user.name}` : ''}, tap the button below to choose a new password. The link works for 1 hour.</p>
-        <p style="margin:24px 0"><a href="${resetLink}" style="background:#1d4a3f;color:#d9ef7d;padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:700">Choose a new password</a></p>
-        <p style="font-size:13px;color:#6b7f7a">If you didn't ask for this, you can ignore this email.</p></div>`,
+        <p style="font-size:15px;line-height:1.6;color:#2c4a66">Hi${user.name ? ` ${user.name}` : ''}, tap the button below to choose a new password. The link works for 1 hour.</p>
+        <p style="margin:24px 0"><a href="${resetLink}" style="background:#0a6ebd;color:#7bdcff;padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:700">Choose a new password</a></p>
+        <p style="font-size:13px;color:#5f7589">If you didn't ask for this, you can ignore this email.</p></div>`,
     });
     res.json(reply);
   } catch (error) {
@@ -1071,6 +1071,48 @@ app.post('/reset-password', requireMongoConnection, async (req, res) => {
     res.json({ message: 'Password updated.', ...issueSession(user) });
   } catch (error) {
     res.status(400).json({ message: 'This reset link is invalid or has expired. Request a new one.' });
+  }
+});
+
+// Add or change a password while signed in, so nobody depends on email for it.
+// Accounts with a password must type the current one. Accounts without one
+// (Google, sign-in code) must have signed in recently, so a session left open
+// on a shared computer isn't enough to take the account over.
+const { requireUser } = require('./authz');
+const RECENT_SIGN_IN_MS = 30 * 60 * 1000;
+app.get('/account/password', requireMongoConnection, requireUser, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ message: 'Please sign in again.' });
+    res.json({ hasPassword: !NO_PASSWORD.includes(user.password) });
+  } catch (error) {
+    console.error('Password status error:', error.message);
+    res.status(500).json({ message: 'Could not check your password. Please try again.' });
+  }
+});
+
+app.post('/account/password', requireMongoConnection, requireUser, async (req, res) => {
+  const password = String(req.body.password || '');
+  const current = String(req.body.currentPassword || '');
+  if (password.length < 8) return res.status(400).json({ message: 'Password must be at least 8 characters.' });
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ message: 'Please sign in again.' });
+    if (!NO_PASSWORD.includes(user.password)) {
+      if (!(await bcrypt.compare(current, user.password))) {
+        return res.status(400).json({ message: 'Your current password is not right.' });
+      }
+    } else if (Date.now() - req.user.signedInAt > RECENT_SIGN_IN_MS) {
+      return res.status(403).json({ message: 'To keep your account safe, sign out, sign in again, then set your password.' });
+    }
+    user.password = await bcrypt.hash(password, 10);
+    user.resetToken = undefined;
+    user.resetTokenExpiration = undefined;
+    await user.save();
+    res.json({ message: 'Password saved. You can now sign in with your email and this password.', hasPassword: true });
+  } catch (error) {
+    console.error('Set password error:', error.message);
+    res.status(500).json({ message: 'Could not save your password. Please try again.' });
   }
 });
 

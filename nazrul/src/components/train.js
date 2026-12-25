@@ -84,14 +84,14 @@ function RouteMap({ path, origin, destination, highlight }) {
         <Polyline positions={path} pathOptions={{ color: "#ffffff", weight: 9, opacity: 0.9 }} />
         <Polyline
           positions={path}
-          pathOptions={{ color: highlight?.color || "#1d4a3f", weight: 5, opacity: 0.95 }}
+          pathOptions={{ color: highlight?.color || "#0a6ebd", weight: 5, opacity: 0.95 }}
         />
         {stops.map((s) => (
           <CircleMarker
             key={s.name}
             center={s.coords}
             radius={5}
-            pathOptions={{ color: "#1d4a3f", weight: 2, fillColor: "#fff", fillOpacity: 1 }}
+            pathOptions={{ color: "#0a6ebd", weight: 2, fillColor: "#fff", fillOpacity: 1 }}
           >
             <Tooltip>{s.name}</Tooltip>
           </CircleMarker>
@@ -106,7 +106,7 @@ function RouteMap({ path, origin, destination, highlight }) {
                 pathOptions={{
                   color: "#fff",
                   weight: 3,
-                  fillColor: i === 0 ? "#1d4a3f" : "#9dbf2c",
+                  fillColor: i === 0 ? "#0a6ebd" : "#1a9dd1",
                   fillOpacity: 1,
                 }}
               >

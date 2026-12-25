@@ -133,7 +133,7 @@ export default function Hub() {
     }
   }
   const heroBg = p?.coverPhoto
-    ? `linear-gradient(90deg, rgba(5, 18, 15, 0.72), rgba(5, 18, 15, 0.25) 60%, rgba(5, 18, 15, 0.1)), center / cover no-repeat url("${p.coverPhoto}")`
+    ? `linear-gradient(90deg, rgba(2, 12, 21, 0.72), rgba(2, 12, 21, 0.25) 60%, rgba(2, 12, 21, 0.1)), center / cover no-repeat url("${p.coverPhoto}")`
     : COVERS[p?.cover] || COVERS.forest;
 
   return (

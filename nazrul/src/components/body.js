@@ -422,8 +422,7 @@ export default function MainContent() {
               <span className="bf-kicker">{t("FOLLOW YOUR CURIOSITY")}</span>
               <h2>{t("Where will you go next?")}</h2>
               <p>
-                Big city energy or a little peace and quiet. Make it your kind
-                of trip.
+                {t("Big city energy or a little peace and quiet. Make it your kind of trip.")}
               </p>
             </div>
             <a href="#trip-search">

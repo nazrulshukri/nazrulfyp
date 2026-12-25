@@ -8,14 +8,11 @@ import {
   ShieldPlus,
   Shield,
   ShieldOff,
-  Armchair,
-  ChevronDown,
-  DoorOpen,
-  Check,
 } from "lucide-react";
 import { AirlineBadge } from "./flightresults";
 import PhoneField, { isValidPhone } from "./PhoneField";
 import { airportMeta, formatDay, minutesToLabel } from "../lib/travelMeta";
+import SeatPicker from "./seatmap/SeatPicker";
 import "./flightdetails.css";
 
 const time = (value) =>
@@ -171,109 +168,6 @@ const PassengerForm = ({ setPassengerDetails, initialPassengerDetails = {} }) =>
   );
 };
 
-const OCCUPIED = ["2B", "4E", "6A", "8F", "10C", "12D", "3C", "9A", "11F"];
-const ROWS = Array.from({ length: 14 }, (_, i) => i + 1);
-
-const SeatSelection = ({ setSelectedSeats, initialSelectedSeats = [], maxSeats = 9 }) => {
-  const [selected, setSelected] = useState(initialSelectedSeats);
-  const [open, setOpen] = useState(initialSelectedSeats.length > 0);
-
-  useEffect(() => {
-    setSelectedSeats(selected);
-  }, [selected, setSelectedSeats]);
-
-  function toggle(seat) {
-    if (OCCUPIED.includes(seat)) return;
-    if (selected.includes(seat)) setSelected(selected.filter((s) => s !== seat));
-    else if (selected.length < maxSeats) setSelected([...selected, seat]);
-  }
-
-  const seat = (row, letter) => {
-    const id = `${row}${letter}`;
-    const taken = OCCUPIED.includes(id);
-    const mine = selected.includes(id);
-    const full = !mine && selected.length >= maxSeats;
-    return (
-      <button
-        key={id}
-        type="button"
-        className={`bf26-seat ${mine ? "is-selected" : ""} ${taken ? "is-taken" : ""}`}
-        onClick={() => toggle(id)}
-        disabled={taken || full}
-        aria-pressed={mine}
-        aria-label={`Seat ${id}${taken ? ", occupied" : ""}`}
-      >
-        {mine ? <Check size={14} /> : letter}
-      </button>
-    );
-  };
-
-  return (
-    <div className="bf26-seats">
-      <button
-        type="button"
-        className="bf26-seats-toggle"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <Armchair size={20} />
-        <span>
-          <strong>
-            {selected.length
-              ? `${selected.length} of ${maxSeats} seat${maxSeats > 1 ? "s" : ""} chosen`
-              : "Choose your seats"}
-          </strong>
-          <small>{formatPrice(20, { whole: true })} per seat · or get one assigned free at check-in</small>
-        </span>
-        {selected.length > 0 && (
-          <em>{selected.join(", ")}</em>
-        )}
-        <ChevronDown size={18} className="bf26-chev" />
-      </button>
-
-      {open && (
-        <div className="bf26-cabin-wrap">
-          <div className="bf26-seat-legend">
-            <span>
-              <i className="is-free" /> Available
-            </span>
-            <span>
-              <i className="is-selected" /> Selected
-            </span>
-            <span>
-              <i className="is-taken" /> Occupied
-            </span>
-          </div>
-          <div className="bf26-cabin">
-            <div className="bf26-cabin-nose">
-              <Plane size={18} /> Front of aircraft
-            </div>
-            <div className="bf26-cabin-grid">
-              {ROWS.map((row) => (
-                <React.Fragment key={row}>
-                  {(row === 1 || row === 8) && (
-                    <div className="bf26-cabin-exit">
-                      <span>
-                        <DoorOpen size={13} /> Exit
-                      </span>
-                      <span>
-                        Exit <DoorOpen size={13} />
-                      </span>
-                    </div>
-                  )}
-                  {["A", "B", "C"].map((l) => seat(row, l))}
-                  <span className="bf26-cabin-row">{row}</span>
-                  {["D", "E", "F"].map((l) => seat(row, l))}
-                </React.Fragment>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
 const insuranceOptions = [
   {
     id: 4,
@@ -393,10 +287,11 @@ const FlightDetailsPage = ({
             <p>Sit together, or pick the window. Up to {people} seat{people > 1 ? "s" : ""}.</p>
           </div>
         </div>
-        <SeatSelection
+        <SeatPicker
           setSelectedSeats={onSelectedSeatsChange || noop}
           initialSelectedSeats={initialSelectedSeats}
           maxSeats={people}
+          route={outboundFlight ? `${airportMeta(outboundFlight.origin).code} → ${airportMeta(outboundFlight.destination).code}` : undefined}
         />
       </section>
 

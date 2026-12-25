@@ -80,7 +80,7 @@
   grid-template-columns: 1fr auto;
   overflow: hidden;
   border-radius: 22px;
-  background: linear-gradient(135deg, #1d4a3f, #2f6b57);
+  background: linear-gradient(135deg, #0a6ebd, #0c8fd4);
   color: #fff;
 }
 .nw-voucher-left {
@@ -94,7 +94,7 @@
   padding: 4px 12px;
   border-radius: 999px;
   background: var(--bf26-lime);
-  color: #0f2c26;
+  color: #062a47;
   font-size: 13px;
   font-weight: 800;
 }
@@ -139,7 +139,7 @@
   border: 0;
   border-radius: 999px;
   background: #fff !important;
-  color: #0f2c26;
+  color: #062a47;
   font: 600 13px var(--bf26-font);
   cursor: pointer;
 }
@@ -554,15 +554,15 @@
   border-radius: 18px;
   color: #fff;
   background:
-    radial-gradient(90% 120% at 100% 0%, rgba(217, 239, 125, 0.28), transparent 60%),
-    linear-gradient(135deg, #14382f, #1d4a3f 55%, #0f2c26);
+    radial-gradient(90% 120% at 100% 0%, rgba(123, 220, 255, 0.28), transparent 60%),
+    linear-gradient(135deg, #07406f, #0a6ebd 55%, #062a47);
 }
 .nw-aside-cta a {
   justify-self: start;
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--bf26-lime);
-  color: #0f2c26;
+  color: #062a47;
   font-weight: 700;
   text-decoration: none;
 }

@@ -38,7 +38,7 @@ export function airlineMeta(name = "") {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  return { code: initials || "✈", color: "#183c3c" };
+  return { code: initials || "✈", color: "#0a6ebd" };
 }
 
 const AIRPORTS = [

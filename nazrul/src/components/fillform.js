@@ -153,7 +153,7 @@ const FormPage = () => {
               </header>
               <div className="bf26-leg-body">
                 <div className="bf26-flight-airline">
-                  <span className="bf26-rail-badge" style={{ "--line": "#1d4a3f" }}>
+                  <span className="bf26-rail-badge" style={{ "--line": "#0a6ebd" }}>
                     <TrainFront size={20} />
                   </span>
                   <span>

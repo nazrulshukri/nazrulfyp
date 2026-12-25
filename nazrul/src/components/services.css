@@ -12,14 +12,14 @@
   min-height: 650px;
   padding: clamp(4rem, 8vw, 7rem) max(5vw, calc((100vw - 1180px) / 2));
   background:
-    radial-gradient(circle at 12% 12%, rgba(62, 202, 224, 0.22), transparent 28%),
+    radial-gradient(circle at 12% 12%, rgba(48, 153, 238, 0.22), transparent 28%),
     linear-gradient(135deg, #edfaff 0%, #e5eff8 52%, #d8e4f0 100%);
 }
 
 .checkin-kicker {
   display: inline-block;
   margin-bottom: 1rem;
-  color: #07829e;
+  color: #0c5a99;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -51,7 +51,7 @@
   max-width: 540px;
   margin-top: 2rem;
   padding: 1rem 1.1rem;
-  border: 1px solid rgba(7, 130, 158, 0.18);
+  border: 1px solid rgba(12, 90, 153, 0.18);
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.58);
 }
@@ -63,8 +63,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #d8f3f7;
-  color: #087c98;
+  background: #d4e9fb;
+  color: #0c5794;
   font-size: 1.15rem;
 }
 
@@ -91,7 +91,7 @@
 }
 
 .checkin-card-heading > span {
-  color: #07829e;
+  color: #0c5a99;
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -136,8 +136,8 @@
 }
 
 .checkin-card input:focus {
-  border-color: #07829e;
-  box-shadow: 0 0 0 4px rgba(7, 130, 158, 0.12);
+  border-color: #0c5a99;
+  box-shadow: 0 0 0 4px rgba(12, 90, 153, 0.12);
 }
 
 .checkin-card input::placeholder {
@@ -188,10 +188,10 @@
   gap: 0.8rem;
   margin: -0.1rem 0 1rem;
   padding: 0.85rem;
-  border: 1px solid #a9dfcb;
+  border: 1px solid #9dc8eb;
   border-radius: 12px;
-  background: #edf9f4;
-  color: #1c644e;
+  background: #eaf4fc;
+  color: #0c4574;
 }
 
 .checkin-result-icon {
@@ -201,7 +201,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #c9efdf;
+  background: #c0dff8;
   font-weight: 900;
 }
 
@@ -222,7 +222,7 @@
 }
 
 .checkin-help a {
-  color: #087e9b;
+  color: #0c5897;
   font-weight: 750;
 }
 
@@ -259,7 +259,7 @@
 }
 
 .checkin-step-grid article > span {
-  color: #0990ab;
+  color: #0d62a6;
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -304,7 +304,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #65d7e6;
+  background: #59adf2;
   color: #073b5f;
   font-family: Georgia, serif;
   font-size: 1.35rem;
@@ -345,7 +345,7 @@
 
 .app.dark-mode .checkin-hero {
   background:
-    radial-gradient(circle at 12% 12%, rgba(51, 203, 225, 0.16), transparent 30%),
+    radial-gradient(circle at 12% 12%, rgba(39, 148, 237, 0.16), transparent 30%),
     linear-gradient(135deg, #102532, #152b3e 55%, #182c3e);
 }
 

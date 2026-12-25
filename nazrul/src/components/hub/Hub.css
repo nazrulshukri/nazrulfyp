@@ -65,7 +65,7 @@
 }
 .app.dark-mode .hub-btn {
   background: var(--bf26-lime) !important;
-  color: #0f2c26 !important;
+  color: #062a47 !important;
 }
 .hub-btn-ghost,
 .app.dark-mode .hub-btn-ghost {
@@ -334,7 +334,7 @@
 }
 .app.dark-mode .hub-tabs button.is-on {
   background: var(--bf26-lime) !important;
-  color: #0f2c26;
+  color: #062a47;
 }
 .hub-badge {
   min-width: 20px;
@@ -765,7 +765,7 @@ span.hub-chip {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(6, 20, 18, 0.55);
+  background: rgba(3, 14, 23, 0.55);
   backdrop-filter: blur(4px);
 }
 .hub-modal-card {
@@ -834,14 +834,14 @@ span.hub-chip {
   align-items: flex-end;
   min-height: 150px;
   padding: 18px;
-  background: linear-gradient(135deg, #1d4a3f, #3f8f6b) center / cover;
+  background: linear-gradient(135deg, #0a6ebd, #19b5ef) center / cover;
   color: #fff;
 }
 .hub-trip-photo::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 20%, rgba(4, 20, 18, 0.75));
+  background: linear-gradient(180deg, transparent 20%, rgba(2, 13, 22, 0.75));
 }
 .hub-trip-photo > div {
   position: relative;
@@ -1222,7 +1222,7 @@ span.hub-chip {
   color: #fff;
 }
 .app.dark-mode .hub-bubble.is-mine {
-  background: #2f5f4f;
+  background: #244a6a;
 }
 .hub-bubble p {
   font-size: 15px;
@@ -1279,7 +1279,7 @@ span.hub-chip {
   padding: 14px 16px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 22px;
-  background: rgba(15, 30, 26, 0.88);
+  background: rgba(12, 24, 33, 0.88);
   color: #fff;
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(18px);
@@ -1293,7 +1293,7 @@ span.hub-chip {
   color: rgba(255, 255, 255, 0.75);
 }
 @keyframes hub-ring {
-  50% { box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(217, 239, 125, 0.25); }
+  50% { box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(123, 220, 255, 0.25); }
 }
 .hub-call {
   position: fixed;
@@ -1301,7 +1301,7 @@ span.hub-chip {
   z-index: 4000;
   display: grid;
   place-items: center;
-  background: radial-gradient(80% 60% at 50% 30%, #23463c, #08130f);
+  background: radial-gradient(80% 60% at 50% 30%, #1b374e, #060e15);
   color: #fff;
 }
 .hub-call-remote {
@@ -1376,7 +1376,7 @@ span.hub-chip {
 }
 .hub-call-btn.is-on {
   background: #fff !important;
-  color: #0f2c26;
+  color: #062a47;
 }
 .hub-call-btn.is-decline {
   background: #e34948 !important;
@@ -2135,7 +2135,7 @@ span.hub-chip {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--bf26-lime);
-  color: #0f2c26;
+  color: #062a47;
   font-size: 10px;
   font-weight: 700;
 }
@@ -2202,7 +2202,7 @@ span.hub-chip {
 .hc-poll-opt i {
   position: absolute;
   inset: 0 auto 0 0;
-  background: rgba(217, 239, 125, 0.28);
+  background: rgba(123, 220, 255, 0.28);
   transition: width 0.3s;
 }
 .hc-poll-opt span,
@@ -2474,7 +2474,7 @@ span.hub-chip {
   z-index: 3000;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  background: #0b1412;
+  background: #091016;
   color: #fff;
   font-family: var(--bf26-font);
 }
@@ -2531,7 +2531,7 @@ span.hub-chip {
   overflow: hidden;
   border: 3px solid transparent;
   border-radius: 18px;
-  background: #16231f;
+  background: #121d27;
   transition: border-color 0.2s;
 }
 .hm-tile.is-speaking {
@@ -2595,11 +2595,11 @@ span.hub-chip {
 }
 .hm-controls button.is-off {
   background: #fff !important;
-  color: #0b1412;
+  color: #091016;
 }
 .hm-controls button.is-on {
   background: var(--bf26-lime) !important;
-  color: #0f2c26;
+  color: #062a47;
 }
 .hm-controls .hm-leave {
   background: #e5484d !important;
@@ -2728,4 +2728,20 @@ span.hub-chip {
 
 .hc-member .hub-icon-btn {
   flex: none;
+}
+
+/* Password card on the profile */
+.hub-password {
+  max-width: 440px;
+  margin-top: 14px;
+}
+.hub-password .hub-btn {
+  justify-self: start;
+  align-self: flex-start;
+}
+.hub-password + p {
+  margin-top: 14px;
+}
+.app.dark-mode .bf26-strength li.is-ok {
+  color: #7bdcff;
 }

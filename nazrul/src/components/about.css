@@ -1,7 +1,7 @@
 /* About page (about.js). Uses the BookingFlex 2026 tokens from bf2026.css. */
 .ab-page {
-  --ab-forest: #1d4a3f;
-  --ab-deep: #0f2c26;
+  --ab-forest: #0a6ebd;
+  --ab-deep: #062a47;
   width: min(1200px, calc(100% - 32px));
   margin: 0 auto;
   padding: 24px 0 72px;
@@ -49,7 +49,7 @@
 .ab-btn-primary {
   background: var(--ab-forest);
   color: #fff;
-  box-shadow: 0 14px 30px -14px rgba(29, 74, 63, 0.7);
+  box-shadow: 0 14px 30px -14px rgba(10, 110, 189, 0.7);
 }
 .ab-btn-primary:hover {
   color: #fff;
@@ -92,8 +92,8 @@
   isolation: isolate;
   color: #fff;
   background:
-    radial-gradient(120% 90% at 100% 0%, rgba(217, 239, 125, 0.22), transparent 55%),
-    linear-gradient(140deg, #14382f 0%, #1d4a3f 45%, #0f2c26 100%);
+    radial-gradient(120% 90% at 100% 0%, rgba(123, 220, 255, 0.22), transparent 55%),
+    linear-gradient(140deg, #07406f 0%, #0a6ebd 45%, #062a47 100%);
 }
 .ab-hero-glow {
   position: absolute;
@@ -101,7 +101,7 @@
   width: 520px;
   height: 520px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(217, 239, 125, 0.25), transparent 65%);
+  background: radial-gradient(circle, rgba(123, 220, 255, 0.25), transparent 65%);
   z-index: -1;
   filter: blur(10px);
 }
@@ -136,7 +136,7 @@
 .ab-hero .ab-btn-primary {
   background: var(--bf26-lime);
   color: var(--ab-deep);
-  box-shadow: 0 16px 34px -16px rgba(217, 239, 125, 0.7);
+  box-shadow: 0 16px 34px -16px rgba(123, 220, 255, 0.7);
 }
 .ab-hero .ab-btn-ghost {
   border-color: rgba(255, 255, 255, 0.3);
@@ -193,8 +193,8 @@
   display: grid;
   place-items: center;
   border-radius: 22px;
-  background: #1d4a3f;
-  color: #d9ef7d;
+  background: #0a6ebd;
+  color: #7bdcff;
   transform: rotate(6deg);
 }
 .ab-logo-mark svg {
@@ -204,7 +204,7 @@
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: #133634;
+  color: #0b2a44;
 }
 .ab-logo-card strong span {
   font-weight: 400;
@@ -215,7 +215,7 @@
   height: 6px;
   margin-left: 2px;
   border-radius: 50%;
-  background: #8fb33a;
+  background: #2b97c2;
 }
 .ab-float {
   position: absolute;
@@ -371,7 +371,7 @@
   bottom: 22px;
   right: 22px;
   background: rgba(255, 255, 255, 0.92);
-  color: #133634;
+  color: #0b2a44;
   backdrop-filter: blur(8px);
 }
 .ab-founder-copy {
@@ -461,7 +461,7 @@
   border-radius: 999px;
   background: var(--ab-forest);
   color: #fff;
-  box-shadow: 0 20px 40px -20px rgba(29, 74, 63, 0.8);
+  box-shadow: 0 20px 40px -20px rgba(10, 110, 189, 0.8);
 }
 .ab-tree-root img {
   width: 54px;
@@ -698,8 +698,8 @@
   border-radius: 32px;
   color: #fff;
   background:
-    radial-gradient(80% 140% at 100% 100%, rgba(217, 239, 125, 0.25), transparent 60%),
-    linear-gradient(135deg, #1d4a3f, #0f2c26);
+    radial-gradient(80% 140% at 100% 100%, rgba(123, 220, 255, 0.25), transparent 60%),
+    linear-gradient(135deg, #0a6ebd, #062a47);
 }
 .ab-cta .ab-kicker {
   color: var(--bf26-lime);

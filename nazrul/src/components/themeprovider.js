@@ -42,7 +42,7 @@ export const ThemeProvider = ({ children }) => {
       meta.name = "theme-color";
       document.head.appendChild(meta);
     }
-    meta.content = isDarkMode ? "#0f1714" : "#f5f7f3";
+    meta.content = isDarkMode ? "#0c131a" : "#f3f8fc";
   }, [isDarkMode]);
 
   const toggleTheme = () => {

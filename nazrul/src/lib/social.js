@@ -27,7 +27,7 @@ export async function api(path, { method = "GET", body } = {}) {
 
 // Character avatars people can pick instead of a photo.
 export const CHARACTERS = [
-  { id: "traveller", emoji: "🧳", label: "Traveller", bg: "linear-gradient(135deg,#1d4a3f,#3f8f6b)" },
+  { id: "traveller", emoji: "🧳", label: "Traveller", bg: "linear-gradient(135deg,#0a6ebd,#3cc8f7)" },
   { id: "pilot", emoji: "🧑‍✈️", label: "Pilot", bg: "linear-gradient(135deg,#1e3a8a,#3b82f6)" },
   { id: "explorer", emoji: "🧭", label: "Explorer", bg: "linear-gradient(135deg,#7c2d12,#f97316)" },
   { id: "surfer", emoji: "🏄", label: "Surfer", bg: "linear-gradient(135deg,#0e7490,#22d3ee)" },
@@ -62,7 +62,7 @@ export const RELATIONSHIPS = [
 export const MOODS = ["😊", "😍", "🤩", "😎", "🥳", "😌", "🤔", "😴", "😢", "😤", "✈️", "🌴"];
 
 export const COVERS = {
-  forest: "linear-gradient(120deg,#0f2c26 0%,#1d4a3f 45%,#3f8f6b 100%)",
+  forest: "linear-gradient(120deg,#062a47 0%,#0a6ebd 50%,#3cc8f7 100%)",
   sunset: "linear-gradient(120deg,#7c2d12 0%,#f97316 55%,#fde68a 100%)",
   ocean: "linear-gradient(120deg,#0c4a6e 0%,#0ea5e9 55%,#a5f3fc 100%)",
   night: "linear-gradient(120deg,#0f172a 0%,#312e81 55%,#a78bfa 100%)",

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { t } from "../lib/i18n";
+import BrandLogo from "./BrandLogo";
 import CurrencyPicker from "./CurrencyPicker";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { ArrowUpRight, Menu, Moon, Sun, X, Plane } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "./themeprovider";
 import { clearSession } from "../lib/auth";
 import { useAdminRole } from "../lib/adminAccess";
@@ -27,11 +28,7 @@ export default function Header() {
   return (
     <header className="bf-header">
       <Link className="bf-brand" to="/" aria-label={t("BookingFlex home")}>
-        <span className="bf-brand-mark">
-          <Plane size={22} />
-        </span>
-        booking<span>flex</span>
-        <i />
+        <BrandLogo />
       </Link>
       <nav
         className={menuOpen ? "bf-nav is-open" : "bf-nav"}

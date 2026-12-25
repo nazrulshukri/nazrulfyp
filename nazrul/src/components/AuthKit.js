@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { t } from "../lib/i18n";
+import BrandLogo from "./BrandLogo";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Eye, EyeOff, Plane, Check, Ticket, BedDouble, TrainFront, Mail, User, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Check, Ticket, BedDouble, TrainFront, Mail, User, Loader2 } from "lucide-react";
 import { OAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "./firebase";
 import { API_BASE } from "../lib/apiConfig";
+import { isNativeApp } from "../lib/native";
 import { saveSession, passwordStrength, errorMessage, EMAIL_RE } from "../lib/auth";
 
 export function AuthLayout({ image, kicker, title, text, children }) {
@@ -14,12 +16,7 @@ export function AuthLayout({ image, kicker, title, text, children }) {
       <div className="bf26-auth-card">
         <aside className="bf26-auth-side" style={{ "--auth-img": `url(${image})` }}>
           <Link to="/" className="bf26-auth-brand" aria-label={t("BookingFlex home")}>
-            <span>
-              <Plane size={18} />
-            </span>
-            <b>
-              booking<em>flex.</em>
-            </b>
+            <BrandLogo onDark />
           </Link>
           <div className="bf26-auth-side-copy">
             <span className="bf26-kicker">{kicker}</span>
@@ -130,7 +127,9 @@ const enabledExtras = () =>
 export function GoogleButton({ onError, redirectTo }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(null);
-  if (!auth) return null;
+  // Google refuses its pop-up inside apps; people sign in there with a code
+  // or password instead.
+  if (!auth || isNativeApp) return null;
   async function go(key) {
     onError("");
     setBusy(key);
