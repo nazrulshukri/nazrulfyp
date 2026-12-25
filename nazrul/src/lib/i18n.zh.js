@@ -399,6 +399,8 @@ const zh = {
   "{count} airport": "{count} 个机场",
   "{count} airports": "{count} 个机场",
   "Showing the first {count}. Type more letters to narrow it down.": "仅显示前 {count} 个，请输入更多字母以缩小范围。",
+  "Compare": "比价",
+  "Compare real prices from other sites": "比较其他网站的真实价格",
 };
 
 export default zh;

@@ -32,7 +32,7 @@ const NODES = [
   [627, 470, Ticket, "Bookings", "orders and PDF", "api"],
   [475, 575, MessageCircle, "Social", "friends and chat", "api"],
   [627, 575, Headset, "Customer service", "questions", "api"],
-  [475, 680, LineChart, "Price monitor", "history and limit", "api"],
+  [475, 680, LineChart, "Price compare", "real prices, limits", "api"],
   [627, 680, Radar, "Live travel", "trains and planes", "api"],
   [865, 280, Users, "Accounts", "users, admins", "data"],
   [990, 280, Ticket, "Bookings", "orders", "data"],
@@ -66,7 +66,7 @@ const STEPS = [
   "Logging in, booking, chatting and asking for help all go to the backend.",
   "The backend checks who you are, then reads or saves in MongoDB Atlas.",
   "It asks outside services for email, Google login, live trains and real prices.",
-  "Once a day a small job checks up to 6 watched prices.",
+  "Once a day a small job checks up to 3 watched prices.",
   "Every change is tested on GitHub, then goes live by itself after it's merged.",
 ];
 

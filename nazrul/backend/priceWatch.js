@@ -7,14 +7,15 @@
 //   GET    /prices/daily            called once a day by Vercel; checks the oldest few
 // Live prices come from SerpApi (Google Flights and Google Hotels) and need
 // SERPAPI_KEY. The free plan has 250 searches a month, so checks are counted
-// and stop at SERPAPI_MONTHLY_LIMIT (200 unless set).
+// and stop at SERPAPI_MONTHLY_LIMIT (240 unless set). Travellers comparing prices
+// (compare.js) use the same limit, so the daily run stays small.
 const express = require("express");
 const mongoose = require("mongoose");
 const { requireSuperAdmin } = require("./authz");
 
 const HOUR = 3600_000;
 const MIN_GAP = 6 * HOUR; // don't spend a search on a price this fresh
-const DAILY = 6; // checks per daily run: about 180 a month
+const DAILY = 3; // checks per daily run: about 90 a month, the rest is for travellers
 const MAX_WATCHES = 40;
 const DAYS_AHEAD = { flight: 30, hotel: 30 };
 
@@ -47,7 +48,7 @@ const Check = model("PriceCheck", CheckSchema);
 const Usage = model("PriceUsage", UsageSchema);
 
 const apiKey = () => (process.env.SERPAPI_KEY || "").trim();
-const monthlyLimit = () => Math.max(0, Number(process.env.SERPAPI_MONTHLY_LIMIT) || 200);
+const monthlyLimit = () => Math.max(0, Number(process.env.SERPAPI_MONTHLY_LIMIT) || 240);
 const monthKey = () => `month:${new Date().toISOString().slice(0, 7)}`;
 const isoDay = (offset) => new Date(Date.now() + offset * 24 * HOUR).toISOString().slice(0, 10);
 const dbReady = () => mongoose.connection.readyState === 1;
@@ -236,4 +237,4 @@ const onError = (error, req, res, next) => {
 router.use(onError);
 dailyRouter.use(onError);
 
-module.exports = { priceAdminRouter: router, priceDailyRouter: dailyRouter };
+module.exports = { priceAdminRouter: router, priceDailyRouter: dailyRouter, apiKey, serpapi, takeSearch };

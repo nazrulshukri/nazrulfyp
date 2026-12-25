@@ -416,6 +416,8 @@ const ms = {
   "{count} airport": "{count} lapangan terbang",
   "{count} airports": "{count} lapangan terbang",
   "Showing the first {count}. Type more letters to narrow it down.": "Menunjukkan {count} yang pertama. Taip lebih banyak huruf untuk mengecilkan senarai.",
+  "Compare": "Banding",
+  "Compare real prices from other sites": "Bandingkan harga sebenar dari laman lain",
 };
 
 export default ms;

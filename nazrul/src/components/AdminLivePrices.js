@@ -197,7 +197,7 @@ export default function AdminLivePrices() {
           <WatchRow key={w.id} w={w} live={data.live} act={act} busy={busy} />
         ))}
       </ul>
-      {kind !== "train" && data?.live && <p className="ad-muted ap-note">Prices are for travel 30 days ahead. Each day the {"6"} oldest ones are checked for you.</p>}
+      {kind !== "train" && data?.live && <p className="ad-muted ap-note">Prices are for travel 30 days ahead. Each day the 3 oldest ones are checked for you. Travellers comparing prices use the same monthly searches.</p>}
       {kind === "train" && (
         <>
           <p className="ad-muted ap-note">
