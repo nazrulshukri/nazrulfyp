@@ -3,6 +3,7 @@
 // PDF, the email and the confirmation page all show matching details.
 
 const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
+const BRAND_MARK = require("./brandMark");
 const QRCode = require("qrcode");
 
 /* ---------------------------------------------------------------- helpers */
@@ -122,13 +123,13 @@ const safe = (s = "") =>
 /* ------------------------------------------------------------ PDF drawing */
 
 const C = {
-  ink: rgb(0.075, 0.212, 0.204),
-  forest: rgb(0.114, 0.29, 0.247),
-  lime: rgb(0.851, 0.937, 0.49),
-  soft: rgb(0.933, 0.953, 0.918),
-  paper: rgb(0.961, 0.969, 0.953),
-  line: rgb(0.886, 0.914, 0.894),
-  muted: rgb(0.42, 0.498, 0.478),
+  ink: rgb(0.024, 0.165, 0.278),
+  forest: rgb(0.039, 0.431, 0.741),
+  lime: rgb(0.482, 0.863, 1),
+  soft: rgb(0.902, 0.949, 0.984),
+  paper: rgb(0.953, 0.973, 0.988),
+  line: rgb(0.867, 0.91, 0.945),
+  muted: rgb(0.373, 0.459, 0.537),
   white: rgb(1, 1, 1),
   warn: rgb(0.706, 0.329, 0.122),
 };
@@ -157,6 +158,8 @@ async function newDoc(title) {
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const mono = await pdf.embedFont(StandardFonts.CourierBold);
+  const serif = await pdf.embedFont(StandardFonts.TimesRomanBoldItalic);
+  const mark = await pdf.embedPng(BRAND_MARK);
   const page = pdf.addPage([595.28, 841.89]);
   const H = page.getHeight();
   const W = page.getWidth();
@@ -174,7 +177,7 @@ async function newDoc(title) {
   };
   const box = (x, y, w, h, opts = {}) =>
     page.drawRectangle({ x, y: H - y - h, width: w, height: h, ...opts });
-  return { pdf, page, H, W, font, bold, mono, text, box };
+  return { pdf, page, H, W, font, bold, mono, serif, mark, text, box };
 }
 
 function drawHeader(k, { title, subtitle, reference, status = "CONFIRMED" }) {
@@ -182,14 +185,12 @@ function drawHeader(k, { title, subtitle, reference, status = "CONFIRMED" }) {
   box(0, 0, W, 104, { color: C.ink });
   box(0, 104, W, 5, { color: C.lime });
   // Wordmark
-  box(36, 30, 34, 34, { color: C.lime });
-  page.drawSvgPath(PLANE, { x: 41, y: H - 35, scale: 1, color: C.ink });
-  text("booking", 80, 34, { size: 20, f: bold, color: C.white });
-  const w = bold.widthOfTextAtSize("booking", 20);
-  text("flex.", 80 + w, 34, { size: 20, color: C.lime });
+  page.drawImage(k.mark, { x: 32, y: H - 72, width: 44, height: 44 });
+  text("Booking", 82, 30, { size: 23, f: k.serif, color: C.white });
+  text("FLEX", 82 + k.serif.widthOfTextAtSize("Booking", 23) + 7, 40, { size: 8.5, f: bold, color: C.lime });
   text(title, 80, 62, { size: 9, f: bold, color: C.lime });
-  text(subtitle, 80, 76, { size: 8.5, color: rgb(0.8, 0.86, 0.84) });
-  text("Booking reference", W - 36, 30, { size: 8, color: rgb(0.8, 0.86, 0.84), align: "right" });
+  text(subtitle, 80, 76, { size: 8.5, color: rgb(0.8, 0.87, 0.93) });
+  text("Booking reference", W - 36, 30, { size: 8, color: rgb(0.8, 0.87, 0.93), align: "right" });
   text(reference, W - 36, 42, { size: 20, f: k.mono, color: C.white, align: "right" });
   const sw = bold.widthOfTextAtSize(status, 8) + 18;
   box(W - 36 - sw, 70, sw, 18, { color: C.lime });
@@ -215,16 +216,16 @@ async function drawStub(k, { x, y, w, h, bigLeft, bigRight, qrText, footer }) {
     start: { x, y: H - y - 8 },
     end: { x, y: H - y - h + 8 },
     thickness: 1.2,
-    color: rgb(0.55, 0.65, 0.62),
+    color: rgb(0.5, 0.62, 0.72),
     dashArray: [3, 3],
   });
   const half = w / 2;
   [bigLeft, bigRight].forEach(([label, value], i) => {
     const cx = x + half / 2 + i * half;
-    text(label.toUpperCase(), cx, y + 14, { size: 7, f: bold, color: rgb(0.75, 0.82, 0.8), align: "center" });
+    text(label.toUpperCase(), cx, y + 14, { size: 7, f: bold, color: rgb(0.75, 0.83, 0.9), align: "center" });
     text(value, cx, y + 26, { size: 18, f: bold, color: C.lime, align: "center" });
   });
-  const qrPng = await QRCode.toBuffer(qrText, { margin: 1, width: 240, color: { dark: "#133634", light: "#ffffff" } });
+  const qrPng = await QRCode.toBuffer(qrText, { margin: 1, width: 240, color: { dark: "#0b2a44", light: "#ffffff" } });
   const qr = await pdf.embedPng(qrPng);
   const q = Math.min(88, w - 36, h - 116);
   box(x + (w - q) / 2 - 5, y + 54, q + 10, q + 10, { color: C.white });
@@ -239,7 +240,7 @@ async function drawStub(k, { x, y, w, h, bigLeft, bigRight, qrText, footer }) {
     if (i % 2 === 0) box(bx, y + h - 46, width, 22, { color: C.white });
     bx += width;
   });
-  text(footer, x + w / 2, y + h - 17, { size: 6.5, color: rgb(0.75, 0.82, 0.8), align: "center", maxWidth: w - 12 });
+  text(footer, x + w / 2, y + h - 17, { size: 6.5, color: rgb(0.75, 0.83, 0.9), align: "center", maxWidth: w - 12 });
 }
 
 async function drawBoardingPass(k, y, { label, flight, passengerName, seat, pnr, travellers }) {
@@ -281,7 +282,7 @@ async function drawBoardingPass(k, y, { label, flight, passengerName, seat, pnr,
   text(hhmm(flight.arrival), x + mainW - 18, y + 112, { size: 15, f: bold, align: "right" });
   const ax1 = x + 130;
   const ax2 = x + mainW - 130;
-  page.drawLine({ start: { x: ax1, y: H - y - 80 }, end: { x: ax2, y: H - y - 80 }, thickness: 1.2, color: rgb(0.62, 0.72, 0.67), dashArray: [3, 4] });
+  page.drawLine({ start: { x: ax1, y: H - y - 80 }, end: { x: ax2, y: H - y - 80 }, thickness: 1.2, color: rgb(0.6, 0.72, 0.82), dashArray: [3, 4] });
   page.drawCircle({ x: ax1, y: H - y - 80, size: 3, color: C.forest });
   page.drawCircle({ x: ax2, y: H - y - 80, size: 3, color: C.forest });
   const mid = (ax1 + ax2) / 2;
@@ -426,7 +427,7 @@ async function trainPdf(b) {
     const outbound = label === "Outbound";
     text(outbound ? b.departureTime || "-" : "Open return", 54, y + 108, { size: 14, f: bold });
     text(outbound ? b.arrivalTime || "" : "", 36 + mainW - 18, y + 108, { size: 14, f: bold, align: "right" });
-    page.drawLine({ start: { x: 170, y: H - y - 76 }, end: { x: 36 + mainW - 130, y: H - y - 76 }, thickness: 1.2, color: rgb(0.62, 0.72, 0.67), dashArray: [6, 3] });
+    page.drawLine({ start: { x: 170, y: H - y - 76 }, end: { x: 36 + mainW - 130, y: H - y - 76 }, thickness: 1.2, color: rgb(0.6, 0.72, 0.82), dashArray: [6, 3] });
     text(outbound ? b.travelTime || "" : "", (170 + 36 + mainW - 130) / 2, y + 84, { size: 8, color: C.muted, align: "center" });
     const coach = String.fromCharCode(65 + (hash(pnr + label) % 6));
     const seat = `${(hash(pnr) % 40) + 1}${"ABCD"[hash(label) % 4]}`;
@@ -525,57 +526,57 @@ async function buildTicketPdf(kind, booking) {
 const shell = ({ preheader, heroTitle, heroSub, reference, body }) => `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(heroTitle)}</title></head>
-<body style="margin:0;padding:0;background:#eef3ea;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;color:#133634;">
+<body style="margin:0;padding:0;background:#e6f2fb;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;color:#0b2a44;">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3ea;padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e6f2fb;padding:24px 12px;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;">
-  <tr><td style="background:#133634;border-radius:24px 24px 0 0;padding:26px 28px;">
+  <tr><td style="background:#0b2a44;border-radius:24px 24px 0 0;padding:26px 28px;">
     <table role="presentation" width="100%"><tr>
-      <td style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">booking<span style="color:#d9ef7d;font-weight:400">flex.</span></td>
-      <td align="right" style="color:#b9cbc4;font-size:11px;">Booking reference<br><span style="font-family:'Courier New',monospace;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:2px;">${esc(reference)}</span></td>
+      <td style="font:italic 900 24px Georgia,serif;color:#ffffff;">Booking <span style="font:700 11px Arial,sans-serif;color:#7bdcff;letter-spacing:4px">FLEX</span></td>
+      <td align="right" style="color:#b2c3d2;font-size:11px;">Booking reference<br><span style="font-family:'Courier New',monospace;font-size:20px;font-weight:700;color:#ffffff;letter-spacing:2px;">${esc(reference)}</span></td>
     </tr></table>
-    <div style="margin-top:22px;display:inline-block;background:#d9ef7d;color:#133634;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:1px;">&#10003; CONFIRMED</div>
+    <div style="margin-top:22px;display:inline-block;background:#7bdcff;color:#0b2a44;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:1px;">&#10003; CONFIRMED</div>
     <h1 style="margin:12px 0 6px;font-size:30px;line-height:1.15;color:#ffffff;font-weight:700;letter-spacing:-0.8px;">${esc(heroTitle)}</h1>
-    <p style="margin:0;color:#cfdcd6;font-size:14px;">${esc(heroSub)}</p>
+    <p style="margin:0;color:#cad6e1;font-size:14px;">${esc(heroSub)}</p>
   </td></tr>
-  <tr><td style="background:#d9ef7d;height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>
+  <tr><td style="background:#7bdcff;height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>
   <tr><td style="background:#ffffff;border-radius:0 0 24px 24px;padding:24px 22px 28px;">
     ${body}
-    <p style="margin:22px 0 0;font-size:12px;color:#6b7f7a;line-height:1.6;">Your PDF ticket is attached. This is a sample booking made with BookingFlex for demonstration - times, gates and seats are illustrative.</p>
+    <p style="margin:22px 0 0;font-size:12px;color:#5f7589;line-height:1.6;">Your PDF ticket is attached. This is a sample booking made with BookingFlex for demonstration - times, gates and seats are illustrative.</p>
   </td></tr>
-  <tr><td align="center" style="padding:18px;font-size:11px;color:#6b7f7a;">BookingFlex · Plan with confidence. Travel your way.</td></tr>
+  <tr><td align="center" style="padding:18px;font-size:11px;color:#5f7589;">BookingFlex · Plan with confidence. Travel your way.</td></tr>
 </table></td></tr></table></body></html>`;
 
 const passCard = ({ logo, airline, label, fromCode, fromCity, toCode, toCity, dep, arr, middle, cells, gate, seat }) => `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e9e4;border-radius:20px;margin:0 0 16px;border-collapse:separate;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dde8f1;border-radius:20px;margin:0 0 16px;border-collapse:separate;overflow:hidden;">
 <tr>
 <td style="padding:18px 18px 16px;vertical-align:top;">
   <table role="presentation" width="100%"><tr>
-    <td style="font-size:14px;font-weight:700;">${logo ? `<img src="${logo}" width="26" height="26" alt="" style="vertical-align:middle;border:1px solid #e2e9e4;border-radius:8px;padding:2px;margin-right:8px;">` : ""}${esc(airline)}</td>
-    <td align="right"><span style="background:#133634;color:#d9ef7d;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:800;letter-spacing:1px;">${esc(label)}</span></td>
+    <td style="font-size:14px;font-weight:700;">${logo ? `<img src="${logo}" width="26" height="26" alt="" style="vertical-align:middle;border:1px solid #dde8f1;border-radius:8px;padding:2px;margin-right:8px;">` : ""}${esc(airline)}</td>
+    <td align="right"><span style="background:#0b2a44;color:#7bdcff;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:800;letter-spacing:1px;">${esc(label)}</span></td>
   </tr></table>
   <table role="presentation" width="100%" style="margin-top:14px;"><tr>
-    <td style="width:30%;"><div style="font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1;">${esc(fromCode)}</div><div style="font-size:12px;color:#6b7f7a;margin-top:4px;">${esc(fromCity)}</div><div style="font-size:17px;font-weight:700;margin-top:6px;">${esc(dep)}</div></td>
-    <td align="center" style="width:40%;color:#6b7f7a;font-size:11px;"><div style="border-top:2px dashed #b5c9be;margin:0 6px 6px;"></div>&#9992;&nbsp;${esc(middle)}</td>
-    <td align="right" style="width:30%;"><div style="font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1;">${esc(toCode)}</div><div style="font-size:12px;color:#6b7f7a;margin-top:4px;">${esc(toCity)}</div><div style="font-size:17px;font-weight:700;margin-top:6px;">${esc(arr)}</div></td>
+    <td style="width:30%;"><div style="font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1;">${esc(fromCode)}</div><div style="font-size:12px;color:#5f7589;margin-top:4px;">${esc(fromCity)}</div><div style="font-size:17px;font-weight:700;margin-top:6px;">${esc(dep)}</div></td>
+    <td align="center" style="width:40%;color:#5f7589;font-size:11px;"><div style="border-top:2px dashed #adc0d1;margin:0 6px 6px;"></div>&#9992;&nbsp;${esc(middle)}</td>
+    <td align="right" style="width:30%;"><div style="font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1;">${esc(toCode)}</div><div style="font-size:12px;color:#5f7589;margin-top:4px;">${esc(toCity)}</div><div style="font-size:17px;font-weight:700;margin-top:6px;">${esc(arr)}</div></td>
   </tr></table>
-  <table role="presentation" width="100%" style="margin-top:14px;border-top:1px dashed #e2e9e4;padding-top:10px;"><tr>
-    ${cells.map(([l, v]) => `<td style="padding-top:10px;vertical-align:top;"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#6b7f7a;text-transform:uppercase;">${esc(l)}</div><div style="font-size:13px;font-weight:700;margin-top:2px;">${esc(v)}</div></td>`).join("")}
+  <table role="presentation" width="100%" style="margin-top:14px;border-top:1px dashed #dde8f1;padding-top:10px;"><tr>
+    ${cells.map(([l, v]) => `<td style="padding-top:10px;vertical-align:top;"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#5f7589;text-transform:uppercase;">${esc(l)}</div><div style="font-size:13px;font-weight:700;margin-top:2px;">${esc(v)}</div></td>`).join("")}
   </tr></table>
 </td>
-<td width="120" style="background:#133634;color:#ffffff;text-align:center;vertical-align:middle;padding:14px 10px;border-left:2px dashed #5b7d73;">
-  <div style="font-size:9px;letter-spacing:1px;color:#b9cbc4;">${esc(gate[0])}</div><div style="font-size:22px;font-weight:800;color:#d9ef7d;">${esc(gate[1])}</div>
-  <div style="font-size:9px;letter-spacing:1px;color:#b9cbc4;margin-top:8px;">${esc(seat[0])}</div><div style="font-size:22px;font-weight:800;color:#d9ef7d;">${esc(seat[1])}</div>
+<td width="120" style="background:#0b2a44;color:#ffffff;text-align:center;vertical-align:middle;padding:14px 10px;border-left:2px dashed #4e6e8a;">
+  <div style="font-size:9px;letter-spacing:1px;color:#b2c3d2;">${esc(gate[0])}</div><div style="font-size:22px;font-weight:800;color:#7bdcff;">${esc(gate[1])}</div>
+  <div style="font-size:9px;letter-spacing:1px;color:#b2c3d2;margin-top:8px;">${esc(seat[0])}</div><div style="font-size:22px;font-weight:800;color:#7bdcff;">${esc(seat[1])}</div>
   <img src="cid:ticketqr" width="84" height="84" alt="QR code" style="margin-top:10px;background:#ffffff;border-radius:10px;padding:5px;">
 </td>
 </tr></table>`;
 
 const rows = (items) => `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7f3;border-radius:16px;margin-top:6px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f8fc;border-radius:16px;margin-top:6px;">
 ${items
   .map(
-    ([l, v], i) => `<tr><td style="padding:10px 16px;font-size:13px;color:#6b7f7a;${i ? "border-top:1px solid #e2e9e4;" : ""}">${esc(l)}</td><td align="right" style="padding:10px 16px;font-size:13px;font-weight:700;${i ? "border-top:1px solid #e2e9e4;" : ""}">${esc(v)}</td></tr>`,
+    ([l, v], i) => `<tr><td style="padding:10px 16px;font-size:13px;color:#5f7589;${i ? "border-top:1px solid #dde8f1;" : ""}">${esc(l)}</td><td align="right" style="padding:10px 16px;font-size:13px;font-weight:700;${i ? "border-top:1px solid #dde8f1;" : ""}">${esc(v)}</td></tr>`,
   )
   .join("")}
 </table>`;
@@ -614,15 +615,15 @@ async function buildTicketEmail(kind, b) {
     subject = `Your stay at ${b.hotelName} is confirmed · ${reference}`;
     const guest = b.userData ? `${b.userData.firstName || ""} ${b.userData.lastName || ""}`.trim() : "-";
     const body =
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e9e4;border-radius:20px;border-collapse:separate;margin-bottom:14px;"><tr><td style="padding:18px;">
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dde8f1;border-radius:20px;border-collapse:separate;margin-bottom:14px;"><tr><td style="padding:18px;">
         <div style="font-size:20px;font-weight:800;">${esc(b.hotelName)}</div>
-        <div style="font-size:13px;color:#6b7f7a;margin-top:4px;">${esc(b.location || b.hotellocation || "")} · ${esc(b.roomType || "")}</div>
+        <div style="font-size:13px;color:#5f7589;margin-top:4px;">${esc(b.location || b.hotellocation || "")} · ${esc(b.roomType || "")}</div>
         <table role="presentation" width="100%" style="margin-top:14px;"><tr>
-          <td style="background:#eef3ea;border-radius:14px;padding:12px;width:50%;"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#6b7f7a;">CHECK-IN</div><div style="font-size:15px;font-weight:800;">${esc(day(b.checkInDate))}</div><div style="font-size:11px;color:#6b7f7a;">from 15:00</div></td>
+          <td style="background:#e6f2fb;border-radius:14px;padding:12px;width:50%;"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#5f7589;">CHECK-IN</div><div style="font-size:15px;font-weight:800;">${esc(day(b.checkInDate))}</div><div style="font-size:11px;color:#5f7589;">from 15:00</div></td>
           <td style="width:10px"></td>
-          <td style="background:#eef3ea;border-radius:14px;padding:12px;width:50%;"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#6b7f7a;">CHECK-OUT</div><div style="font-size:15px;font-weight:800;">${esc(day(b.checkOutDate))}</div><div style="font-size:11px;color:#6b7f7a;">until 11:00</div></td>
+          <td style="background:#e6f2fb;border-radius:14px;padding:12px;width:50%;"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#5f7589;">CHECK-OUT</div><div style="font-size:15px;font-weight:800;">${esc(day(b.checkOutDate))}</div><div style="font-size:11px;color:#5f7589;">until 11:00</div></td>
         </tr></table>
-      </td><td width="120" style="background:#133634;text-align:center;padding:12px;border-radius:0 20px 20px 0;"><img src="cid:ticketqr" width="84" height="84" alt="QR code" style="background:#fff;border-radius:10px;padding:5px;"><div style="color:#d9ef7d;font-family:'Courier New',monospace;font-weight:700;margin-top:8px;letter-spacing:2px;">${esc(reference)}</div></td></tr></table>` +
+      </td><td width="120" style="background:#0b2a44;text-align:center;padding:12px;border-radius:0 20px 20px 0;"><img src="cid:ticketqr" width="84" height="84" alt="QR code" style="background:#fff;border-radius:10px;padding:5px;"><div style="color:#7bdcff;font-family:'Courier New',monospace;font-weight:700;margin-top:8px;letter-spacing:2px;">${esc(reference)}</div></td></tr></table>` +
       rows([["Lead guest", guest], ["Guests", String(b.people || 1)], ["Paid with", b.paymentMethod || "-"], ["Total paid", money(b.totalPrice || b.price)]]);
     html = shell({ preheader: `Hotel voucher ${reference}`, heroTitle: `Your stay in ${b.location || b.hotellocation || "town"} is booked`, heroSub: `${b.hotelName} · ${day(b.checkInDate)}`, reference, body });
     text = `BookingFlex hotel voucher ${reference}\n${b.hotelName}\nCheck-in ${day(b.checkInDate)} · Check-out ${day(b.checkOutDate)}\nTotal ${money(b.totalPrice || b.price)}`;
@@ -671,7 +672,7 @@ async function buildTicketEmail(kind, b) {
     html = shell({ preheader: `E-ticket ${reference} · ${from.code} to ${to.code}`, heroTitle: `You're going to ${to.city}!`, heroSub: `${day(out.departure)} · ${out.airline || ""} ${out.flightNumber || ""}`, reference, body });
     text = `BookingFlex e-ticket ${reference}\n${from.code} > ${to.code} ${day(out.departure)} ${hhmm(out.departure)}\nPassenger ${name}\nTotal ${money(b.amount)}`;
   }
-  const qrPng = await QRCode.toBuffer(qrText, { margin: 1, width: 240, color: { dark: "#133634", light: "#ffffff" } });
+  const qrPng = await QRCode.toBuffer(qrText, { margin: 1, width: 240, color: { dark: "#0b2a44", light: "#ffffff" } });
   const pdf = await buildTicketPdf(kind, b);
   return {
     subject,

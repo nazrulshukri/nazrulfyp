@@ -14,7 +14,7 @@ const PITCH = 0.84;
 const EXIT_GAP = 0.55;
 const SEAT_Z = { A: 1.55, B: 1.04, C: 0.53, D: -0.53, E: -1.04, F: -1.55 };
 const WALL_Z = 1.9;
-const COLORS = { free: "#a2927f", hover: "#dccbb2", selected: "#b9dc3f", taken: "#5d6468" };
+const COLORS = { free: "#a2927f", hover: "#dccbb2", selected: "#2fbdf2", taken: "#5d6468" };
 const CLOTHES = ["#3f5f86", "#8a4b46", "#4f6f58", "#77648f", "#b08a4a", "#46565f"];
 const SKIN = ["#c99a73", "#8d5b3c", "#e3b994", "#a8734c"];
 
@@ -155,7 +155,7 @@ export default class CabinScene {
     this.renderer.shadowMap.needsUpdate = true;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color("#10201c");
+    this.scene.background = new THREE.Color("#0c1924");
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const room = new RoomEnvironment();
     this.env = pmrem.fromScene(room, 0.04).texture;
@@ -218,16 +218,16 @@ export default class CabinScene {
       return m;
     };
 
-    const carpet = this.keep(canvasTexture(256, 256, speckle("#2c3a3d", ["#36474a", "#253134", "#3d5052"], 5200), [len * 1.4, 5]));
+    const carpet = this.keep(canvasTexture(256, 256, speckle("#263543", ["#2e4152", "#1f2d3a", "#35495a"], 5200), [len * 1.4, 5]));
     const floor = add(new THREE.PlaneGeometry(len, WALL_Z * 2 + 0.5), this.material({ map: carpet, roughness: 1 }), this.scene, false);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(mid, 0, 0.25); // sticks out under seat A: room for row numbers
-    const aisle = this.keep(canvasTexture(128, 128, speckle("#3f5356", ["#4a6266", "#384b4e"], 1500), [len * 2, 1]));
+    const aisle = this.keep(canvasTexture(128, 128, speckle("#364c5f", ["#3f5a71", "#304456"], 1500), [len * 2, 1]));
     const strip = add(new THREE.PlaneGeometry(len, 0.46), this.material({ map: aisle, roughness: 1 }), this.scene, false);
     strip.rotation.x = -Math.PI / 2;
     strip.position.set(mid, 0.004, 0);
     [0.25, -0.25].forEach((z) => {
-      const guide = add(new THREE.BoxGeometry(len, 0.006, 0.018), this.material({ color: "#0c1a14", emissive: "#c8ef6b", emissiveIntensity: 0.7 }), this.scene, false);
+      const guide = add(new THREE.BoxGeometry(len, 0.006, 0.018), this.material({ color: "#09141d", emissive: "#5bd1ff", emissiveIntensity: 0.7 }), this.scene, false);
       guide.position.set(mid, 0.006, z);
     });
 
@@ -253,7 +253,7 @@ export default class CabinScene {
       if (style.z) this.rowMarks.push(m);
     };
     this.rowMarks = [];
-    ROWS.forEach((r) => decal(String(r), rowX(r) - 0.05, 0.5, 0.3, { fg: "#f4faf5", z: 2.06 }));
+    ROWS.forEach((r) => decal(String(r), rowX(r) - 0.05, 0.5, 0.3, { fg: "#f3f7fb", z: 2.06 }));
     EXIT_ROWS.forEach((r) => decal("EXIT", rowX(r) - 0.62, 0.42, 0.17, { fg: "#ffffff", bg: "#b8482b" }));
 
     // Side walls: one panel per half row, each with a real window opening.
@@ -325,8 +325,8 @@ export default class CabinScene {
           const y = h * 0.62 + ((i * 53) % (h * 0.34));
           const r = 16 + ((i * 29) % 34);
           const puff = g.createRadialGradient(x, y, 0, x, y, r);
-          puff.addColorStop(0, "rgba(255,255,255,0.75)");
-          puff.addColorStop(1, "rgba(255,255,255,0)");
+          puff.addColorStop(0, "rgba(255, 255, 255,0.75)");
+          puff.addColorStop(1, "rgba(255, 255, 255,0)");
           g.fillStyle = puff;
           g.fillRect(x - r, y - r, r * 2, r * 2);
         }
@@ -352,7 +352,7 @@ export default class CabinScene {
         g.fillStyle = "#9a6a3f";
         g.fillRect(0, 0, w, h);
         for (let i = 0; i < 70; i += 1) {
-          g.strokeStyle = i % 3 ? "rgba(70,40,18,0.22)" : "rgba(214,160,104,0.25)";
+          g.strokeStyle = i % 3 ? "rgba(70, 40, 18,0.22)" : "rgba(214, 160, 104,0.25)";
           g.beginPath();
           const x = (i * 11.7) % w;
           g.moveTo(x, 0);
@@ -405,17 +405,17 @@ export default class CabinScene {
     const screenMap = this.keep(
       canvasTexture(256, 152, (g, w, h) => {
         const grad = g.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, "#0e2d27");
-        grad.addColorStop(1, "#1f5a4b");
+        grad.addColorStop(0, "#072034");
+        grad.addColorStop(1, "#124167");
         g.fillStyle = grad;
         g.fillRect(0, 0, w, h);
-        g.fillStyle = "#d9ef7d";
+        g.fillStyle = "#7bdcff";
         g.font = "700 24px Inter, Arial, sans-serif";
         g.fillText("BookingFlex", 18, 38);
         g.fillStyle = "#ffffff";
         g.font = "600 30px Inter, Arial, sans-serif";
         g.fillText(route || "Welcome aboard", 18, 126);
-        g.strokeStyle = "rgba(217,239,125,0.9)";
+        g.strokeStyle = "rgba(123, 220, 255,0.9)";
         g.lineWidth = 3;
         g.setLineDash([7, 6]);
         g.beginPath();

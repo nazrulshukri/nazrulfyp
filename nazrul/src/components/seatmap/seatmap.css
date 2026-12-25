@@ -34,7 +34,7 @@
 }
 .dark-mode .sm-switch button[aria-pressed="true"] {
   background: var(--bf26-lime);
-  color: #0f2c26;
+  color: #062a47;
 }
 .sm-switch button:focus-visible,
 .sm3-view:focus-visible,
@@ -49,8 +49,8 @@
   border-color: #96866f;
 }
 .sm-bar .bf26-seat-legend i.is-selected {
-  background: #c6e35a;
-  border-color: #8fae2c;
+  background: #4fcfff;
+  border-color: #0a8bc9;
 }
 .sm-bar .bf26-seat-legend i.is-taken {
   background: #5d6468;
@@ -62,7 +62,7 @@
   height: clamp(340px, 52vw, 500px);
   overflow: hidden;
   border-radius: 20px;
-  background: #10201c;
+  background: #0c1924;
   color: #fff;
   user-select: none;
   -webkit-user-select: none;
@@ -96,8 +96,8 @@
   left: 0;
   padding: 5px 10px;
   border-radius: 999px;
-  background: #d9ef7d;
-  color: #0f2c26;
+  background: #7bdcff;
+  color: #062a47;
   font: 700 12px var(--bf26-font);
   white-space: nowrap;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -133,7 +133,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--bf26-lime);
-  color: #0f2c26;
+  color: #062a47;
   font: 700 14px var(--bf26-font);
   cursor: pointer;
 }

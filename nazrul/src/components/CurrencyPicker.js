@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { LANGUAGES, currentLanguage, dateLocale, setLanguage, t, useLanguage } from "../lib/i18n";
-import { Check, ChevronDown, Globe2, LocateFixed } from "lucide-react";
+import { Check, ChevronDown, LocateFixed } from "lucide-react";
+import { FLAGS } from "../lib/flags";
 import {
   CURRENCIES,
   formatPrice,
@@ -43,7 +44,7 @@ export default function CurrencyPicker({ compact = false }) {
         aria-label={`${t("Language and currency")}: ${lang.label}, ${current.code}`}
         onClick={() => setOpen((v) => !v)}
       >
-        <Globe2 size={16} /> {!compact && <span className="bf26-cur-lang">{lang.short} · </span>}
+        <img className="bf26-flag" src={FLAGS[lang.code]} alt="" width="18" height="18" /> {!compact && <span className="bf26-cur-lang">{lang.short} · </span>}
         {current.code}
         <ChevronDown size={14} className="bf26-cur-chev" />
       </button>
@@ -63,7 +64,8 @@ export default function CurrencyPicker({ compact = false }) {
                 className={l.code === lang.code ? "is-on" : ""}
                 onClick={() => setLanguage(l.code)}
               >
-                {l.label}
+                <img className="bf26-flag" src={FLAGS[l.code]} alt="" width="26" height="26" />
+                <span>{l.label}</span>
               </button>
             ))}
           </div>

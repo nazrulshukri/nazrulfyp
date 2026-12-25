@@ -1040,12 +1040,12 @@ app.post(['/forgotpassword', '/forgot-password'], requireMongoConnection, async 
       to: user.email,
       subject: 'Reset your BookingFlex password',
       text: `Hi${user.name ? ` ${user.name}` : ''},\n\nUse this link to choose a new password (valid for 1 hour):\n${resetLink}\n\nIf you didn't ask for this, you can ignore this email.`,
-      html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#133634">
-        <p style="font-size:22px;font-weight:800;margin:0 0 18px">booking<span style="color:#7aa33a;font-weight:400">flex.</span></p>
+      html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#0b2a44">
+        <p style="font:italic 900 24px Georgia,serif;color:#07305a;margin:0 0 18px">Booking <span style="font:700 11px Arial,sans-serif;color:#0a6ebd;letter-spacing:4px">FLEX</span></p>
         <h1 style="font-size:22px;margin:0 0 10px">Reset your password</h1>
-        <p style="font-size:15px;line-height:1.6;color:#2b4c47">Hi${user.name ? ` ${user.name}` : ''}, tap the button below to choose a new password. The link works for 1 hour.</p>
-        <p style="margin:24px 0"><a href="${resetLink}" style="background:#1d4a3f;color:#d9ef7d;padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:700">Choose a new password</a></p>
-        <p style="font-size:13px;color:#6b7f7a">If you didn't ask for this, you can ignore this email.</p></div>`,
+        <p style="font-size:15px;line-height:1.6;color:#2c4a66">Hi${user.name ? ` ${user.name}` : ''}, tap the button below to choose a new password. The link works for 1 hour.</p>
+        <p style="margin:24px 0"><a href="${resetLink}" style="background:#0a6ebd;color:#7bdcff;padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:700">Choose a new password</a></p>
+        <p style="font-size:13px;color:#5f7589">If you didn't ask for this, you can ignore this email.</p></div>`,
     });
     res.json(reply);
   } catch (error) {

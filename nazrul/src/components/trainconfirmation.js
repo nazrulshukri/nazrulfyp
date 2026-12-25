@@ -37,7 +37,7 @@ function RailTicket({ label, date, from, to, dep, arr, b, pnr, index }) {
       <div className="bf26-pass-main">
         <header>
           <div className="bf26-flight-airline">
-            <span className="bf26-rail-badge" style={{ "--line": "#1d4a3f" }}>
+            <span className="bf26-rail-badge" style={{ "--line": "#0a6ebd" }}>
               <TrainFront size={20} />
             </span>
             <span>
@@ -107,7 +107,7 @@ function RailTicket({ label, date, from, to, dep, arr, b, pnr, index }) {
           </div>
         </div>
         <div className="bf26-pass-qr">
-          <QRCodeSVG value={qr} size={112} bgColor="transparent" fgColor="#133634" level="M" />
+          <QRCodeSVG value={qr} size={112} bgColor="transparent" fgColor="#0b2a44" level="M" />
         </div>
         <Barcode text={qr} />
         <small className="bf26-pass-seq">Gate closes {dep ? minus(dep, 10) : "10 min before"}</small>

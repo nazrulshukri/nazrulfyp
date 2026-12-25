@@ -40,7 +40,7 @@ const SERVICE_COLORS = {
   "KTM Komuter": "#0d8a8a",
   "Shuttle Timur": "#b5892b",
   "KTM Intercity": "#7b2d8e",
-  KTM: "#1d4a3f",
+  KTM: "#0a6ebd",
 };
 
 /* ---------------------------------------------------------------- helpers */
@@ -406,7 +406,7 @@ function TrainsTab() {
                   key={train.id}
                   center={[train.lat, train.lng]}
                   radius={8}
-                  pathOptions={{ color: "#fff", weight: 2.5, fillColor: SERVICE_COLORS[train.service] || "#1d4a3f", fillOpacity: 1 }}
+                  pathOptions={{ color: "#fff", weight: 2.5, fillColor: SERVICE_COLORS[train.service] || "#0a6ebd", fillOpacity: 1 }}
                 >
                   <Tooltip>
                     <strong>{train.label}</strong> · {train.service}
@@ -420,7 +420,7 @@ function TrainsTab() {
           <div className="bf26-track-legend">
             {services.map((s) => (
               <span key={s}>
-                <i style={{ background: SERVICE_COLORS[s] || "#1d4a3f" }} /> {s}
+                <i style={{ background: SERVICE_COLORS[s] || "#0a6ebd" }} /> {s}
               </span>
             ))}
           </div>
@@ -437,7 +437,7 @@ function TrainsTab() {
           {trains.map((train) => (
             <li key={train.id}>
               <button type="button" onClick={() => setFocus([train.lat, train.lng])}>
-                <span className="bf26-rail-badge" style={{ "--line": SERVICE_COLORS[train.service] || "#1d4a3f", width: 38, height: 38 }}>
+                <span className="bf26-rail-badge" style={{ "--line": SERVICE_COLORS[train.service] || "#0a6ebd", width: 38, height: 38 }}>
                   <TrainFront size={17} />
                 </span>
                 <span>

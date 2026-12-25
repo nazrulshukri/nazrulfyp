@@ -180,7 +180,7 @@ html {
 }
 
 .highlight-box {
-  background-color: #f8f7c1;
+  background-color: #baebff;
 }
 
 .highlight-box1 {
@@ -467,7 +467,7 @@ html {
 }
 
 .book-now-btn:hover {
-  background-color: #218838;  /* Darker green on hover for better interaction feedback */
+  background-color: #0d5c9c;  /* Darker green on hover for better interaction feedback */
   transform: scale(1.05);  /* Slight zoom effect on hover */
 }
 
@@ -1106,7 +1106,7 @@ li {
 
 /* Table Head */
 .room-table th {
-  background: linear-gradient(135deg, #6c5ce7, #00cec9);
+  background: linear-gradient(135deg, #6c5ce7, #0f70bf);
   color: #fff;
   padding: 20px 25px;
   text-align: left;
@@ -1146,7 +1146,7 @@ li {
 /* General button styling */
 .select-button {
   padding: 12px 24px; /* Add padding for a nice click area */
-  background: linear-gradient(135deg, #6c5ce7, #00cec9); /* Gradient background */
+  background: linear-gradient(135deg, #6c5ce7, #0f70bf); /* Gradient background */
   color: #fff; /* White text */
   border: none; /* No border */
   border-radius: 50px; /* Rounded corners for a sleek look */
@@ -1170,7 +1170,7 @@ li {
 
 /* Hover Effect */
 .select-button:hover {
-  background: linear-gradient(135deg, #00cec9, #6c5ce7); /* Reverse the gradient on hover */
+  background: linear-gradient(135deg, #0f70bf, #6c5ce7); /* Reverse the gradient on hover */
   transform: translateY(-3px); /* Slightly raise the button */
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Darken the shadow for hover effect */
 }

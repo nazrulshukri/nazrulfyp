@@ -26,9 +26,9 @@ html, body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(900px 420px at 20% 10%, rgba(59,130,246,0.35), transparent 55%),
-    radial-gradient(800px 380px at 85% 20%, rgba(147,51,234,0.30), transparent 55%),
-    linear-gradient(180deg, rgba(2,6,23,0.65), rgba(2,6,23,0.82));
+    radial-gradient(900px 420px at 20% 10%, rgba(59, 130, 246,0.35), transparent 55%),
+    radial-gradient(800px 380px at 85% 20%, rgba(147, 51, 234,0.30), transparent 55%),
+    linear-gradient(180deg, rgba(2, 6, 23,0.65), rgba(2, 6, 23,0.82));
 }
 
 .su-card {
@@ -45,7 +45,7 @@ html, body {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 
-  box-shadow: 0 28px 90px rgba(0,0,0,0.55);
+  box-shadow: 0 28px 90px rgba(0, 0, 0,0.55);
 }
 
 /* Gradient border ring */
@@ -55,7 +55,7 @@ html, body {
   inset: 0;
   border-radius: inherit;
   padding: 2px;
-  background: linear-gradient(135deg, rgba(96,165,250,0.95), rgba(147,51,234,0.85), rgba(34,211,238,0.70));
+  background: linear-gradient(135deg, rgba(96, 165, 250,0.95), rgba(147, 51, 234,0.85), rgba(35, 146, 237,0.70));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -71,9 +71,9 @@ html, body {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.35px;
-  color: rgba(255,255,255,0.9);
-  background: rgba(96,165,250,0.18);
-  border: 1px solid rgba(96,165,250,0.25);
+  color: rgba(255, 255, 255,0.9);
+  background: rgba(96, 165, 250,0.18);
+  border: 1px solid rgba(96, 165, 250,0.25);
 }
 
 .su-title {
@@ -81,7 +81,7 @@ html, body {
   font-size: 30px;
   font-weight: 850;
   letter-spacing: -0.8px;
-  color: rgba(255,255,255,0.95);
+  color: rgba(255, 255, 255,0.95);
 }
 
 .su-subtitle {
@@ -89,7 +89,7 @@ html, body {
   max-width: 380px;
   font-size: 13px;
   line-height: 1.7;
-  color: rgba(255,255,255,0.75);
+  color: rgba(255, 255, 255,0.75);
 }
 
 /* Social buttons */
@@ -99,9 +99,9 @@ html, body {
   width: 100%;
   height: 48px;
   border-radius: 14px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(255,255,255,0.08);
-  color: rgba(255,255,255,0.92);
+  border: 1px solid rgba(255, 255, 255,0.16);
+  background: rgba(255, 255, 255,0.08);
+  color: rgba(255, 255, 255,0.92);
   display: flex;
   gap: 10px;
   align-items: center;
@@ -127,15 +127,15 @@ html, body {
   left: 0;
   right: 0;
   height: 1px;
-  background: rgba(255,255,255,0.18);
+  background: rgba(255, 255, 255,0.18);
 }
 
 .su-divider span {
   position: relative;
   padding: 0 10px;
   font-size: 12px;
-  color: rgba(255,255,255,0.72);
-  background: rgba(2,6,23,0.20);
+  color: rgba(255, 255, 255,0.72);
+  background: rgba(2, 6, 23,0.20);
   border-radius: 999px;
 }
 
@@ -148,8 +148,8 @@ html, body {
 .su-field {
   height: 52px;
   border-radius: 16px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255, 255, 255,0.16);
+  background: rgba(255, 255, 255,0.08);
 
   display: flex;
   align-items: center;
@@ -160,24 +160,24 @@ html, body {
 }
 
 .su-field:focus-within {
-  border-color: rgba(96,165,250,0.55);
-  box-shadow: 0 0 0 6px rgba(96,165,250,0.20);
+  border-color: rgba(96, 165, 250,0.55);
+  box-shadow: 0 0 0 6px rgba(96, 165, 250,0.20);
   transform: translateY(-1px);
 }
 
-.su-icon { color: rgba(255,255,255,0.8); }
+.su-icon { color: rgba(255, 255, 255,0.8); }
 
 .su-field input {
   width: 100%;
   border: none;
   outline: none;
   background: transparent;
-  color: rgba(255,255,255,0.95);
+  color: rgba(255, 255, 255,0.95);
   font-size: 14px;
 }
 
 .su-field input::placeholder {
-  color: rgba(255,255,255,0.60);
+  color: rgba(255, 255, 255,0.60);
 }
 
 .su-btn {
@@ -191,14 +191,14 @@ html, body {
   color: white;
 
   background: linear-gradient(135deg, #2563eb, #7c3aed);
-  box-shadow: 0 18px 45px rgba(37,99,235,0.28);
+  box-shadow: 0 18px 45px rgba(37, 99, 235,0.28);
 
   transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
 
 .su-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 22px 60px rgba(37,99,235,0.35);
+  box-shadow: 0 22px 60px rgba(37, 99, 235,0.35);
 }
 
 .su-btn:active { transform: translateY(0) scale(0.99); }
@@ -215,20 +215,20 @@ html, body {
 .su-alert.error {
   background: rgba(239, 68, 68, 0.18);
   border: 1px solid rgba(239, 68, 68, 0.28);
-  color: rgba(255,255,255,0.92);
+  color: rgba(255, 255, 255,0.92);
 }
 
 .su-alert.success {
-  background: rgba(34, 197, 94, 0.16);
-  border: 1px solid rgba(34, 197, 94, 0.26);
-  color: rgba(255,255,255,0.92);
+  background: rgba(17, 125, 214, 0.16);
+  border: 1px solid rgba(17, 125, 214, 0.26);
+  color: rgba(255, 255, 255,0.92);
 }
 
 .su-foot {
   margin: 14px 0 0;
   text-align: center;
   font-size: 13px;
-  color: rgba(255,255,255,0.75);
+  color: rgba(255, 255, 255,0.75);
 }
 
 .su-foot a {

@@ -119,7 +119,7 @@ const TrainPaymentMethod = () => {
           <div className="bf26-summary-card">
             <span className="bf26-kicker">Your train</span>
             <div className="bf26-mini-leg">
-              <span className="bf26-rail-badge" style={{ "--line": "#1d4a3f", width: 36, height: 36 }}>
+              <span className="bf26-rail-badge" style={{ "--line": "#0a6ebd", width: 36, height: 36 }}>
                 <TrainFront size={17} />
               </span>
               <span>

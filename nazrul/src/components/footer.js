@@ -2,18 +2,15 @@ import React from "react";
 import { currentLanguage, t } from "../lib/i18n";
 import { getCurrency } from "../lib/currency";
 import { Link } from "react-router-dom";
-import { Plane, ArrowUpRight } from "lucide-react";
+import BrandLogo from "./BrandLogo";
+import { ArrowUpRight } from "lucide-react";
 export default function Footer() {
   return (
     <footer className="bf-footer">
       <div className="bf-footer-top">
         <div>
-          <Link className="bf-brand" to="/">
-            <span className="bf-brand-mark">
-              <Plane size={22} />
-            </span>
-            booking<span>flex</span>
-            <i />
+          <Link className="bf-brand" to="/" aria-label={t("BookingFlex home")}>
+            <BrandLogo />
           </Link>
           <p>
             {t("A world of possibilities.")}

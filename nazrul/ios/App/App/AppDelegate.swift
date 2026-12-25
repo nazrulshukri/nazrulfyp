@@ -55,7 +55,7 @@ class AppContainerViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.094, green: 0.145, blue: 0.122, alpha: 1)
+        view.backgroundColor = UIColor(red: 0.039, green: 0.086, blue: 0.133, alpha: 1)
         addChild(web)
         web.view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(web.view)
