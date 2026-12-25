@@ -1,0 +1,207 @@
+/* Our own dropdown (PickField.js). --pf: the accent, metal in the higher cabins. */
+.pf {
+  --pf: var(--lux-text, var(--bf26-forest));
+  --pf-panel: #fff;
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+}
+.dark-mode .pf {
+  --pf: var(--lux-text, var(--bf26-lime));
+  --pf-panel: #131f28;
+}
+/* The panel lines up with the whole field, not only with the button */
+.pf-box {
+  position: relative;
+}
+.bf26-select.pf-box {
+  display: flex;
+}
+.pf-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent !important;
+  color: var(--bf26-ink);
+  font: 400 15px var(--bf26-font);
+  text-align: left;
+  cursor: pointer;
+}
+.pf-btn span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-btn.is-empty {
+  color: #92a3b2;
+}
+.pf-btn em {
+  font-size: 21px;
+  font-style: normal;
+  line-height: 1;
+}
+.pf-btn > svg {
+  flex: none;
+  color: var(--bf26-muted);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pf.is-open .pf-btn > svg {
+  color: var(--pf);
+  transform: rotate(180deg);
+}
+.pf-pop {
+  top: calc(100% + 8px);
+  right: -1px;
+  left: -1px;
+  min-width: 230px;
+  padding: 8px;
+  overflow: hidden;
+  background: var(--pf-panel) !important;
+}
+.pf-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  margin-bottom: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 14px;
+  background: var(--bf26-paper);
+  color: var(--bf26-muted);
+}
+.pf-search:focus-within {
+  border-color: var(--pf);
+  color: var(--pf);
+}
+.pf-pop ul {
+  position: relative;
+  max-height: 316px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bf26-line) transparent;
+  list-style: none;
+}
+.pf-pop .pf-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 12px 6px;
+  background: var(--pf-panel);
+  color: var(--bf26-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pf-pop li[role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  color: var(--bf26-ink);
+  cursor: pointer;
+}
+.pf-pop li > em,
+.pf-pop li > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bf26-soft);
+  color: var(--pf);
+  font-size: 20px;
+  font-style: normal;
+  line-height: 1;
+}
+.pf-pop li > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pf-pop li strong {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.pf-pop li small {
+  color: var(--bf26-muted);
+  font-size: 13px;
+}
+.pf-pop li > svg {
+  flex: none;
+  color: var(--pf);
+}
+.pf-pop li.is-active {
+  background: var(--bf26-soft);
+}
+.pf-pop li.is-active > em,
+.pf-pop li.is-active > i {
+  background: var(--bf26-card);
+}
+.pf-pop li.is-picked {
+  background: color-mix(in srgb, var(--pf) 13%, transparent);
+}
+.pf-pop li.is-picked strong {
+  font-weight: 650;
+}
+.pf-pop ul.is-grid {
+  display: grid;
+  gap: 6px;
+}
+.pf-pop .is-grid li[role="option"] {
+  justify-content: center;
+  padding: 0;
+  text-align: center;
+}
+.pf-pop .is-grid li.is-picked {
+  box-shadow: inset 0 0 0 1.5px var(--pf);
+}
+.pf-none {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 12px;
+  color: var(--bf26-muted);
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .bf26-pop.pf-pop {
+    position: fixed;
+    top: auto;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: 8px;
+    z-index: 200;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 24px;
+    box-shadow: 0 0 0 100vmax rgba(2, 15, 26, 0.45);
+    animation-name: bf26-sheet-in;
+    transform-origin: bottom center;
+  }
+  .pf-pop ul {
+    max-height: min(56vh, 460px);
+  }
+  .pf-search input {
+    font-size: 16px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf26-pop.pf-pop {
+    animation: none;
+  }
+}

@@ -17,7 +17,6 @@ import { cabinOf } from "../lib/cabins";
 import FlightWeather from "./FlightWeather";
 import SeatPicker from "./seatmap/SeatPicker";
 import Travellers from "./Travellers";
-import { cabinLook } from "./CabinLook";
 import "./flightdetails.css";
 
 const time = (value) =>
@@ -275,7 +274,7 @@ const FlightDetailsPage = ({
               <p>Tell us what you'd like. You can skip this.</p>
             </div>
           </div>
-          <TripExtras value={extras} onChange={onExtrasChange || noop} people={people} flights={flights} cards={Boolean(cabinLook(outboundFlight.cabin))} />
+          <TripExtras value={extras} onChange={onExtrasChange || noop} people={people} flights={flights} />
         </section>
       )}
 

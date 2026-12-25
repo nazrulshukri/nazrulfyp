@@ -7,7 +7,7 @@ import "./TripExtras.css";
 
 const ICONS = { seat: Armchair, bag: Luggage, food: Utensils, insurance: ShieldCheck };
 
-// The cards of Premium Economy, Business and First: icon, one line, icon size.
+// Each choice as a card: icon, one line, icon size.
 const CARDS = {
   "Any seat": [Armchair, "The airline chooses"],
   Window: [WindowIcon, "A view and a quiet side"],
@@ -29,8 +29,7 @@ const CARDS = {
   "Ask for a price": [ShieldCheck, "We add it to your request"],
 };
 
-function Choice({ words, cards }) {
-  if (!cards) return <span>{words}</span>;
+function Choice({ words }) {
   const [Icon, line, size = 24] = CARDS[words];
   return (
     <span className="tx-card">
@@ -44,8 +43,8 @@ function Choice({ words, cards }) {
   );
 }
 
-/** Seat, bag, food and insurance wishes for a real flight. `cards` is the look of the higher cabins. */
-export default function TripExtras({ value = {}, onChange, people = 1, flights = [], cards = false }) {
+/** Seat, bag, food and insurance wishes for a real flight. */
+export default function TripExtras({ value = {}, onChange, people = 1, flights = [] }) {
   return (
     <div className="tx">
       {EXTRAS.map(({ id, label, none, options }) => {
@@ -55,11 +54,11 @@ export default function TripExtras({ value = {}, onChange, people = 1, flights =
             <legend>
               <Icon size={17} /> {label}
             </legend>
-            <div className={cards ? `tx-cards has-${options.length + 1}` : "tx-options"}>
+            <div className={`tx-cards has-${options.length + 1}`}>
               {["", ...options].map((option) => (
                 <label key={option || "none"}>
                   <input type="radio" name={`extra-${id}`} checked={(value[id] || "") === option} onChange={() => onChange({ ...value, [id]: option })} />
-                  <Choice words={option || none} cards={cards} />
+                  <Choice words={option || none} />
                 </label>
               ))}
             </div>

@@ -1,5 +1,17 @@
-/* Premium Economy, Business and First at checkout. Economy keeps the standard look.
+/* Premium Economy, Business and First at checkout. Economy has the blue ones below.
    --lux: the metal accent. --lux-text: the same, readable on the page's cards. */
+/* :where() keeps these weaker than the cabins that follow. */
+:where(.bf26-checkout) {
+  --lux: #fff;
+  --lux-text: var(--bf26-forest);
+  --lux-line: rgba(10, 110, 189, 0.28);
+  --lux-tint: var(--bf26-soft);
+  --lux-deep: linear-gradient(135deg, #07406f, #0a6ebd);
+}
+:where(.app.dark-mode .bf26-checkout) {
+  --lux-text: var(--bf26-lime);
+  --lux-line: rgba(123, 220, 255, 0.28);
+}
 .cabin-lux {
   --lux: #b9cfe2;
   --lux-text: #2f5f88;
@@ -133,113 +145,6 @@
   border-color: var(--lux-line);
 }
 
-/* Extras as cards */
-.cabin-lux .tx {
-  gap: 30px;
-}
-.cabin-lux .tx legend {
-  font-size: 17px;
-}
-.cabin-lux .tx legend svg {
-  color: var(--lux-text);
-}
-.tx-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.tx-cards.has-5 {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.tx-cards.has-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.tx-cards label {
-  position: relative;
-  margin: 0;
-}
-.tx-cards input {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.tx-card {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 3px;
-  height: 100%;
-  padding: 16px 14px;
-  border: 1px solid var(--bf26-line);
-  border-radius: 18px;
-  background: var(--bf26-card);
-  color: var(--bf26-ink);
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
-}
-.tx-card > i {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  margin-bottom: 12px;
-  border: 1px solid var(--lux-line);
-  border-radius: 50%;
-  background: var(--lux-tint);
-  color: var(--lux-text);
-  transition: background 0.2s, color 0.2s;
-}
-.tx-card strong {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.tx-card small {
-  color: var(--bf26-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-.tx-card > svg {
-  position: absolute;
-  top: 16px;
-  right: 14px;
-  color: var(--lux-text);
-  opacity: 0;
-}
-.tx-cards label:hover .tx-card {
-  border-color: var(--lux-line);
-  transform: translateY(-2px);
-}
-.tx-cards input:checked + .tx-card {
-  border-color: var(--lux-text);
-  background: var(--lux-tint);
-  box-shadow: inset 0 0 0 1px var(--lux-text);
-}
-.tx-cards input:checked + .tx-card > i {
-  background: var(--lux-deep);
-  color: var(--lux);
-}
-.tx-cards input:checked + .tx-card > svg {
-  opacity: 1;
-}
-.tx-cards input:focus-visible + .tx-card {
-  outline: 3px solid var(--bf26-forest);
-  outline-offset: 2px;
-}
-@media (max-width: 760px) {
-  .tx-cards,
-  .tx-cards.has-5 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .tx-cards.has-5 label:first-child {
-    grid-column: 1 / -1;
-  }
-}
 @media (max-width: 560px) {
   .cl-band {
     padding: 22px 18px;
@@ -255,13 +160,5 @@
   }
   .cl-band h2 {
     font-size: 25px;
-  }
-  .tx-card {
-    padding: 14px 12px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tx-cards label:hover .tx-card {
-    transform: none;
   }
 }

@@ -2,7 +2,13 @@ import React, { useMemo, useState } from "react";
 import { ChevronDown, CircleCheck, Globe, Star, User } from "lucide-react";
 import { countryList } from "../lib/countries";
 import { MONTHS, TITLES, TYPES, bornFrom, fullName, travellerErrors } from "../lib/travellers";
+import PickField, { Picker } from "./PickField";
 import "./Travellers.css";
+
+const MONTH_LIST = MONTHS.map((m, i) => ({ value: String(i + 1), label: m, short: m.slice(0, 3) }));
+// Most of our travellers, then everyone else from A to Z.
+const POPULAR = ["MY", "SG", "ID", "TH", "BN", "GB"];
+const ALSO = { GB: ["uk", "british", "england"], US: ["usa", "america"], AE: ["uae", "emirati"], NL: ["holland", "dutch"], TR: ["turkey", "turkish"], CZ: ["czech republic"], CI: ["ivory coast"], MM: ["burma"] };
 
 /** Day, month and year, so nobody has to scroll a calendar back 40 years. */
 function BirthDate({ id, value, onChange, onBlur, error }) {
@@ -21,16 +27,9 @@ function BirthDate({ id, value, onChange, onBlur, error }) {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && onBlur()}
     >
       <span id={`${id}-label`}>Date of birth</span>
-      <div>
+      <div className="pf-box">
         <input id={id} aria-label="Day" aria-invalid={!!error} inputMode="numeric" placeholder="DD" value={parts[0]} onChange={(e) => set(0, digits(e.target.value, 2))} />
-        <select aria-label="Month" value={parts[1]} onChange={(e) => set(1, e.target.value)}>
-          <option value="">Month</option>
-          {MONTHS.map((m, i) => (
-            <option key={m} value={i + 1}>
-              {m}
-            </option>
-          ))}
-        </select>
+        <Picker label="Month" placeholder="Month" value={parts[1]} onChange={(v) => set(1, v)} options={MONTH_LIST} columns={3} />
         <input aria-label="Year" inputMode="numeric" placeholder="YYYY" value={parts[2]} onChange={(e) => set(2, digits(e.target.value, 4))} />
       </div>
       {error && <small role="alert">{error}</small>}
@@ -54,7 +53,7 @@ function TextField({ id, label, hint, icon: Icon, error, ...props }) {
 /** One card per person on the ticket. `showAll` shows every error, after Continue. */
 export default function Travellers({ value, onChange, lastFlightDay, showAll, open, onOpen }) {
   const [touched, setTouched] = useState({});
-  const countries = useMemo(() => countryList(), []);
+  const countries = useMemo(() => countryList().map((c) => ({ value: c.code, label: c.name, flag: c.flag, words: ALSO[c.code] })), []);
 
   return (
     <div className="tv">
@@ -108,21 +107,19 @@ export default function Travellers({ value, onChange, lastFlightDay, showAll, op
                   <TextField id={`${id}-firstName`} label="First and middle name" hint="Exactly as on the passport" icon={User} autoComplete={i ? "off" : "given-name"} maxLength={60} {...bind("firstName")} />
                   <TextField id={`${id}-lastName`} label="Last name (family name)" hint="Only one name? Type it in both boxes" icon={User} autoComplete={i ? "off" : "family-name"} maxLength={60} {...bind("lastName")} />
                   <BirthDate id={`${id}-born`} value={t.born} onChange={(v) => set("born", v)} onBlur={() => seen("born")} error={error("born")} />
-                  <label className={`bf26-input ${error("nationality") ? "has-error" : ""}`} htmlFor={`${id}-nationality`}>
-                    <span>Nationality</span>
-                    <div>
-                      <Globe size={17} aria-hidden="true" />
-                      <select id={`${id}-nationality`} aria-invalid={!!error("nationality")} value={t.nationality} onChange={(e) => set("nationality", e.target.value)} onBlur={() => seen("nationality")}>
-                        <option value="">Choose a country</option>
-                        {countries.map((c) => (
-                          <option key={c.code} value={c.code}>
-                            {c.flag} {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    {error("nationality") && <small role="alert">{error("nationality")}</small>}
-                  </label>
+                  <PickField
+                    id={`${id}-nationality`}
+                    label="Nationality"
+                    icon={Globe}
+                    placeholder="Choose a country"
+                    search="Search countries"
+                    popular={POPULAR}
+                    options={countries}
+                    value={t.nationality}
+                    onChange={(v) => set("nationality", v)}
+                    onBlur={() => seen("nationality")}
+                    error={error("nationality")}
+                  />
                   {t.type !== "infant" && (
                     <TextField id={`${id}-loyalty`} label="Frequent flyer number (optional)" icon={Star} placeholder="For example, Enrich or Etihad Guest" autoComplete="off" maxLength={30} value={t.loyalty} onChange={(e) => set("loyalty", e.target.value)} />
                   )}

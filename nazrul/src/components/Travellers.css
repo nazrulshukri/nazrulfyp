@@ -171,32 +171,14 @@
 .tv .bf26-input {
   min-width: 0;
 }
-.tv .bf26-input select {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background-color: transparent;
-  color: var(--bf26-ink);
-  font: 400 15px var(--bf26-font);
-}
-.app.dark-mode .tv .bf26-input select {
-  color-scheme: dark;
-}
-.app.dark-mode .tv .bf26-input option {
-  background: #162a3b;
-  color: #edf5fb;
-}
-.tv-born > div input {
+.tv-born > div > input {
   flex: 0 1 60px;
   text-align: center;
 }
-.tv-born > div input:last-child {
+.tv-born > div > input:last-child {
   flex-basis: 76px;
 }
-.tv-born > div select {
+.tv-born .pf-btn {
   padding: 0 10px;
   border-right: 1px solid var(--bf26-line);
   border-left: 1px solid var(--bf26-line);
@@ -213,6 +195,27 @@
   cursor: pointer;
 }
 @media (max-width: 560px) {
+  .bf26-page .tv-born > div {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .tv-born > div > input {
+    flex-basis: 44px;
+  }
+  .tv-born > div > input:last-child {
+    flex-basis: 62px;
+  }
+  .tv-born .pf-btn {
+    gap: 4px;
+  }
+  /* "Sep" instead of a cut-off "September" */
+  .tv-born .pf-btn [data-short] {
+    font-size: 0;
+  }
+  .tv-born .pf-btn [data-short]::before {
+    font-size: 15px;
+    content: attr(data-short);
+  }
   .tv .bf26-form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
