@@ -79,23 +79,29 @@ function layoutOf(map, cabinClass) {
 async function seatMaps(from, to, date, cabin, flights) {
   const offers = await search(from, to, date, cabin);
   const wanted = flights.map(flightKey);
+  const mapsOf = async (offer) => {
+    try {
+      return (await duffel(`/air/seat_maps?offer_id=${encodeURIComponent(offer.id)}`)) || [];
+    } catch (error) {
+      console.error("Seat map:", offer.owner?.iata_code, error.message);
+      return []; // some airlines have no seat maps
+    }
+  };
   const same = offers.find((o) => segmentsOf(o).map(keyOf).join() === wanted.join());
-  // The test airline (ZZ) always has seat maps, so the cabin can still be tried.
-  const offer = same || offers.find((o) => o.owner?.iata_code === "ZZ");
-  if (!offer) return { maps: null };
-  const list = (await duffel(`/air/seat_maps?offer_id=${encodeURIComponent(offer.id)}`)) || [];
-  const maps = {};
   if (same) {
-    segmentsOf(offer).forEach((s, i) => {
+    const list = await mapsOf(same);
+    const maps = {};
+    segmentsOf(same).forEach((s, i) => {
       const map = list.find((m) => m.segment_id === s.id);
       const layout = map && layoutOf(map, cabin);
       if (layout) maps[flights[i]] = layout;
     });
-  } else {
-    const layout = list.map((m) => layoutOf(m, cabin)).find(Boolean);
-    if (layout) maps["*"] = layout;
+    if (Object.keys(maps).length) return { maps, exact: true };
   }
-  return Object.keys(maps).length ? { maps, exact: Boolean(same) } : { maps: null };
+  // The test airline (ZZ) always has seat maps, so the cabin can still be tried.
+  const test = offers.find((o) => o.owner?.iata_code === "ZZ");
+  const layout = test && (await mapsOf(test)).map((m) => layoutOf(m, cabin)).find(Boolean);
+  return layout ? { maps: { "*": layout }, exact: false } : { maps: null };
 }
 
 // Kept for 10 minutes, so opening the seat map again costs nothing.
