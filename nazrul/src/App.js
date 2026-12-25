@@ -24,6 +24,8 @@ import Maps from './components/map';
 import Contact from './components/contact';
 import Signin from './components/signin';
 import Signup from './components/signup';
+import AppSignIn from './components/AppSignIn';
+import { listenForAppSignIn } from './lib/appSignIn';
 import { ThemeProvider, useTheme } from './components/themeprovider';
 import FlightResults from './components/flightresults';
 import FormPage from './components/fillform'
@@ -44,6 +46,9 @@ import './components/hotel-modern.css';
 import './components/modern.css';
 import './components/bf2026.css';
 import { Link } from 'react-router-dom';
+
+// The phone app listens for the browser handing back a Google sign-in.
+listenForAppSignIn();
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -79,6 +84,7 @@ function AppContent() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/signin" element={<Signin />} />
+          <Route path="/app-signin" element={<AppSignIn />} />
           <Route path="/flight-results" element={<FlightResults />} />
           <Route path="/return" element={<ReturnFlights />} />
           <Route path="/payment" element={<Payment />} />
