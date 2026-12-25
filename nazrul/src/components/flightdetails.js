@@ -12,6 +12,7 @@ import {
 import { AirlineBadge } from "./flightresults";
 import PhoneField, { isValidPhone } from "./PhoneField";
 import { airportMeta, formatDay, minutesToLabel } from "../lib/travelMeta";
+import { cabinOf } from "../lib/cabins";
 import SeatPicker from "./seatmap/SeatPicker";
 import "./flightdetails.css";
 
@@ -39,7 +40,7 @@ function LegCard({ label, flight }) {
           <AirlineBadge name={flight.airline} size={40} />
           <span>
             <strong>{flight.airline}</strong>
-            <small>{flight.flightNumber || "—"} · Economy</small>
+            <small>{flight.flightNumber || "—"} · {cabinOf(flight.cabin).id}</small>
           </span>
         </div>
         <div className="bf26-flight-times">

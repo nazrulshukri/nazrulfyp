@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Mail, Users, Armchair, ShieldCheck, Plane } from
 import PaymentPanel, { ProcessingOverlay } from "./PaymentPanel";
 import { AirlineBadge, BookingSteps } from "./flightresults";
 import { saveBookingForUser, formatMoney } from "../lib/bookingStorage";
+import { cabinOf } from "../lib/cabins";
 import { airportMeta, formatDay } from "../lib/travelMeta";
 import "./paymentmethod.css";
 
@@ -29,7 +30,7 @@ function Leg({ label, flight }) {
           {from.code} {time(flight.departure)} <ArrowRight size={13} /> {to.code} {time(flight.arrival)}
         </strong>
         <small>
-          {flight.airline} · {flight.flightNumber}
+          {flight.airline} · {flight.flightNumber} · {cabinOf(flight.cabin).id}
         </small>
       </span>
     </div>

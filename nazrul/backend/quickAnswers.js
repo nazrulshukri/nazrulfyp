@@ -453,7 +453,7 @@ const HELP = [
   },
   {
     test: /\b(baggage|luggage|bags?|\d+ ?kg|bagasi)\b/,
-    text: "Our sample fares include a 7 kg cabin bag and 30 kg checked baggage. The airline's own rules apply on the day, so check with your airline before you fly.",
+    text: "Our sample Economy fares include a 7 kg cabin bag and 30 kg checked baggage. Premium Economy has 35 kg checked, Business 40 kg and First 50 kg, and Business and First have 14 kg in the cabin. The airline's own rules apply on the day, so check with your airline before you fly.",
     suggestions: ["Book a flight", "Track my trip"],
   },
   {

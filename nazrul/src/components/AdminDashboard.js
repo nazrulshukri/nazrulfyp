@@ -289,7 +289,8 @@ export default function AdminDashboard() {
   const [days, setDays] = useState(30);
   const [{ loading, error, hint, status, data }, reload] = useSummary(days);
   const role = useAdminRole("dashboard");
-  const [tab, setTab] = useState("overview");
+  // Other pages link straight to the price setup with /admin?tab=prices.
+  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get("tab") === "prices" ? "prices" : "overview"));
   // On phones the tab bar scrolls sideways: keep the open tab in view.
   const tabBar = useRef(null);
   useEffect(() => {

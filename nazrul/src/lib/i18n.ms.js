@@ -418,6 +418,14 @@ const ms = {
   "Showing the first {count}. Type more letters to narrow it down.": "Menunjukkan {count} yang pertama. Taip lebih banyak huruf untuk mengecilkan senarai.",
   "Compare": "Banding",
   "Compare real prices from other sites": "Bandingkan harga sebenar dari laman lain",
+  "Cabin class": "Kelas kabin",
+  "Premium Economy": "Ekonomi Premium",
+  "Business": "Perniagaan",
+  "First": "Kelas Pertama",
+  "14 kg cabin": "14 kg kabin",
+  "35 kg checked": "35 kg daftar masuk",
+  "40 kg checked": "40 kg daftar masuk",
+  "50 kg checked": "50 kg daftar masuk",
 };
 
 export default ms;

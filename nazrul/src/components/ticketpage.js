@@ -19,6 +19,7 @@ import { API_BASE } from "../lib/apiConfig";
 import { formatMoney } from "../lib/bookingStorage";
 import { airportMeta, formatDay, minutesToLabel } from "../lib/travelMeta";
 import { pnrFor, gateFor, terminalFor, shiftTime, downloadCalendar, downloadTicketPdf, resendTicket } from "../lib/ticketMeta";
+import { cabinOf } from "../lib/cabins";
 import { AirlineBadge } from "./flightresults";
 import { SuccessHero, EmailStatus, Barcode, TicketActions, TripTimeline, HomeLinks } from "./TicketParts";
 import london from "../img/assets/travel/london.jpg";
@@ -51,7 +52,7 @@ function BoardingPass({ label, flight, passenger, seat, pnr, index, travellers }
               <small>{label} · Boarding pass</small>
             </span>
           </div>
-          <span className="bf26-pass-class">Economy</span>
+          <span className="bf26-pass-class">{cabinOf(flight.cabin).id}</span>
         </header>
 
         <div className="bf26-pass-route">
@@ -265,7 +266,7 @@ const TicketPage = () => {
                 items={[
                   [Smartphone, "Online check-in opens", `${formatDay(new Date(new Date(dep).getTime() - 86400000).toISOString())}, ${time(dep)} · 24 hours before`],
                   [Building2, "Arrive at the airport", `By ${shiftTime(dep, -180)} · 3 hours before`],
-                  [Luggage, "Bag drop closes", `${shiftTime(dep, -60)} · 30 kg checked, 7 kg cabin`],
+                  [Luggage, "Bag drop closes", `${shiftTime(dep, -60)} · ${cabinOf(outboundFlight.cabin).checked}, ${cabinOf(outboundFlight.cabin).cabinBag}`],
                   [DoorOpen, "Boarding starts", `${shiftTime(dep, -45)} at gate ${gateFor(outboundFlight.flightNumber + dep)}`],
                   [Plane, "Take-off", `${time(dep)} · ${outboundFlight.flightNumber} to ${dest.city}`],
                 ]}

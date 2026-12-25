@@ -28,6 +28,19 @@ const gateFor = (key = "") => {
   return `${"ABCDEFGH"[h % 8]}${(h % 38) + 2}`;
 };
 const terminalFor = (key = "") => `T${(hash(key) % 2) + 1}`;
+// Cabin -> baggage. Keep in step with src/lib/cabins.js.
+const CABIN_BAGS = {
+  Economy: "30 kg checked + 7 kg cabin",
+  "Premium Economy": "35 kg checked + 7 kg cabin",
+  Business: "40 kg checked + 14 kg cabin",
+  First: "50 kg checked + 14 kg cabin",
+};
+const cabinName = (flight) => (Object.keys(CABIN_BAGS).includes(flight.cabin) ? flight.cabin : "Economy");
+/** One line when every flight has the same allowance, otherwise one per flight. */
+const baggageText = (legs) => {
+  const bags = legs.map(([, f]) => CABIN_BAGS[cabinName(f)]);
+  return new Set(bags).size > 1 ? legs.map(([label], i) => `${label} ${bags[i]}`).join("; ") : `${bags[0] || CABIN_BAGS.Economy} per traveller`;
+};
 function barcodeBars(text = "", count = 56) {
   let h = hash(text);
   return Array.from({ length: count }, () => {
@@ -268,7 +281,7 @@ async function drawBoardingPass(k, y, { label, flight, passengerName, seat, pnr,
   }
   text(flight.airline || "Airline", tx, y + 17, { size: 11.5, f: bold });
   text(`${label} · Boarding pass · ${flight.flightNumber || ""}`, tx, y + 32, { size: 8.5, color: C.muted });
-  const pill = "ECONOMY";
+  const pill = cabinName(flight).toUpperCase();
   const pw = bold.widthOfTextAtSize(pill, 7.5) + 16;
   box(x + mainW - 16 - pw, y + 18, pw, 16, { color: C.ink });
   text(pill, x + mainW - 16 - pw / 2, y + 22.5, { size: 7.5, f: bold, color: C.lime, align: "center" });
@@ -389,7 +402,7 @@ async function flightPdf(b) {
     `Online check-in opens 24 hours before departure (${day(dep)}).`,
     `Arrive at the airport by ${shift(dep, -180)} - bag drop closes at ${shift(dep, -60)}.`,
     `Boarding starts ${shift(dep, -45)}; the gate closes 15 minutes before departure.`,
-    `Baggage: 30 kg checked + 7 kg cabin per traveller. Protection: ${(b.selectedInsurance && b.selectedInsurance.name) || "none"}.`,
+    `Baggage: ${baggageText(legs)}. Protection: ${(b.selectedInsurance && b.selectedInsurance.name) || "none"}.`,
     `Order ${b.bookingId || "-"} · issued ${day(new Date().toISOString())}.`,
   ]);
   drawFooter(k);
@@ -645,7 +658,7 @@ async function buildTicketEmail(kind, b) {
           return passCard({
             logo: airlineLogoUrl(f.airline),
             airline: `${f.airline} · ${f.flightNumber}`,
-            label,
+            label: `${label} · ${cabinName(f)}`,
             fromCode: a.code,
             fromCity: a.city,
             toCode: z.code,

@@ -380,6 +380,14 @@ const de = {
   "Showing the first {count}. Type more letters to narrow it down.": "Die ersten {count} werden angezeigt. Gib mehr Buchstaben ein, um die Liste einzugrenzen.",
   "Compare": "Vergleichen",
   "Compare real prices from other sites": "Echte Preise anderer Seiten vergleichen",
+  "Cabin class": "Reiseklasse",
+  "Premium Economy": "Premium Economy",
+  "Business": "Business",
+  "First": "First",
+  "14 kg cabin": "14 kg Handgepäck",
+  "35 kg checked": "35 kg Aufgabegepäck",
+  "40 kg checked": "40 kg Aufgabegepäck",
+  "50 kg checked": "50 kg Aufgabegepäck",
 };
 
 export default de;
