@@ -329,6 +329,12 @@ function Hotel() {
         </Link>
         <BookingSteps current="Stay" steps={HOTEL_STEPS} />
       </div>
+      <Link
+        className="bf26-compare-link"
+        to={`/compare?${new URLSearchParams({ mode: 'hotel', go: '1', city: appliedSearch.location || 'London', in: appliedSearch.checkInDate || '', out: appliedSearch.checkOutDate || '', adults: String(appliedSearch.people || 2) })}`}
+      >
+        <Search size={16} /> Compare real prices from other sites
+      </Link>
 
       <header className="bf26-route bf26-route-hotel">
         <div className="bf26-route-main">

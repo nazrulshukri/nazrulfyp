@@ -3,6 +3,7 @@ import { dateLocale, t } from "../lib/i18n";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Plane,
+  Search,
   ArrowRight,
   ArrowLeft,
   SlidersHorizontal,
@@ -285,6 +286,9 @@ export default function FlightResults({ returnLeg = false }) {
           tripType={params.tripType}
         />
       </div>
+      <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}`}>
+        <Search size={16} /> {t("Compare real prices from other sites")}
+      </Link>
 
       <header className="bf26-route">
         <div className="bf26-route-main">

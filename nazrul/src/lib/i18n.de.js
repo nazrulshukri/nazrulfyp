@@ -378,6 +378,8 @@ const de = {
   "{count} airport": "{count} Flughafen",
   "{count} airports": "{count} Flughäfen",
   "Showing the first {count}. Type more letters to narrow it down.": "Die ersten {count} werden angezeigt. Gib mehr Buchstaben ein, um die Liste einzugrenzen.",
+  "Compare": "Vergleichen",
+  "Compare real prices from other sites": "Echte Preise anderer Seiten vergleichen",
 };
 
 export default de;
