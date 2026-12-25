@@ -112,7 +112,6 @@ export default function FlightResults({ returnLeg = false }) {
   const [sample, setSample] = useState(false);
   const [realBack, setRealBack] = useState(false); // looking at the way back
   const back = returnLeg || realBack;
-  const signedIn = Boolean(localStorage.getItem("token"));
   const live = useLiveStatus();
   const search = useMemo(() => {
     const [a, b] = back ? [params?.destination, params?.origin] : [params?.origin, params?.destination];
@@ -126,11 +125,11 @@ export default function FlightResults({ returnLeg = false }) {
       infants: Number(params?.infants || 0),
     };
   }, [params, back, people]);
-  const wantReal = !returnLeg && !sample && signedIn && live !== false && Boolean(params);
+  const wantReal = !returnLeg && !sample && live !== false && Boolean(params);
   const found = useLiveFlights(search, wantReal && live === true);
   const known = useKnownFares(search, wantReal && live === true);
-  // A failed way back stays on screen with its reason; the samples only cover the way out.
-  const real = wantReal && (!found.error || realBack);
+  // If real prices fail, the page says why. Samples only show when asked for.
+  const real = wantReal;
   const cabin = cabinOf(params?.cabin);
 
   const economy = useMemo(() => {
@@ -321,19 +320,11 @@ export default function FlightResults({ returnLeg = false }) {
         <div className="lf-notice" role="status">
           <Info size={17} />
           <p>
-            <strong>{t("These are sample prices.")}</strong> {found.error}
+            <strong>{t("These are sample prices.")}</strong>
           </p>
-          {!signedIn ? (
-            <Link className="bf26-primary" to="/signin" state={{ from: "/flight-results" }}>
-              {t("Sign in to see real prices")}
-            </Link>
-          ) : (
-            sample && (
-              <button type="button" className="bf26-primary" onClick={() => setSample(false)}>
-                {t("Show real prices")}
-              </button>
-            )
-          )}
+          <button type="button" className="bf26-primary" onClick={() => setSample(false)}>
+            {t("Show real prices")}
+          </button>
         </div>
       )}
       {returnLeg && live && <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}&cabin=${encodeURIComponent(cabin.id)}&adults=${search.adults}&children=${search.children}&infants=${search.infants}`}>

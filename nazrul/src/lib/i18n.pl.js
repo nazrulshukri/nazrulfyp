@@ -417,7 +417,7 @@ const pl = {
   "Your flight": "Twój lot",
   "Choose where to book": "Wybierz, gdzie zarezerwować",
   "Book on {name}": "Zarezerwuj w {name}",
-  "Sign in to see a price on each day.": "Zaloguj się, aby zobaczyć cenę na każdy dzień.",
+  "Choose From and To, and each day shows its real price.": "Wybierz Skąd i Dokąd, a każdy dzień pokaże prawdziwą cenę.",
   "Getting real prices for each day…": "Pobieranie prawdziwych cen na każdy dzień…",
   "cheapest real price per adult, one way": "najniższa prawdziwa cena za dorosłego, w jedną stronę",
   "Cheapest days": "Najtańsze dni",

@@ -417,7 +417,7 @@ const pt = {
   "Your flight": "Seu voo",
   "Choose where to book": "Escolha onde reservar",
   "Book on {name}": "Reservar em {name}",
-  "Sign in to see a price on each day.": "Entre para ver o preço de cada dia.",
+  "Choose From and To, and each day shows its real price.": "Escolha De e Para, e cada dia mostra o preço real.",
   "Getting real prices for each day…": "Buscando preços reais de cada dia…",
   "cheapest real price per adult, one way": "menor preço real por adulto, só ida",
   "Cheapest days": "Dias mais baratos",

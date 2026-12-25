@@ -227,7 +227,18 @@ export default function LiveFlights({ data, error, search }) {
     [best, offers],
   );
 
-  if (error) return <p className="hub-error" role="alert">{error}</p>;
+  if (error)
+    return (
+      <div className="bf26-empty-card" role="alert">
+        <Plane size={28} />
+        <h2>{error}</h2>
+        {/sign in/i.test(error) && (
+          <Link className="bf26-primary" to="/signin" state={{ from: "/flight-results" }}>
+            {t("Sign in to see real prices")} <ArrowRight size={16} />
+          </Link>
+        )}
+      </div>
+    );
   if (!data)
     return (
       <div className="lf-loading" role="status">

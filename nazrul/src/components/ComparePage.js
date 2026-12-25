@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Baby, BedDouble, Check, Clock, Coffee, Dumbbell, ExternalLink, Flower2, Info, Loader2, ParkingCircle, PawPrint, Plane, Search, Sparkles, Star, TrainFront, Umbrella, UtensilsCrossed, Waves, Wifi } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
 import { authHeaders, useAdminRole } from "../lib/adminAccess";
@@ -375,8 +375,6 @@ function TrainCompare() {
 
 function LiveCompare({ kind, live }) {
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
-  const signedIn = Boolean(localStorage.getItem("token"));
   const airport = (code, other) => (airportByCode(String(params.get(code) || "").toUpperCase()) || airportByCode(other))?.value || "";
   const [from, setFrom] = useState(() => airport("from", "KUL"));
   const [to, setTo] = useState(() => airport("to", ""));
@@ -428,19 +426,15 @@ function LiveCompare({ kind, live }) {
   // Coming from the flight or hotel results: search straight away, once.
   const auto = useRef(params.get("go") === "1");
   useEffect(() => {
-    if (!auto.current || !live || !signedIn) return;
+    if (!auto.current || !live) return;
     auto.current = false;
     run();
-  }, [live, signedIn, run]);
+  }, [live, run]);
 
   const address = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) }).toString();
 
   const submit = (e) => {
     e.preventDefault();
-    if (!signedIn) {
-      navigate("/signin", { state: { from: `/compare?${address}` } });
-      return;
-    }
     // Kept in the address, so coming back from a flight shows these results again.
     setParams(address, { replace: true });
     run();
@@ -496,7 +490,7 @@ function LiveCompare({ kind, live }) {
           )}
           {live !== false && (
             <button type="submit" className="hub-btn" disabled={busy || live !== true}>
-              {busy ? <Loader2 size={17} className="hub-spin" /> : <Search size={17} />} {signedIn || !live ? "Compare prices" : "Sign in to compare"}
+              {busy ? <Loader2 size={17} className="hub-spin" /> : <Search size={17} />} Compare prices
             </button>
           )}
         </div>
@@ -514,7 +508,7 @@ function LiveCompare({ kind, live }) {
             </span>
           </p>
         )}
-        {error && <p className="hub-error" role="alert">{error}</p>}
+        {error && <p className="hub-error" role="alert">{error} {/sign in/i.test(error) && <Link to="/signin" state={{ from: `/compare?${address}` }}>Sign in</Link>}</p>}
         {complete && (
           <p className={`cp-others${live === false ? " is-main" : ""}`}>
             {live !== false && "Also check:"}
