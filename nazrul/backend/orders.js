@@ -31,6 +31,11 @@ const OrderSchema = new mongoose.Schema(
     paymentMethod: { type: String, trim: true },
     contact: { type: String, trim: true }, // lead traveller of a requested flight
     extras: { type: String, trim: true }, // seat, bag, food and insurance they asked for
+    // Everyone on a requested flight, as the airline needs them. Admins only.
+    passengers: {
+      type: [{ _id: false, type: { type: String }, title: String, firstName: String, lastName: String, born: String, nationality: String, loyalty: String }],
+      default: undefined,
+    },
     // "requested": a real flight someone asked for. Not paid, not ticketed.
     status: { type: String, enum: ["requested", "confirmed", "changed", "cancelled"], default: "confirmed" },
     refundMyr: { type: Number, default: 0 },
@@ -45,6 +50,21 @@ const adminRouter = express.Router();
 const dbReady = () => mongoose.connection.readyState === 1;
 const clip = (v, n = 160) => (v == null ? undefined : String(v).slice(0, n));
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Travellers of a requested flight, or undefined when they aren't complete. */
+function passengersFrom(list) {
+  if (!Array.isArray(list) || !list.length || list.length > 9) return undefined;
+  const rows = list.map((p) => ({
+    type: ["adult", "child", "infant"].includes(p?.type) ? p.type : "adult",
+    title: clip(p?.title, 10),
+    firstName: clip(p?.firstName, 60)?.trim(),
+    lastName: clip(p?.lastName, 60)?.trim(),
+    born: /^\d{4}-\d{2}-\d{2}$/.test(p?.born) ? p.born : undefined,
+    nationality: /^[A-Z]{2}$/.test(p?.nationality) ? p.nationality : undefined,
+    loyalty: clip(p?.loyalty, 30)?.trim() || undefined,
+  }));
+  return rows.every((p) => p.firstName && p.lastName && p.born) ? rows : undefined;
+}
 
 ordersRouter.post("/", async (req, res) => {
   const b = req.body || {};
@@ -74,6 +94,8 @@ ordersRouter.post("/", async (req, res) => {
     ...(b.extras ? { extras: clip(b.extras, 500) } : {}),
   };
   const status = b.request === true && b.kind === "flight" ? "requested" : "confirmed";
+  const passengers = status === "requested" ? passengersFrom(b.passengers) : undefined;
+  if (passengers) doc.passengers = passengers;
   try {
     // Re-sending the same booking updates it instead of counting it twice.
     const order = await Order.findOneAndUpdate(
@@ -90,7 +112,7 @@ ordersRouter.post("/", async (req, res) => {
 
 ordersRouter.get("/mine", requireUser, async (req, res) => {
   if (!dbReady()) return res.json({ orders: [] });
-  const orders = await Order.find({ email: req.user.email }).sort({ createdAt: -1 }).limit(100).lean();
+  const orders = await Order.find({ email: req.user.email }).select("-passengers").sort({ createdAt: -1 }).limit(100).lean();
   res.json({ orders });
 });
 
@@ -214,6 +236,7 @@ adminRouter.get("/summary", requireAdmin, async (req, res) => {
         subtitle: o.status === "requested" ? o.subtitle : undefined,
         contact: o.contact,
         extras: o.extras,
+        passengers: o.status === "requested" ? o.passengers : undefined,
         startAt: o.startAt,
         email: o.email,
         amountMyr: o.amountMyr,

@@ -7,37 +7,36 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { LEAN, box, merge, seat3dOf } from "./seatModels";
 
-const PITCH = 0.84;
+const PANEL = 0.42; // one window panel
 const EXIT_GAP = 0.55;
-const SEAT_GAP = 0.51; // seat to seat
-const AISLE = 0.55; // extra space where people walk
-const COLORS = { free: "#a2927f", hover: "#dccbb2", selected: "#2fbdf2", taken: "#5d6468" };
+const COLORS = { selected: "#2fbdf2", taken: "#5d6468" };
 const CLOTHES = ["#3f5f86", "#8a4b46", "#4f6f58", "#77648f", "#b08a4a", "#46565f"];
 const SKIN = ["#c99a73", "#8d5b3c", "#e3b994", "#a8734c"];
 
-/** Where everything stands for a layout (see seats.js), whatever the plane's width. */
-function measure({ groups, rows }) {
+/** Where everything stands for a layout (see seats.js) and a kind of seat (see seatModels.js). */
+function measure({ groups, rows }, model) {
+  const { pitch, gap, aisle, side: toWall, shift } = model;
   let exits = 0;
-  const xs = rows.map((r, i) => i * PITCH + (exits += r.exit ? 1 : 0) * EXIT_GAP);
+  const xs = rows.map((r, i) => i * pitch + (exits += r.exit ? 1 : 0) * EXIT_GAP);
   const across = groups.flat().length - 1;
-  let z = (across * SEAT_GAP + (groups.length - 1) * AISLE) / 2;
-  const WALL_Z = z + 0.35;
+  let z = (across * gap + (groups.length - 1) * aisle) / 2;
+  const WALL_Z = z + toWall;
   const seatZ = {};
   const aisles = [];
   const blocks = []; // [from, to] of each seat group, for the walls at both ends
   groups.forEach((g, i) => {
     if (i) {
-      aisles.push(z + (SEAT_GAP + AISLE) / 2 - AISLE);
-      z -= AISLE;
+      aisles.push(z + (gap - aisle) / 2);
+      z -= aisle;
     }
     const top = z;
     g.forEach((l) => {
       seatZ[l] = z;
-      z -= SEAT_GAP;
+      z -= gap;
     });
-    blocks.push([i === 0 ? WALL_Z : top + 0.17, i === groups.length - 1 ? -WALL_Z : z + SEAT_GAP - 0.17]);
+    blocks.push([i === 0 ? WALL_Z : top + gap / 2 - 0.085, i === groups.length - 1 ? -WALL_Z : z + gap / 2 + 0.085]);
   });
   const seats = rows.flatMap((r, i) =>
     groups.flatMap((g, gi) =>
@@ -49,25 +48,13 @@ function measure({ groups, rows }) {
           const near = aisles.reduce((a, b) => (Math.abs(b - seatZ[l]) < Math.abs(a - seatZ[l]) ? b : a), aisles[0] ?? 0);
           const edge = l === g[0] || l === g[g.length - 1];
           // Sitting down, turn a little towards the window (or the aisle) so there's something to see.
-          return { id: `${r.n}${l}`, x: xs[i], z: seatZ[l], turn: window ? side * 0.42 : edge ? Math.sign(near - seatZ[l]) * 0.35 : side * 0.2 };
+          const toAisle = Math.sign(near - seatZ[l]) || 1;
+          return { id: `${r.n}${l}`, x: xs[i], z: seatZ[l], sit: seatZ[l] + toAisle * shift, toAisle, first: i === 0, turn: window ? side * 0.42 : edge ? Math.sign(near - seatZ[l]) * 0.35 : side * 0.2 };
         }),
     ),
   );
-  return { rows: rows.map((r, i) => ({ ...r, x: xs[i] })), seats, aisles, blocks, WALL_Z, FRONT: -1.3, BACK: xs[xs.length - 1] + 1 };
+  return { rows: rows.map((r, i) => ({ ...r, x: xs[i] })), seats, aisles, blocks, WALL_Z, FRONT: -model.front, BACK: xs[xs.length - 1] + model.back };
 }
-
-const box = (w, h, d, r, x, y, z, rotZ = 0) => {
-  const g = new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-  if (rotZ) g.rotateZ(rotZ);
-  g.translate(x, y, z);
-  return g;
-};
-const bare = (g) => {
-  const out = g.index ? g.toNonIndexed() : g;
-  Object.keys(out.attributes).forEach((k) => !["position", "normal", "uv"].includes(k) && out.deleteAttribute(k));
-  return out;
-};
-const merge = (list) => mergeGeometries(list.map(bare));
 
 function canvasTexture(w, h, draw, repeat) {
   const c = document.createElement("canvas");
@@ -92,43 +79,7 @@ const speckle = (base, dots, n) => (g, w, h) => {
   }
 };
 
-/* ---------- Seat and passenger shapes (origin: floor under the seat) ---------- */
-
-const LEAN = -0.16; // backrest recline
-function seatParts() {
-  const fabric = merge([
-    box(0.46, 0.13, 0.43, 0.05, -0.02, 0.44, 0), // cushion
-    box(0.1, 0.07, 0.42, 0.03, -0.23, 0.42, 0), // front edge
-    box(0.11, 0.62, 0.43, 0.05, 0.25, 0.79, 0, LEAN), // back
-    box(0.05, 0.5, 0.07, 0.025, 0.185, 0.76, 0.18, LEAN), // side bolsters
-    box(0.05, 0.5, 0.07, 0.025, 0.185, 0.76, -0.18, LEAN),
-    box(0.1, 0.19, 0.3, 0.045, 0.3, 1.14, 0, LEAN), // headrest
-  ]);
-  const seams = merge([
-    ...[0.68, 0.9].map((y) => box(0.008, 0.005, 0.29, 0.002, 0.193 + (y - 0.79) * 0.162, y, 0, LEAN)), // stitching
-    box(0.005, 0.006, 0.38, 0.002, 0.02, 0.503, 0),
-  ]);
-  const belt = merge([box(0.035, 0.012, 0.42, 0.005, 0.07, 0.508, 0), box(0.045, 0.02, 0.055, 0.006, 0.07, 0.512, 0.02)]);
-  const cover = box(0.02, 0.15, 0.27, 0.01, 0.245, 1.16, 0, LEAN);
-  const shell = merge([
-    box(0.035, 0.68, 0.42, 0.015, 0.325, 0.82, 0, LEAN), // back shell
-    box(0.36, 0.035, 0.045, 0.015, -0.01, 0.66, 0.235), // armrests
-    box(0.36, 0.035, 0.045, 0.015, -0.01, 0.66, -0.235),
-    box(0.04, 0.2, 0.035, 0.012, 0.13, 0.56, 0.235),
-    box(0.04, 0.2, 0.035, 0.012, 0.13, 0.56, -0.235),
-    box(0.42, 0.05, 0.4, 0.015, 0, 0.35, 0), // frame
-    box(0.05, 0.34, 0.04, 0.012, -0.13, 0.17, 0.14),
-    box(0.05, 0.34, 0.04, 0.012, -0.13, 0.17, -0.14),
-    box(0.05, 0.34, 0.04, 0.012, 0.15, 0.17, 0.14),
-    box(0.05, 0.34, 0.04, 0.012, 0.15, 0.17, -0.14),
-    box(0.02, 0.2, 0.36, 0.01, 0.318, 0.6, 0, LEAN), // literature pocket
-  ]);
-  const screen = new THREE.PlaneGeometry(0.27, 0.16);
-  screen.rotateY(Math.PI / 2);
-  screen.rotateZ(LEAN);
-  screen.translate(0.372, 0.99, 0);
-  return { fabric, cover, shell, screen, seams, belt };
-}
+/* ---------- Passenger shapes (origin: floor under the seat) ---------- */
 
 function passengerParts() {
   const limb = (r, len, x, y, z, rx, rz) => {
@@ -168,9 +119,10 @@ function passengerParts() {
 
 export default class CabinScene {
   /** callbacks: onHover(id|null), onPick(id), onFrame({ pin, letters, progress }) */
-  constructor(canvas, { layout, occupied, route, reducedMotion, onHover, onPick, onFrame }) {
+  constructor(canvas, { layout, cabin, occupied, route, reducedMotion, onHover, onPick, onFrame }) {
     this.canvas = canvas;
-    this.plan = measure(layout);
+    this.model = seat3dOf(cabin);
+    this.plan = measure(layout, this.model);
     this.occupied = new Set(occupied);
     this.selected = new Set();
     this.reducedMotion = reducedMotion;
@@ -256,7 +208,7 @@ export default class CabinScene {
       return m;
     };
 
-    const carpet = this.keep(canvasTexture(256, 256, speckle("#263543", ["#2e4152", "#1f2d3a", "#35495a"], 5200), [len * 1.4, 5]));
+    const carpet = this.keep(canvasTexture(256, 256, speckle(this.model.carpet[0], this.model.carpet[1], 5200), [len * 1.4, 5]));
     const floor = add(new THREE.PlaneGeometry(len, WALL_Z * 2 + 0.5), this.material({ map: carpet, roughness: 1 }), this.scene, false);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(mid, 0, 0.25); // sticks out under seat A: room for row numbers
@@ -296,8 +248,8 @@ export default class CabinScene {
     rows.forEach((r) => decal(String(r.n), r.x - 0.05, 0.5, 0.3, { fg: "#f3f7fb", z: WALL_Z + 0.16 }));
     rows.filter((r) => r.exit).forEach((r) => aisles.forEach((z) => decal("EXIT", r.x - 0.62, 0.42, 0.17, { fg: "#ffffff", bg: "#b8482b", z })));
 
-    // Side walls: one panel per half row, each with a real window opening.
-    const step = PITCH / 2;
+    // Side walls: panels, each with a real window opening.
+    const step = PANEL;
     const count = Math.ceil(len / step);
     const panel = new THREE.Shape();
     panel.moveTo(-step / 2, 0);
@@ -439,8 +391,7 @@ export default class CabinScene {
   }
 
   buildSeats(route) {
-    const parts = seatParts();
-    Object.values(parts).forEach((g) => this.keep(g));
+    const { model } = this;
     const ids = this.plan.seats;
     this.seats = ids;
     const screenMap = this.keep(
@@ -465,37 +416,63 @@ export default class CabinScene {
         g.stroke();
       }),
     );
-    const at = (geo, mat, list, shadow = true) => {
+    const at = (geo, mat, list, shadow = true, place = (s) => [s.x, s.z]) => {
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
       const m4 = new THREE.Matrix4();
-      list.forEach((s, i) => mesh.setMatrixAt(i, m4.makeTranslation(s.x, 0, s.z)));
+      list.forEach((s, i) => {
+        const [x, z] = place(s);
+        mesh.setMatrixAt(i, m4.makeTranslation(x, 0, z));
+      });
       mesh.castShadow = shadow;
       mesh.receiveShadow = true;
       this.scene.add(mesh);
       return mesh;
     };
-    this.fabric = at(parts.fabric, this.material({ roughness: 0.58 }), ids);
-    at(parts.seams, this.material({ color: "#6f6355", roughness: 0.9 }), ids, false);
-    at(parts.belt, this.material({ color: "#2f363a", roughness: 0.6, metalness: 0.2 }), ids, false);
-    at(parts.cover, this.material({ color: "#f5f1e6", roughness: 0.95 }), ids, false);
-    at(parts.shell, this.material({ color: "#6d6a65", roughness: 0.5, metalness: 0.15 }), ids);
-    at(parts.screen, this.keep(new THREE.MeshBasicMaterial({ map: screenMap })), ids, false);
+    const mats = {
+      fabric: this.material({ roughness: 0.58 }),
+      seams: this.material({ color: model.seam, roughness: 0.9 }),
+      belt: this.material({ color: "#2f363a", roughness: 0.6, metalness: 0.2 }),
+      cover: this.material({ color: "#f5f1e6", roughness: 0.95 }),
+      shell: this.material({ color: model.shell, roughness: 0.5, metalness: 0.15 }),
+      wood: this.material({ color: model.wood || "#6a4427", roughness: 0.35 }),
+      trim: this.material({ color: model.trim || "#c9d4de", roughness: 0.28, metalness: 0.85 }),
+      glow: this.material({ color: "#fff3dc", emissive: "#ffd9a0", emissiveIntensity: 1.8 }),
+      screen: this.keep(new THREE.MeshBasicMaterial({ map: screenMap })),
+    };
+    // Pods open towards the aisle, so each side of it has its own shape.
+    this.fabrics = [];
+    (model.pod ? [1, -1] : [0]).forEach((toAisle) => {
+      const list = toAisle ? ids.filter((s) => s.toAisle === toAisle) : ids;
+      if (!list.length) return;
+      const parts = model.parts(toAisle);
+      Object.entries(parts).forEach(([name, geo]) => {
+        const mesh = at(this.keep(geo), mats[name], list, name === "fabric" || name === "shell");
+        if (name === "fabric") this.fabrics.push({ mesh, list });
+      });
+      // Row 1 has no seat ahead, so its screen hangs on the front wall.
+      const ahead = list.filter((s) => s.first);
+      if (model.pod && ahead.length) {
+        parts.screen.computeBoundingBox();
+        at(parts.screen, mats.screen, ahead, false, (s) => [this.plan.FRONT + 0.062 - parts.screen.boundingBox.min.x, s.z]);
+      }
+    });
 
     const people = passengerParts();
     Object.values(people).forEach((g) => this.keep(g));
     const taken = ids.filter((s) => this.occupied.has(s.id));
+    const seated = (s) => [s.x, s.sit];
     if (taken.length) {
       const paint = (mesh, colours) => taken.forEach((_, i) => mesh.setColorAt(i, new THREE.Color(colours[i % colours.length])));
-      paint(at(people.clothes, this.material({ roughness: 0.9 }), taken), CLOTHES);
-      paint(at(people.trousers, this.material({ roughness: 0.9 }), taken), ["#2c3440", "#3d3a36", "#28364d"]);
-      paint(at(people.skin, this.material({ roughness: 0.7 }), taken), SKIN);
-      paint(at(people.hair, this.material({ roughness: 0.85 }), taken), ["#241a15", "#15110f", "#5a3a22"]);
+      paint(at(people.clothes, this.material({ roughness: 0.9 }), taken, true, seated), CLOTHES);
+      paint(at(people.trousers, this.material({ roughness: 0.9 }), taken, true, seated), ["#2c3440", "#3d3a36", "#28364d"]);
+      paint(at(people.skin, this.material({ roughness: 0.7 }), taken, true, seated), SKIN);
+      paint(at(people.hair, this.material({ roughness: 0.85 }), taken, true, seated), ["#241a15", "#15110f", "#5a3a22"]);
     }
 
     // Simple boxes for tapping: easier to hit than the seat's own shape.
-    this.targets = new THREE.InstancedMesh(this.keep(new THREE.BoxGeometry(0.72, 1.2, 0.5)), this.keep(new THREE.MeshBasicMaterial()), ids.length);
+    this.targets = new THREE.InstancedMesh(this.keep(new THREE.BoxGeometry(model.hit[0], 1.2, model.hit[1])), this.keep(new THREE.MeshBasicMaterial()), ids.length);
     const m4 = new THREE.Matrix4();
-    ids.forEach((s, i) => this.targets.setMatrixAt(i, m4.makeTranslation(s.x + 0.02, 0.6, s.z)));
+    ids.forEach((s, i) => this.targets.setMatrixAt(i, m4.makeTranslation(s.x + model.hit[2], 0.6, s.z)));
     this.targets.visible = false;
     this.targets.computeBoundingSphere();
     this.scene.add(this.targets);
@@ -505,11 +482,14 @@ export default class CabinScene {
 
   paint() {
     const c = new THREE.Color();
-    this.seats.forEach((s, i) => {
-      const key = this.selected.has(s.id) ? "selected" : this.occupied.has(s.id) ? "taken" : this.hover === s.id ? "hover" : "free";
-      this.fabric.setColorAt(i, c.set(COLORS[key]));
+    const colours = { ...COLORS, free: this.model.free, hover: this.model.hover };
+    this.fabrics.forEach(({ mesh, list }) => {
+      list.forEach((s, i) => {
+        const key = this.selected.has(s.id) ? "selected" : this.occupied.has(s.id) ? "taken" : this.hover === s.id ? "hover" : "free";
+        mesh.setColorAt(i, c.set(colours[key]));
+      });
+      mesh.instanceColor.needsUpdate = true;
     });
-    this.fabric.instanceColor.needsUpdate = true;
     this.wake();
   }
   setSelected(ids) {
@@ -546,7 +526,7 @@ export default class CabinScene {
     const aim = new THREE.Vector3();
     let fov;
     if (this.mode === "seat" && this.seatView) {
-      const { x, z } = this.seatView;
+      const { x, sit: z } = this.seatView;
       eye.set(x + 0.13, 1.25, z);
       const { yaw, pitch } = this.look;
       aim.set(eye.x - Math.cos(yaw) * Math.cos(pitch), eye.y + Math.sin(pitch), eye.z + Math.sin(yaw) * Math.cos(pitch));
@@ -626,7 +606,7 @@ export default class CabinScene {
     if (!this.on.onFrame) return;
     const overview = this.mode === "overview" && this.eye.y > 3;
     const pins = overview
-      ? this.seats.filter((s) => this.selected.has(s.id) || s.id === this.hover).map((s) => ({ id: s.id, ...this.toScreen(s.x + 0.2, 1.32, s.z) }))
+      ? this.seats.filter((s) => this.selected.has(s.id) || s.id === this.hover).map((s) => ({ id: s.id, ...this.toScreen(s.x + 0.2, 1.32, s.sit) }))
       : [];
     this.on.onFrame({ pins, progress: this.travel });
   }

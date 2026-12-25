@@ -25,6 +25,8 @@ import AdminStructure from "./AdminStructure";
 import AdminArchitecture from "./AdminArchitecture";
 import AdminNews from "./AdminNews";
 import AdminSupport from "./AdminSupport";
+import { countryName } from "../lib/countries";
+import { fullName } from "../lib/travellers";
 import "./AdminDashboard.css";
 
 const RANGES = [
@@ -527,6 +529,11 @@ export default function AdminDashboard() {
                             {o.status === "requested" && (
                               <small className="ad-request">
                                 {[o.startAt && new Date(o.startAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), o.subtitle, o.contact, o.extras].filter(Boolean).join(" · ")}
+                                {(o.passengers || []).map((p, i) => (
+                                  <span key={i} className="ad-passenger">
+                                    {[fullName(p), p.born && new Date(`${p.born}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }), countryName(p.nationality), p.loyalty].filter(Boolean).join(" · ")}
+                                  </span>
+                                ))}
                               </small>
                             )}
                           </td>

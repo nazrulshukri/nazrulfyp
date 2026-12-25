@@ -1,0 +1,267 @@
+/* Premium Economy, Business and First at checkout. Economy keeps the standard look.
+   --lux: the metal accent. --lux-text: the same, readable on the page's cards. */
+.cabin-lux {
+  --lux: #b9cfe2;
+  --lux-text: #2f5f88;
+  --lux-line: rgba(74, 122, 163, 0.38);
+  --lux-tint: rgba(120, 165, 204, 0.12);
+  --lux-deep: linear-gradient(120deg, #0d3558 0%, #14507f 55%, #0b2c4a 100%);
+}
+.cabin-lux.is-business {
+  --lux: #e4c58a;
+  --lux-text: #80601f;
+  --lux-line: rgba(176, 137, 66, 0.42);
+  --lux-tint: rgba(196, 158, 88, 0.11);
+  --lux-deep: linear-gradient(120deg, #0a1d33 0%, #143454 55%, #081626 100%);
+}
+.cabin-lux.is-first {
+  --lux: #edd29a;
+  --lux-text: #7a5a18;
+  --lux-line: rgba(176, 137, 66, 0.52);
+  --lux-tint: rgba(196, 158, 88, 0.13);
+  --lux-deep: linear-gradient(120deg, #0b0c10 0%, #23201a 55%, #0b0c10 100%);
+}
+.app.dark-mode .cabin-lux {
+  --lux-text: var(--lux);
+  --lux-line: color-mix(in srgb, var(--lux) 32%, transparent);
+  --lux-tint: color-mix(in srgb, var(--lux) 9%, transparent);
+}
+
+.cl-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 18px;
+  margin-bottom: 24px;
+  padding: 26px 28px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--lux) 45%, transparent);
+  border-radius: 24px;
+  background: var(--lux-deep);
+  color: #fff;
+}
+.cl-band::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 130% at 92% 0%, color-mix(in srgb, var(--lux) 24%, transparent), transparent 62%);
+  content: "";
+  pointer-events: none;
+}
+.cl-band > * {
+  position: relative;
+}
+.cl-crest {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--lux);
+  border-radius: 50%;
+  color: var(--lux);
+}
+.cl-words small {
+  color: var(--lux);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cl-band h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.cl-words p {
+  margin: 2px 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 15px;
+}
+.cl-band ul {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px 26px;
+  margin: 14px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--lux) 28%, transparent);
+  list-style: none;
+}
+.cl-band li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.cl-band li svg {
+  color: var(--lux);
+}
+.cl-small {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+}
+
+/* The rest of the page picks up the metal */
+.cabin-lux .bf26-panel,
+.cabin-lux .bf26-summary-card {
+  border-color: var(--lux-line);
+}
+.cabin-lux .bf26-step-no {
+  border: 1px solid var(--lux);
+  border-radius: 50%;
+  background: var(--lux-deep);
+  color: var(--lux);
+  font-weight: 600;
+}
+.cabin-lux .bf26-summary-total {
+  border: 1px solid color-mix(in srgb, var(--lux) 45%, transparent);
+  background: var(--lux-deep);
+}
+.cabin-lux .bf26-summary-total strong {
+  color: var(--lux);
+}
+.cabin-lux .tv-avatar {
+  border: 1px solid var(--lux-line);
+  border-radius: 50%;
+  background: var(--lux-tint);
+  color: var(--lux-text);
+}
+.cabin-lux .tv-card.is-open {
+  border-color: var(--lux-line);
+}
+
+/* Extras as cards */
+.cabin-lux .tx {
+  gap: 30px;
+}
+.cabin-lux .tx legend {
+  font-size: 17px;
+}
+.cabin-lux .tx legend svg {
+  color: var(--lux-text);
+}
+.tx-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tx-cards.has-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.tx-cards.has-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tx-cards label {
+  position: relative;
+  margin: 0;
+}
+.tx-cards input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tx-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  height: 100%;
+  padding: 16px 14px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 18px;
+  background: var(--bf26-card);
+  color: var(--bf26-ink);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.tx-card > i {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin-bottom: 12px;
+  border: 1px solid var(--lux-line);
+  border-radius: 50%;
+  background: var(--lux-tint);
+  color: var(--lux-text);
+  transition: background 0.2s, color 0.2s;
+}
+.tx-card strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tx-card small {
+  color: var(--bf26-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.tx-card > svg {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  color: var(--lux-text);
+  opacity: 0;
+}
+.tx-cards label:hover .tx-card {
+  border-color: var(--lux-line);
+  transform: translateY(-2px);
+}
+.tx-cards input:checked + .tx-card {
+  border-color: var(--lux-text);
+  background: var(--lux-tint);
+  box-shadow: inset 0 0 0 1px var(--lux-text);
+}
+.tx-cards input:checked + .tx-card > i {
+  background: var(--lux-deep);
+  color: var(--lux);
+}
+.tx-cards input:checked + .tx-card > svg {
+  opacity: 1;
+}
+.tx-cards input:focus-visible + .tx-card {
+  outline: 3px solid var(--bf26-forest);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .tx-cards,
+  .tx-cards.has-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .tx-cards.has-5 label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .cl-band {
+    padding: 22px 18px;
+  }
+  .cl-crest {
+    width: 52px;
+    height: 52px;
+  }
+  .cl-band ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cl-band h2 {
+    font-size: 25px;
+  }
+  .tx-card {
+    padding: 14px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-cards label:hover .tx-card {
+    transform: none;
+  }
+}

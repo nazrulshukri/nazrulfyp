@@ -369,6 +369,11 @@
   color: var(--bf26-muted);
   white-space: normal;
 }
+.ad-passenger {
+  display: block;
+  margin-top: 4px;
+  color: var(--bf26-ink);
+}
 .ad-status.is-requested {
   background: rgba(214, 140, 20, 0.16);
   color: #b36b00;

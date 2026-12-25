@@ -1,0 +1,229 @@
+/* Traveller cards at checkout */
+.tv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.tv-card {
+  border: 1px solid var(--bf26-line);
+  border-radius: 18px;
+  background: var(--bf26-card);
+  transition: border-color 0.2s;
+}
+.tv-card.is-open {
+  border-color: var(--bf26-forest);
+}
+.tv-card.has-error {
+  border-color: #d0694a;
+}
+.tv-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent !important;
+  color: var(--bf26-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.tv-head:focus-visible {
+  outline: 3px solid var(--bf26-forest);
+  outline-offset: 2px;
+}
+.tv-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--bf26-soft);
+  color: var(--bf26-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tv-head > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.tv-head strong {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.tv-head small {
+  color: var(--bf26-muted);
+  font-size: 13px;
+}
+.tv-head em {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--bf26-muted);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tv-head em.is-done {
+  color: #1f7a4d;
+}
+.tv-card.has-error .tv-head em {
+  color: #b3452a;
+}
+.app.dark-mode .tv-card.has-error .tv-head em {
+  color: #ffab91;
+}
+.app.dark-mode .tv-head em.is-done {
+  color: #8fd8ac;
+}
+.tv-chev {
+  flex: none;
+  transition: transform 0.2s;
+}
+.is-open > .tv-head .tv-chev {
+  transform: rotate(180deg);
+}
+.tv-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 4px 18px 20px;
+}
+.tv-titles {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tv-titles legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--bf26-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tv-titles > div {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 14px;
+  background: var(--bf26-paper);
+}
+.tv-titles label {
+  position: relative;
+  margin: 0;
+}
+.tv-titles input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tv-titles span {
+  display: grid;
+  place-items: center;
+  min-width: 68px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--bf26-ink-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tv-titles input:checked + span {
+  background: var(--bf26-forest);
+  color: #fff;
+}
+.tv-titles input:focus-visible + span {
+  outline: 3px solid var(--bf26-forest);
+  outline-offset: 2px;
+}
+.tv-titles.has-error > div {
+  border-color: #d0694a;
+}
+.tv-titles small {
+  display: block;
+  margin-top: 6px;
+  color: #b3452a;
+  font-size: 12px;
+}
+.bf26-page .bf26-input small.tv-hint {
+  color: var(--bf26-muted);
+}
+.app.dark-mode .tv .bf26-input.has-error > small:not(.tv-hint),
+.app.dark-mode .tv-titles small {
+  color: #ffab91;
+}
+.app.dark-mode .tv .bf26-input.has-error > div {
+  background: #2a1d1a;
+}
+.tv .bf26-input {
+  min-width: 0;
+}
+.tv .bf26-input select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background-color: transparent;
+  color: var(--bf26-ink);
+  font: 400 15px var(--bf26-font);
+}
+.app.dark-mode .tv .bf26-input select {
+  color-scheme: dark;
+}
+.app.dark-mode .tv .bf26-input option {
+  background: #162a3b;
+  color: #edf5fb;
+}
+.tv-born > div input {
+  flex: 0 1 60px;
+  text-align: center;
+}
+.tv-born > div input:last-child {
+  flex-basis: 76px;
+}
+.tv-born > div select {
+  padding: 0 10px;
+  border-right: 1px solid var(--bf26-line);
+  border-left: 1px solid var(--bf26-line);
+}
+.tv-next {
+  justify-self: end;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 999px;
+  background: var(--bf26-soft) !important;
+  color: var(--bf26-ink);
+  font: 600 14px var(--bf26-font);
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .tv .bf26-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tv-head {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .tv-head em {
+    font-size: 12px;
+  }
+  .tv-form {
+    padding: 4px 14px 16px;
+  }
+}

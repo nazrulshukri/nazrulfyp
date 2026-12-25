@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useMemo, useState } from "react";
 import { Box, Check, DoorOpen, Grid3x3, Plane } from "lucide-react";
-import { hasLegroom, pickSeat, seatKind, takenIn } from "./seats";
+import { across, cabinStyle, hasLegroom, pickSeat, seatKind, takenIn } from "./seats";
 import "./seatmap.css";
 
 // three.js is large, so it's only downloaded when someone opens the seat map.
@@ -73,7 +73,7 @@ function FlatMap({ layout, selected, maxSeats, onPick }) {
 }
 
 /** One cabin, in 3D or as a flat map. `onChange` gets the seats chosen in it. */
-export default function SeatCabin({ layout, selected, onChange, maxSeats = 1, route }) {
+export default function SeatCabin({ layout, cabin = "Economy", selected, onChange, maxSeats = 1, route }) {
   const [view, setView] = useState("3d");
   const [no3d, setNo3d] = useState(false);
   const [note, setNote] = useState("");
@@ -95,10 +95,13 @@ export default function SeatCabin({ layout, selected, onChange, maxSeats = 1, ro
 
   return (
     <>
+      <p className="sm-kind">
+        <strong>{cabin}</strong> {cabinStyle(cabin).seat} · {across(layout)} across
+      </p>
       <div className="sm-bar">
         <div className="bf26-seat-legend">
           <span>
-            <i className="is-free" /> {taken.length ? "Available" : "Seat"}
+            <i className="is-free" style={view === "3d" ? { background: cabinStyle(cabin).free } : undefined} /> {taken.length ? "Available" : "Seat"}
           </span>
           <span>
             <i className="is-selected" /> Yours
@@ -124,7 +127,7 @@ export default function SeatCabin({ layout, selected, onChange, maxSeats = 1, ro
       {view === "3d" ? (
         <Safe onFail={fail}>
           <Suspense fallback={<div className="sm3 is-loading">Preparing your cabin…</div>}>
-            <SeatMap3D layout={layout} occupied={taken} selected={selected} route={route} onPick={choose} onFail={fail} />
+            <SeatMap3D layout={layout} cabin={cabin} occupied={taken} selected={selected} route={route} onPick={choose} onFail={fail} />
           </Suspense>
         </Safe>
       ) : (

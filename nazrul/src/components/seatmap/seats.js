@@ -13,16 +13,38 @@ const abc = (text) => text.split(" ").map((g) => [...g]);
 
 export const OCCUPIED = ["2B", "4E", "6A", "8F", "10C", "12D", "3C", "9A", "11F"];
 export const SEAT_PRICE = 20; // MYR
-/** The cabin on our sample flights. */
+/** The Economy cabin on our sample flights. */
 export const SAMPLE = cabin(abc("ABC DEF"), 14, [1, 8], OCCUPIED);
+
+const EXAMPLES = {
+  // plane: [777 or 380, 787 or A350, A330 or 767, one aisle], then rows on a big and a small plane
+  Economy: [["ABC DEFG HJK", "ABC DEF HJK", "AC DEFG HK", "ABC DEF"], 20, 20],
+  "Premium Economy": [["AC DEFG HK", "AC DEF HK", "AC DEG HK", "AC DF"], 6, 4],
+  Business: [["A DG K", "A DG K", "A DG K", "AC DF"], 8, 5],
+  First: [["A EF K", "A EF K", "A EF K", "A F"], 3, 2],
+};
+
+/** The cabin on our sample flights, for any class. */
+const SAMPLES = Object.fromEntries(Object.keys(EXAMPLES).map((name) => [name, name === "Economy" ? SAMPLE : cabin(abc(EXAMPLES[name][0][3]), EXAMPLES[name][2], [], ["1A", "2F", "4C"])]));
+export const sampleCabin = (name) => SAMPLES[name] || SAMPLE;
 
 /** A typical cabin for this kind of plane. No seat is marked taken: we don't know. */
 export function exampleCabin(plane, cabinName = "Economy") {
-  const p = String(plane || "");
-  const big = /777|380/.test(p) ? "ABC DEFG HJK" : /787|350/.test(p) ? "ABC DEF HJK" : /330|340|767/.test(p) ? "AC DEFG HK" : "";
-  if (/business|first/i.test(cabinName)) return big ? cabin(abc("A DG K"), 8, [1]) : cabin(abc("AC DF"), 5, [1]);
-  return big ? cabin(abc(big), 20, [1, 11]) : cabin(abc("ABC DEF"), 20, [1, 11]);
+  const at = [/777|380/, /787|350/, /330|340|767/].findIndex((p) => p.test(String(plane || "")));
+  const [shapes, big, small] = EXAMPLES[cabinName] || EXAMPLES.Economy;
+  return cabin(abc(at < 0 ? shapes[3] : shapes[at]), at < 0 ? small : big, shapes === EXAMPLES.Economy[0] ? [1, 11] : []);
 }
+
+/** Each cabin's seat colour (3D and legend) and what kind of seat it draws. */
+const STYLES = {
+  Economy: { free: "#a2927f", seat: "Standard seats" },
+  "Premium Economy": { free: "#7189a3", seat: "Wider seats with leg rests" },
+  Business: { free: "#c9b18b", seat: "Private pods" },
+  First: { free: "#e2d5bd", seat: "Suites with sliding doors" },
+};
+export const cabinStyle = (name) => STYLES[name] || STYLES.Economy;
+/** "1-2-1": how the seats are split by the aisles. */
+export const across = (layout) => layout.groups.map((g) => g.length).join("-");
 
 export const seatIds = (layout) => layout.rows.flatMap((r) => layout.groups.flat().filter((l) => r.seats[l]).map((l) => `${r.n}${l}`));
 export const takenIn = (layout) => layout.rows.flatMap((r) => Object.keys(r.seats).filter((l) => r.seats[l].taken).map((l) => `${r.n}${l}`));

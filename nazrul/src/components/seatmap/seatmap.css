@@ -1,4 +1,14 @@
 /* Seat picker: 3D cabin and the switch to the flat map (SeatPicker.js). */
+.sm-kind {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  color: var(--bf26-ink-2);
+}
+.sm-kind strong {
+  margin-right: 6px;
+  font-size: 15px;
+  color: var(--bf26-ink);
+}
 .sm-bar {
   display: flex;
   flex-wrap: wrap;
@@ -255,4 +265,8 @@
   .bf26-cabin-wrap {
     padding-inline: 10px;
   }
+}
+.dark-mode .bf26-seat.is-taken {
+  border-color: #3b454c;
+  background: #3b454c;
 }

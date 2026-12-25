@@ -4,7 +4,7 @@ import CabinScene from "./CabinScene";
 import { hasLegroom, seatKind } from "./seats";
 
 /** The 3D cabin. Drag to walk along it, tap a seat, or look out from a seat. */
-export default function SeatMap3D({ layout, selected, occupied, route, onPick, onFail }) {
+export default function SeatMap3D({ layout, cabin, selected, occupied, route, onPick, onFail }) {
   const canvas = useRef(null);
   const scene = useRef(null);
   const pins = useRef(null);
@@ -23,6 +23,7 @@ export default function SeatMap3D({ layout, selected, occupied, route, onPick, o
     try {
       s = new CabinScene(canvas.current, {
         layout,
+        cabin,
         occupied,
         route,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -70,7 +71,7 @@ export default function SeatMap3D({ layout, selected, occupied, route, onPick, o
       scene.current = null;
       s.dispose();
     };
-  }, [layout, occupied, route]);
+  }, [layout, cabin, occupied, route]);
 
   useEffect(() => {
     if (scene.current) scene.current.setSelected(selected);

@@ -6,13 +6,15 @@ import { pnrFor } from "../lib/ticketMeta";
 import { airportMeta, formatDay } from "../lib/travelMeta";
 import { FlightDetails } from "./flightdetails";
 import { ExtrasRows } from "./TripExtras";
+import { cabinLook } from "./CabinLook";
+import { fullName } from "../lib/travellers";
 
 /** The last page after booking a real flight. It is a request, so no boarding pass is shown. */
 export default function FlightRequest({ ticket }) {
-  const { outboundFlight, returnFlight, passengerDetails = {}, people = 1, amount, bookingId, paidAt, extras } = ticket;
+  const { outboundFlight, returnFlight, passengerDetails = {}, people = 1, amount, bookingId, paidAt, extras, travellers = [] } = ticket;
   const signedIn = Boolean(localStorage.getItem("token"));
   return (
-    <div className="bf26-page bf26-checkout fr">
+    <div className={`bf26-page bf26-checkout fr ${cabinLook(outboundFlight.cabin)}`}>
       <header className="fr-head">
         <Clock size={34} />
         <span className="bf26-kicker">Request {pnrFor(bookingId)}</span>
@@ -49,6 +51,12 @@ export default function FlightRequest({ ticket }) {
                 </span>
                 <strong>{people}</strong>
               </p>
+              {travellers.slice(1).map((t, i) => (
+                <p key={i}>
+                  <span>Traveller {i + 2}</span>
+                  <strong>{fullName(t)}</strong>
+                </p>
+              ))}
               <ExtrasRows extras={extras} />
               <p>
                 <span>Sent</span>

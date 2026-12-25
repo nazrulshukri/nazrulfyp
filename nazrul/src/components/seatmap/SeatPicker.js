@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Armchair, ChevronDown, X } from "lucide-react";
 import { formatPrice } from "../../lib/currency";
 import SeatCabin, { ChosenSeats } from "./SeatCabin";
-import { SAMPLE, SEAT_PRICE } from "./seats";
+import { SEAT_PRICE, sampleCabin } from "./seats";
 
 /** Choose seats on one of our sample flights. Reports the seat ids chosen. */
-export default function SeatPicker({ setSelectedSeats, initialSelectedSeats = [], maxSeats = 9, route }) {
+export default function SeatPicker({ setSelectedSeats, initialSelectedSeats = [], maxSeats = 9, route, cabin = "Economy" }) {
+  const layout = sampleCabin(cabin);
   const [selected, setSelected] = useState(initialSelectedSeats);
   const [open, setOpen] = useState(initialSelectedSeats.length > 0);
   const price = formatPrice(SEAT_PRICE, { whole: true });
@@ -27,8 +28,8 @@ export default function SeatPicker({ setSelectedSeats, initialSelectedSeats = []
       </button>
       {open && (
         <div className="bf26-cabin-wrap">
-          <SeatCabin layout={SAMPLE} selected={selected} onChange={setSelected} maxSeats={maxSeats} route={route} />
-          <ChosenSeats seats={selected} layout={SAMPLE} price={price} onRemove={(id) => setSelected(selected.filter((s) => s !== id))}>
+          <SeatCabin layout={layout} cabin={cabin} selected={selected} onChange={setSelected} maxSeats={maxSeats} route={route} />
+          <ChosenSeats seats={selected} layout={layout} price={price} onRemove={(id) => setSelected(selected.filter((s) => s !== id))}>
             <X size={15} />
           </ChosenSeats>
         </div>
