@@ -588,7 +588,7 @@ app.post('/signin', requireMongoConnection, async (req, res) => {
     if (!valid) {
       const hint =
         user && user.password === 'FIREBASE'
-          ? ' This account was made with Google: use "Continue with Google", or "Forgot password?" to add a password.'
+          ? ' This account was made with Google and has no password yet. On the website, use "Continue with Google", then open Dashboard → Profile → Password to add one.'
           : noPassword
             ? ' This account has no password yet: use "Email me a sign-in code", or "Forgot password?" to add one.'
             : '';
@@ -1071,6 +1071,48 @@ app.post('/reset-password', requireMongoConnection, async (req, res) => {
     res.json({ message: 'Password updated.', ...issueSession(user) });
   } catch (error) {
     res.status(400).json({ message: 'This reset link is invalid or has expired. Request a new one.' });
+  }
+});
+
+// Add or change a password while signed in, so nobody depends on email for it.
+// Accounts with a password must type the current one. Accounts without one
+// (Google, sign-in code) must have signed in recently, so a session left open
+// on a shared computer isn't enough to take the account over.
+const { requireUser } = require('./authz');
+const RECENT_SIGN_IN_MS = 30 * 60 * 1000;
+app.get('/account/password', requireMongoConnection, requireUser, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ message: 'Please sign in again.' });
+    res.json({ hasPassword: !NO_PASSWORD.includes(user.password) });
+  } catch (error) {
+    console.error('Password status error:', error.message);
+    res.status(500).json({ message: 'Could not check your password. Please try again.' });
+  }
+});
+
+app.post('/account/password', requireMongoConnection, requireUser, async (req, res) => {
+  const password = String(req.body.password || '');
+  const current = String(req.body.currentPassword || '');
+  if (password.length < 8) return res.status(400).json({ message: 'Password must be at least 8 characters.' });
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ message: 'Please sign in again.' });
+    if (!NO_PASSWORD.includes(user.password)) {
+      if (!(await bcrypt.compare(current, user.password))) {
+        return res.status(400).json({ message: 'Your current password is not right.' });
+      }
+    } else if (Date.now() - req.user.signedInAt > RECENT_SIGN_IN_MS) {
+      return res.status(403).json({ message: 'To keep your account safe, sign out, sign in again, then set your password.' });
+    }
+    user.password = await bcrypt.hash(password, 10);
+    user.resetToken = undefined;
+    user.resetTokenExpiration = undefined;
+    await user.save();
+    res.json({ message: 'Password saved. You can now sign in with your email and this password.', hasPassword: true });
+  } catch (error) {
+    console.error('Set password error:', error.message);
+    res.status(500).json({ message: 'Could not save your password. Please try again.' });
   }
 });
 

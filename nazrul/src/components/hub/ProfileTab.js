@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Award, Briefcase, Camera, Check, Globe2, GraduationCap, Heart, ImagePlus, Loader2, Lock, Pencil, Phone, Plane, Plus, Trash2, UserRound } from "lucide-react";
 import Avatar from "./Avatar";
+import PasswordCard from "./PasswordCard";
 import { CHARACTERS, COVERS, INTERESTS, MOODS, RELATIONSHIPS, api, resizeImage } from "../../lib/social";
 import { getCurrentUserEmail, getProfile, saveProfile } from "../../lib/bookingStorage";
 import { countryList, countryName, flagOf, guessCountry, readPhone } from "../../lib/countries";
@@ -130,6 +131,8 @@ function View({ p, onEdit }) {
           )}
         </section>
       ))}
+
+      <PasswordCard />
     </div>
   );
 }

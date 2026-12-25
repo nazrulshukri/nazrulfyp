@@ -2729,3 +2729,19 @@ span.hub-chip {
 .hc-member .hub-icon-btn {
   flex: none;
 }
+
+/* Password card on the profile */
+.hub-password {
+  max-width: 440px;
+  margin-top: 14px;
+}
+.hub-password .hub-btn {
+  justify-self: start;
+  align-self: flex-start;
+}
+.hub-password + p {
+  margin-top: 14px;
+}
+.app.dark-mode .bf26-strength li.is-ok {
+  color: #7bdcff;
+}

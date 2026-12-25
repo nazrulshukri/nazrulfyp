@@ -29,7 +29,7 @@ function readUser(req) {
   try {
     const payload = jwt.verify(match[1], secret());
     if (!payload.email || payload.purpose) return null; // reset tokens are not sessions
-    return { email: String(payload.email).toLowerCase(), id: payload.userId };
+    return { email: String(payload.email).toLowerCase(), id: payload.userId, signedInAt: (payload.iat || 0) * 1000 };
   } catch {
     return null;
   }
