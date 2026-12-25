@@ -327,11 +327,12 @@
   border-radius: 16px;
   font-size: 15px;
   min-width: 170px;
-  background: var(--bf26-lime);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+  background: var(--bf26-forest);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
 }
 .bf-home .bf-search-submit:hover {
-  background: var(--bf26-lime-2);
+  background: #085c9e;
 }
 .bf-home .bf-passengers label {
   font-size: 13px;
