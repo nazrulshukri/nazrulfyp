@@ -1,12 +1,13 @@
 import React from "react";
 import { Armchair, Info, Luggage, ShieldCheck, Utensils } from "lucide-react";
 import { EXTRAS, chosenExtras } from "../lib/tripExtras";
+import SeatChooser from "./seatmap/SeatChooser";
 import "./TripExtras.css";
 
 const ICONS = { seat: Armchair, bag: Luggage, food: Utensils, insurance: ShieldCheck };
 
 /** Seat, bag, food and insurance wishes for a real flight. */
-export default function TripExtras({ value = {}, onChange, people = 1 }) {
+export default function TripExtras({ value = {}, onChange, people = 1, flights = [] }) {
   return (
     <div className="tx">
       {EXTRAS.map(({ id, label, none, options }) => {
@@ -24,6 +25,7 @@ export default function TripExtras({ value = {}, onChange, people = 1 }) {
                 </label>
               ))}
             </div>
+            {id === "seat" && <SeatChooser flights={flights} value={value.seats} onChange={(seats) => onChange({ ...value, seats })} people={people} />}
           </fieldset>
         );
       })}

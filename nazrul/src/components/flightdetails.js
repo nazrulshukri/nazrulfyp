@@ -1,5 +1,5 @@
 import TripExtras from "./TripExtras";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { formatPrice } from "../lib/currency";
 import {
   Plane,
@@ -254,6 +254,7 @@ const FlightDetailsPage = ({
   onExtrasChange,
 }) => {
   const noop = () => {};
+  const flights = useMemo(() => [outboundFlight, returnFlight].filter(Boolean), [outboundFlight, returnFlight]);
   return (
     <div className="bf26-checkout-sections">
       <section className="bf26-panel">
@@ -294,7 +295,7 @@ const FlightDetailsPage = ({
               <p>Tell us what you'd like. You can skip this.</p>
             </div>
           </div>
-          <TripExtras value={extras} onChange={onExtrasChange || noop} people={people} />
+          <TripExtras value={extras} onChange={onExtrasChange || noop} people={people} flights={flights} />
         </section>
       )}
 

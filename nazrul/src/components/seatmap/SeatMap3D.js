@@ -4,7 +4,7 @@ import CabinScene from "./CabinScene";
 import { hasLegroom, seatKind } from "./seats";
 
 /** The 3D cabin. Drag to walk along it, tap a seat, or look out from a seat. */
-export default function SeatMap3D({ selected, occupied, route, onPick, onFail }) {
+export default function SeatMap3D({ layout, selected, occupied, route, onPick, onFail }) {
   const canvas = useRef(null);
   const scene = useRef(null);
   const pins = useRef(null);
@@ -22,6 +22,7 @@ export default function SeatMap3D({ selected, occupied, route, onPick, onFail })
     let s;
     try {
       s = new CabinScene(canvas.current, {
+        layout,
         occupied,
         route,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -40,7 +41,7 @@ export default function SeatMap3D({ selected, occupied, route, onPick, onFail })
             el.hidden = !p;
             if (!p) return;
             const taken = occupied.includes(p.id);
-            el.textContent = taken ? `${p.id} · Taken` : `${p.id} · ${seatKind(p.id)}${hasLegroom(p.id) ? " · Extra legroom" : ""}`;
+            el.textContent = taken ? `${p.id} · Taken` : `${p.id} · ${seatKind(p.id, layout)}${hasLegroom(p.id, layout) ? " · Extra legroom" : ""}`;
             el.className = taken ? "is-taken" : "";
             // Keep the whole label inside the view, even at the edges.
             const half = el.offsetWidth / 2 + 4;
@@ -69,7 +70,7 @@ export default function SeatMap3D({ selected, occupied, route, onPick, onFail })
       scene.current = null;
       s.dispose();
     };
-  }, [occupied, route]);
+  }, [layout, occupied, route]);
 
   useEffect(() => {
     if (scene.current) scene.current.setSelected(selected);

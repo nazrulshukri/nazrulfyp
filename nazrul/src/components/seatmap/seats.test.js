@@ -1,4 +1,4 @@
-import { hasLegroom, pickSeat, seatKind } from "./seats";
+import { exampleCabin, hasLegroom, pickSeat, seatIds, seatKind, takenIn } from "./seats";
 
 test("adds a seat, and tapping it again removes it", () => {
   expect(pickSeat([], "5A", 2)).toEqual(["5A"]);
@@ -16,4 +16,18 @@ test("describes seats", () => {
   expect([seatKind("10A"), seatKind("10B"), seatKind("10C"), seatKind("10D"), seatKind("10F")]).toEqual(["Window", "Middle", "Aisle", "Aisle", "Window"]);
   expect(hasLegroom("8C")).toBe(true);
   expect(hasLegroom("9C")).toBe(false);
+});
+test("the example cabin has the plane's shape and no made-up taken seats", () => {
+  const wide = exampleCabin("Boeing 787");
+  expect(wide.groups.map((g) => g.length)).toEqual([3, 3, 3]);
+  expect(takenIn(wide)).toEqual([]);
+  expect(["1A", "1C", "1D", "1E", "1H", "1J", "1K"].map((id) => seatKind(id, wide))).toEqual(["Window", "Aisle", "Aisle", "Middle", "Aisle", "Middle", "Window"]);
+  expect(exampleCabin("Airbus A330").groups.map((g) => g.length)).toEqual([2, 4, 2]);
+  expect(exampleCabin("Boeing 737").groups.map((g) => g.length)).toEqual([3, 3]);
+  expect(exampleCabin("Boeing 777", "Business").groups.map((g) => g.length)).toEqual([1, 2, 1]);
+});
+test("only seats that exist are listed", () => {
+  const layout = { groups: [["A", "B"], ["C"]], rows: [{ n: 7, seats: { A: {}, C: { taken: true } } }] };
+  expect(seatIds(layout)).toEqual(["7A", "7C"]);
+  expect(takenIn(layout)).toEqual(["7C"]);
 });

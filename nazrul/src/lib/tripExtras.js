@@ -7,9 +7,14 @@ export const EXTRAS = [
   { id: "insurance", label: "Travel insurance", none: "No insurance", options: ["Ask for a price"] },
 ];
 
+const SEAT = /^\d{1,3}[A-Z]$/;
+
 /** What the traveller asked for: [["Seat", "Window"], …]. Unknown values are dropped. */
 export function chosenExtras(extras) {
-  return EXTRAS.filter((x) => x.options.includes(extras?.[x.id])).map((x) => [x.label, extras[x.id]]);
+  const seats = Object.entries(extras?.seats || {})
+    .map(([flight, ids]) => [`Seat on ${flight}`, ids.filter((id) => SEAT.test(id)).join(", ")])
+    .filter(([, ids]) => ids);
+  return [...EXTRAS.filter((x) => x.options.includes(extras?.[x.id])).map((x) => [x.label, extras[x.id]]), ...seats];
 }
 
 /** One line for the saved order: "Seat: Window · Food: Halal". */

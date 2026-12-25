@@ -6,6 +6,7 @@ import { formatPrice } from "../lib/currency";
 import { generateMockHotels } from "../mockdata/Hotel";
 import { planJourneys } from "../lib/trainNetwork";
 import AdminLivePrices from "./AdminLivePrices";
+import AdminDuffel from "./AdminDuffel";
 import AdminRoutes from "./AdminRoutes";
 import "./hub/Hub.css";
 
@@ -166,6 +167,7 @@ export default function AdminPrices() {
   return (
     <div className="ad-prices">
       <AdminLivePrices />
+      <AdminDuffel />
       <section className="ad-card">
         <div className="ad-card-head">
           <h2>Prices BookingFlex quotes today</h2>

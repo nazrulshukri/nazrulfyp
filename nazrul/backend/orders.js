@@ -71,7 +71,7 @@ ordersRouter.post("/", async (req, res) => {
     amountMyr: Math.round(amount * 100) / 100,
     paymentMethod: clip(b.paymentMethod, 40),
     ...(b.contact ? { contact: clip(b.contact, 160) } : {}),
-    ...(b.extras ? { extras: clip(b.extras, 200) } : {}),
+    ...(b.extras ? { extras: clip(b.extras, 500) } : {}),
   };
   const status = b.request === true && b.kind === "flight" ? "requested" : "confirmed";
   try {
