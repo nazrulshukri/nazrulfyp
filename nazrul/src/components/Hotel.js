@@ -29,6 +29,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { BookingSteps } from './flightresults';
+import { Picker } from './PickField';
 import { formatDay } from '../lib/travelMeta';
 import { localDate, validateSearch } from '../lib/searchValidation';
 
@@ -50,6 +51,12 @@ const pricePin = (price) =>
 const HOTEL_PARAMS_KEY = 'hotelParams';
 const HOTEL_FILTERS_KEY = 'hotelFilters';
 const HOTEL_SELECTED_DRAFT_KEY = 'hotelSelectedDraft';
+const SORTS = [
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'price-low', label: 'Price: low to high' },
+  { value: 'rating-high', label: 'Guest rating' },
+  { value: 'distance', label: 'Closest to centre' },
+];
 const DEFAULT_CENTER = [51.5074, -0.1272];
 
 const defaultFilters = {
@@ -216,15 +223,6 @@ function Hotel() {
     }
     setError('');
     setAppliedSearch(next);
-  };
-
-  const handleFilterChange = (event) => {
-    const { name, value } = event.target;
-
-    setFilters((current) => ({
-      ...current,
-      [name]: value,
-    }));
   };
 
   const handleShowOnMap = (hotel) => {
@@ -441,18 +439,9 @@ function Hotel() {
 
           <fieldset>
             <legend>Sort by</legend>
-            <select
-              className="bf26-select"
-              name="sortBy"
-              value={filters.sortBy}
-              onChange={handleFilterChange}
-              aria-label="Sort hotels"
-            >
-              <option value="recommended">Recommended</option>
-              <option value="price-low">Price: low to high</option>
-              <option value="rating-high">Guest rating</option>
-              <option value="distance">Closest to centre</option>
-            </select>
+            <div className="pf-box bf26-select">
+              <Picker label="Sort hotels" value={filters.sortBy} onChange={(sortBy) => setFilters((f) => ({ ...f, sortBy }))} options={SORTS} />
+            </div>
           </fieldset>
 
           <fieldset>

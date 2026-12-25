@@ -20,6 +20,7 @@ import {
 import { BookingSteps } from "./flightresults";
 import PhoneField, { isValidPhone } from "./PhoneField";
 import { formatDay } from "../lib/travelMeta";
+import PickField from "./PickField";
 import "./hotelform.css";
 
 const HOTEL_STEPS = ["Search", "Stay", "Guest details", "Payment"];
@@ -35,6 +36,11 @@ const safeParse = (value, fallback) => {
     return fallback;
   }
 };
+
+const ARRIVALS = [
+  { value: "", label: "I don’t know yet" },
+  ...["15:00 – 16:00", "16:00 – 18:00", "18:00 – 20:00", "20:00 – 22:00", "After 22:00"].map((slot) => ({ value: slot, label: slot })),
+];
 
 const FIELDS = [
   ["firstName", "First name", User, { autoComplete: "given-name", placeholder: "As on your ID" }, true],
@@ -218,20 +224,14 @@ const HotelForm = () => {
               </div>
             </div>
             <div className="bf26-form-grid">
-              <label className="bf26-input" htmlFor="guest-arrivalTime">
-                <span>Estimated arrival</span>
-                <div>
-                  <Clock size={17} />
-                  <select className="bf26-bare-select" {...bind("arrivalTime")}>
-                    <option value="">I don’t know yet</option>
-                    {["15:00 – 16:00", "16:00 – 18:00", "18:00 – 20:00", "20:00 – 22:00", "After 22:00"].map(
-                      (slot) => (
-                        <option key={slot}>{slot}</option>
-                      ),
-                    )}
-                  </select>
-                </div>
-              </label>
+              <PickField
+                id="guest-arrivalTime"
+                label="Estimated arrival"
+                icon={Clock}
+                options={ARRIVALS}
+                value={values.arrivalTime}
+                onChange={(arrivalTime) => setValues((v) => ({ ...v, arrivalTime }))}
+              />
               <label className="bf26-input bf26-span-2" htmlFor="guest-specialRequests">
                 <span>
                   Special requests <em className="bf26-optional"> · optional</em>
