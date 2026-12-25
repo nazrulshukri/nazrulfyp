@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BadgeDollarSign, Check, ChevronDown, Clock, Leaf, Luggage, Moon, Plane, SlidersHorizontal, Sparkles, Sun, Sunrise, Sunset, X, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
 import { API_BASE } from "../lib/apiConfig";
 import { formatMoney } from "../lib/bookingStorage";
 import { t } from "../lib/i18n";
@@ -7,7 +8,7 @@ import { clock, daysLater, filterFlights, lowestBy, stopGroup } from "../lib/liv
 import { pickTrip } from "../lib/smartPick";
 import { formatDay, minutesToLabel } from "../lib/travelMeta";
 import { AirlineBadge } from "./AirlineBadge";
-import { Sellers, peopleIn, post } from "./ComparePage";
+import { dealUrl, peopleIn, post } from "./ComparePage";
 
 /** Whether real prices are switched on: null while we ask. */
 export function useLiveStatus() {
@@ -59,10 +60,48 @@ const NONE = { stops: [], airlines: [], slots: [], maxMinutes: null };
 const PAGE = 12;
 const money = (n) => formatMoney(n).replace(".00", "");
 
-/** One flight: airline, times, price. Its details are free to open; "Select" looks up who sells it. */
+/** Every flight of a trip, with the waits between them. */
+export function FlightLegs({ o }) {
+  return (
+    <>
+      {(o.legs || []).map((l, i) => (
+        <React.Fragment key={l.no + l.departs}>
+          <ol className="bf26-timeline">
+            <li>
+              <strong>{clock(l.departs)}</strong>
+              <span>
+                {l.fromName} ({l.from})<small>{formatDay(l.departs.slice(0, 10), { year: "numeric" })}</small>
+              </span>
+            </li>
+            <li className="is-travel">
+              <small>
+                {[l.minutes && minutesToLabel(l.minutes), l.airline, l.no, l.plane].filter(Boolean).join(" · ")}
+                {l.by && <br />}
+                {l.by && `Operated by ${l.by}`}
+              </small>
+            </li>
+            <li>
+              <strong>{clock(l.arrives)}</strong>
+              <span>
+                {l.toName} ({l.to})<small>{formatDay(l.arrives.slice(0, 10), { year: "numeric" })}</small>
+              </span>
+            </li>
+          </ol>
+          {i < o.legs.length - 1 && (
+            <p className="lf-stop">
+              <Clock size={14} /> {o.waits?.[i]?.minutes ? `${minutesToLabel(o.waits[i].minutes)} wait in ${l.to}` : `Change planes in ${l.to}`}
+              {o.waits?.[i]?.overnight && ", overnight"}
+            </p>
+          )}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+/** One flight: airline, times, price. "Select" opens the page with every site that sells it. */
 function FlightCard({ o, search, tags, why }) {
   const [details, setDetails] = useState(false);
-  const [selling, setSelling] = useState(false);
   const people = peopleIn(search);
   const later = daysLater(o.departs, o.arrives);
   const legs = o.legs || [];
@@ -125,18 +164,12 @@ function FlightCard({ o, search, tags, why }) {
           <strong>{money(o.price)}</strong>
           <small>{people > 1 ? t("total for {count} travellers", { count: people }) : t("per traveller")}</small>
           {o.sellers && (
-            <button type="button" className="bf26-primary" aria-expanded={selling} onClick={() => setSelling((v) => !v)}>
-              {t(selling ? "Hide sites" : "Select")} {selling ? <X size={16} /> : <ArrowRight size={16} />}
-            </button>
+            <Link className="bf26-primary" to={dealUrl(search, o.id)} state={{ offer: o }}>
+              {t("Select")} <ArrowRight size={16} />
+            </Link>
           )}
         </div>
       </div>
-
-      {selling && (
-        <div className="lf-sellers">
-          <Sellers kind="flight" search={search} offer={o} />
-        </div>
-      )}
 
       {legs.length > 0 && (
         <button type="button" className="bf26-flight-toggle" aria-expanded={details} onClick={() => setDetails((v) => !v)}>
@@ -159,37 +192,7 @@ function FlightCard({ o, search, tags, why }) {
       )}
       {details && (
         <div className="bf26-flight-details lf-details">
-          {legs.map((l, i) => (
-            <React.Fragment key={l.no + l.departs}>
-              <ol className="bf26-timeline">
-                <li>
-                  <strong>{clock(l.departs)}</strong>
-                  <span>
-                    {l.fromName} ({l.from})<small>{formatDay(l.departs.slice(0, 10), { year: "numeric" })}</small>
-                  </span>
-                </li>
-                <li className="is-travel">
-                  <small>
-                    {[l.minutes && minutesToLabel(l.minutes), l.airline, l.no, l.plane].filter(Boolean).join(" · ")}
-                    {l.by && <br />}
-                    {l.by && `Operated by ${l.by}`}
-                  </small>
-                </li>
-                <li>
-                  <strong>{clock(l.arrives)}</strong>
-                  <span>
-                    {l.toName} ({l.to})<small>{formatDay(l.arrives.slice(0, 10), { year: "numeric" })}</small>
-                  </span>
-                </li>
-              </ol>
-              {i < legs.length - 1 && (
-                <p className="lf-stop">
-                  <Clock size={14} /> {o.waits?.[i]?.minutes ? `${minutesToLabel(o.waits[i].minutes)} wait in ${l.to}` : `Change planes in ${l.to}`}
-                  {o.waits?.[i]?.overnight && ", overnight"}
-                </p>
-              )}
-            </React.Fragment>
-          ))}
+          <FlightLegs o={o} />
         </div>
       )}
     </article>

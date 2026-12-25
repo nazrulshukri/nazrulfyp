@@ -446,11 +446,20 @@ const ms = {
   "per traveller": "setiap pengembara",
   "total for {count} travellers": "jumlah untuk {count} pengembara",
   "from {price}": "dari {price}",
-  "Hide sites": "Sembunyikan laman",
   "Flight details": "Butiran penerbangan",
   "Hide details": "Sembunyikan butiran",
   "Show {count} flights": "Tunjukkan {count} penerbangan",
   "Show more": "Tunjukkan lagi",
+  "{price} each": "{price} seorang",
+  "Back to all flights": "Kembali ke semua penerbangan",
+  "Your flight": "Penerbangan anda",
+  "Choose where to book": "Pilih tempat menempah",
+  "Book on {name}": "Tempah di {name}",
+  "Sign in to see a price on each day.": "Log masuk untuk melihat harga setiap hari.",
+  "Getting real prices for each day…": "Mendapatkan harga sebenar setiap hari…",
+  "cheapest real price per adult, one way": "harga sebenar termurah setiap dewasa, sehala",
+  "Cheapest days": "Hari termurah",
+  "Real flight prices · You book on the site you choose": "Harga penerbangan sebenar · Anda menempah di laman pilihan anda",
 };
 
 export default ms;

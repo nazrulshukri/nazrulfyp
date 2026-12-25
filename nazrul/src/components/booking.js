@@ -14,8 +14,10 @@ import {
 import { localDate, validateSearch } from "../lib/searchValidation";
 import { airportMeta } from "../lib/travelMeta";
 import { PlacePicker, DateRangeFields, TravellersPicker } from "./searchControls";
-import { WORLD_AIRPORTS } from "../lib/airports";
+import { WORLD_AIRPORTS, findAirport } from "../lib/airports";
 import CabinMenu from "./ChoiceMenu";
+import { useLiveStatus } from "./LiveFlights";
+import { useFareCalendar } from "../lib/fareCalendar";
 
 // Values stay identical to the strings the results pages already understand.
 export const AIRPORTS = WORLD_AIRPORTS;
@@ -79,6 +81,9 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
   }
 
   const options = kind === "station" ? STATIONS : kind === "city" ? CITIES : AIRPORTS;
+  const live = useLiveStatus();
+  const flying = mode === "flight" || mode === "vacation";
+  const fares = useFareCalendar({ from: findAirport(origin)?.code, to: findAirport(destination)?.code, cabin }, flying && live === true);
   const needsReturn = mode === "hotel" || mode === "vacation" || tripType === "return";
 
   function submit(event) {
@@ -263,6 +268,7 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
                 ? [t("First day of your stay"), t("Last day of your stay")]
                 : [t("Start your journey"), t("Head back home")]
             }
+            fares={fares}
             onChange={(start, end) => {
               setDepartureDate(start);
               setReturnDate(end);
@@ -286,7 +292,7 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
         </div>
         <div className="bf-search-bottom">
           <span>
-            <Info size={13} /> {t("Preview fares · Sample travel inventory")}
+            <Info size={13} /> {t(flying && live ? "Real flight prices · You book on the site you choose" : "Preview fares · Sample travel inventory")}
           </span>
         </div>
         {error && (

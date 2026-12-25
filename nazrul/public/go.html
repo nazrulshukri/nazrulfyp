@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>BookingFlex</title>
+    <style>
+      body { display: grid; place-content: center; gap: 10px; min-height: 100vh; margin: 0; padding: 24px; box-sizing: border-box; text-align: center; font: 16px/1.5 Inter, system-ui, sans-serif; color: #fff; background: linear-gradient(120deg, #0b2a44, #1f5fb0); }
+      strong { font-size: 22px; }
+      a { color: #a9dcff; }
+      p { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <strong id="title">Taking you to the booking site…</strong>
+    <p id="note">You book and pay there. It sets the final price.</p>
+    <script>
+      // Google passes flight buyers on to the seller from a form it has signed.
+      // This page sends that form, and only ever to Google's own address.
+      (function () {
+        var p = new URLSearchParams(location.hash.slice(1));
+        var to = p.get("to") || "";
+        var fields = new URLSearchParams(p.get("form") || "");
+        var site = (p.get("site") || "").slice(0, 60);
+        if (!/^https:\/\/www\.google\.com\/travel\/clk[\w\/?=&%.~-]*$/.test(to) || !fields.toString()) {
+          document.getElementById("title").textContent = "This link doesn't work any more.";
+          document.getElementById("note").innerHTML = '<a href="/">Search again on BookingFlex</a>';
+          return;
+        }
+        if (site) document.getElementById("title").textContent = "Taking you to " + site + "…";
+        var form = document.createElement("form");
+        form.method = "post";
+        form.action = to;
+        fields.forEach(function (value, name) {
+          var input = document.createElement("input");
+          input.type = "hidden";
+          input.name = name;
+          input.value = value;
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        HTMLFormElement.prototype.submit.call(form);
+      })();
+    </script>
+  </body>
+</html>

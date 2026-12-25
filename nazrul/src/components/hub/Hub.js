@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Briefcase, Camera, Headset, Images, Loader2, Lock, MapPin, MessageCircle, Newspaper, PiggyBank, Plane, UserRound, Users } from "lucide-react";
+import { Briefcase, Camera, Headset, Images, Loader2, Lock, MapPin, MessageCircle, Newspaper, PiggyBank, Plane, TicketPercent, UserRound, Users } from "lucide-react";
 import Avatar from "./Avatar";
 import FeedTab from "./FeedTab";
 import ProfileTab from "./ProfileTab";
@@ -11,6 +11,7 @@ import MessagesTab from "./MessagesTab";
 import { CallProvider } from "./CallManager";
 import { mapi } from "../../lib/messaging";
 import BookingsTab from "./BookingsTab";
+import VouchersTab from "./VouchersTab";
 import SupportTab from "./SupportTab";
 import { supportApi } from "../../lib/support";
 import { COVERS, api, resizeImage } from "../../lib/social";
@@ -26,6 +27,7 @@ const TABS = [
   ["friends", "Friends", Users],
   ["trips", "Trips & savings", PiggyBank],
   ["bookings", "Bookings", Plane],
+  ["vouchers", "My vouchers", TicketPercent],
   ["support", "Customer service", Headset],
 ];
 
@@ -248,6 +250,7 @@ export default function Hub() {
         {tab === "friends" && <FriendsTab me={p} onSaved={(np) => setMe((m) => ({ ...m, profile: np }))} onChange={load} />}
         {tab === "trips" && <TripsTab onChange={load} />}
         {tab === "bookings" && <BookingsTab />}
+        {tab === "vouchers" && <VouchersTab />}
         {tab === "support" && <SupportTab key={params.get("ref") || ""} onSeen={loadAnswers} />}
       </main>
       {sharedPost && <PostModal id={sharedPost} me={p} onClose={() => setParams(tab === "feed" ? {} : { tab })} />}

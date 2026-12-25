@@ -408,11 +408,20 @@ const de = {
   "per traveller": "pro Reisendem",
   "total for {count} travellers": "gesamt für {count} Reisende",
   "from {price}": "ab {price}",
-  "Hide sites": "Websites ausblenden",
   "Flight details": "Flugdetails",
   "Hide details": "Details ausblenden",
   "Show {count} flights": "{count} Flüge anzeigen",
   "Show more": "Mehr anzeigen",
+  "{price} each": "je {price}",
+  "Back to all flights": "Zurück zu allen Flügen",
+  "Your flight": "Ihr Flug",
+  "Choose where to book": "Wählen Sie, wo Sie buchen",
+  "Book on {name}": "Bei {name} buchen",
+  "Sign in to see a price on each day.": "Melden Sie sich an, um Preise pro Tag zu sehen.",
+  "Getting real prices for each day…": "Echte Preise pro Tag werden geladen…",
+  "cheapest real price per adult, one way": "günstigster echter Preis pro Erwachsenem, einfach",
+  "Cheapest days": "Günstigste Tage",
+  "Real flight prices · You book on the site you choose": "Echte Flugpreise · Sie buchen auf der Website Ihrer Wahl",
 };
 
 export default de;

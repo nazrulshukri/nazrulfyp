@@ -9,7 +9,8 @@ import { cabinOf } from "../lib/cabins";
 import { ECRL_CHECKED, ECRL_FARES, ECRL_TICKETS } from "../lib/ecrl";
 import { otherSites, pickHotel, pickTrip } from "../lib/smartPick";
 import { STATIONS, planJourneys, stationLabel } from "../lib/trainNetwork";
-import { isNativeApp } from "../lib/native";
+import { useFareCalendar } from "../lib/fareCalendar";
+import { SITE_URL } from "../lib/native";
 import { AirlineBadge } from "./AirlineBadge";
 import CabinMenu from "./ChoiceMenu";
 import { DateRangeFields, PlacePicker, TravellersPicker } from "./searchControls";
@@ -65,27 +66,18 @@ export async function post(path, body) {
 }
 
 /** What each booking site charges for one flight or hotel. */
-/** Opens the seller's own page. Google passes flight buyers on from a form, which the app can't open. */
-function SellerLink({ s }) {
-  const label = { "aria-label": `Book on ${s.name}` };
-  if (s.link)
-    return (
-      <a href={s.link} target="_blank" rel="noopener noreferrer" {...label}>
-        Book <ExternalLink size={13} />
-      </a>
-    );
-  if (!s.go || isNativeApp) return null;
-  return (
-    <form method="post" action={s.go.url} target="_blank" rel="noopener noreferrer">
-      {[...new URLSearchParams(s.go.form)].map(([name, value]) => (
-        <input key={name} type="hidden" name={name} value={value} />
-      ))}
-      <button type="submit" {...label}>
-        Book <ExternalLink size={13} />
-      </button>
-    </form>
-  );
+/** Where "Book" goes: the seller's own page, or the flight on Google when it gives us no page for them. */
+export function sellerUrl(s, fallback) {
+  if (s.link) return s.link;
+  if (s.go) return `${SITE_URL}/go.html#${new URLSearchParams({ to: s.go.url, form: s.go.form, site: s.name })}`;
+  return fallback;
 }
+
+/** The page for one flight: every site that sells it, with its price. */
+export const dealUrl = (search, id) => {
+  const { from, to, date, cabin, adults, children, infants } = search;
+  return `/flight-deal?${new URLSearchParams({ from, to, date, cabin, adults, children, infants, id })}`;
+};
 
 export function Sellers({ kind, search, offer, onLowest }) {
   const [data, setData] = useState(null);
@@ -96,7 +88,7 @@ export function Sellers({ kind, search, offer, onLowest }) {
       .then((d) => {
         if (!live) return;
         setData(d);
-        if (onLowest) onLowest(d.sellers[0]);
+        if (onLowest) onLowest(d.sellers[0], d.link);
       })
       .catch((e) => live && setError(e.message));
     return () => {
@@ -112,7 +104,7 @@ export function Sellers({ kind, search, offer, onLowest }) {
       </p>
     );
   }
-  const opens = data.sellers.some((s) => s.link || (s.go && !isNativeApp));
+  const opens = data.sellers.some((s) => sellerUrl(s, data.link));
   const low = data.sellers[0].price;
   const high = data.sellers[data.sellers.length - 1].price;
   return (
@@ -135,13 +127,17 @@ export function Sellers({ kind, search, offer, onLowest }) {
               <strong>{formatMoney(s.price)}</strong>
               <small>{i === 0 ? "Cheapest" : s.price > low ? `+${formatMoney(s.price - low)}` : "Same price"}</small>
             </span>
-            <SellerLink s={s} />
+            {sellerUrl(s, data.link) && (
+              <a href={sellerUrl(s, data.link)} target="_blank" rel="noopener noreferrer" aria-label={s.link || s.go ? `Book on ${s.name}` : `Google: find the ${s.name} price`} className={s.link || s.go ? "" : "is-google"}>
+                {s.link || s.go ? "Book" : "Google"} <ExternalLink size={13} />
+              </a>
+            )}
           </li>
         ))}
       </ul>
       {kind === "flight" && data.link && (
-        <a className={opens ? "hub-btn hub-btn-ghost" : "hub-btn"} href={data.link} target="_blank" rel="noopener noreferrer">
-          {opens ? "See it on Google Flights" : "Book with one of these sites"} <ExternalLink size={15} />
+        <a className="hub-btn hub-btn-ghost" href={data.link} target="_blank" rel="noopener noreferrer">
+          See it on Google Flights <ExternalLink size={15} />
         </a>
       )}
     </div>
@@ -240,7 +236,14 @@ function SmartPick({ kind, best, search, count }) {
           {best.but.length > 1 ? `${best.but.slice(0, -1).join(", ")} and ${best.but[best.but.length - 1]}` : best.but[0]}.
         </p>
       )}
-      {o.sellers && <Sellers kind={kind} search={search} offer={o} onLowest={setLowest} />}
+      {o.sellers &&
+        (kind === "flight" ? (
+          <Link className="hub-btn" to={dealUrl(search, o.id)} state={{ offer: o }}>
+            Select <ArrowRight size={16} />
+          </Link>
+        ) : (
+          <Sellers kind={kind} search={search} offer={o} onLowest={setLowest} />
+        ))}
     </section>
   );
 }
@@ -265,7 +268,12 @@ function OfferRow({ kind, o, best, search }) {
         </span>
         <span className="cp-price">
           <strong>{formatMoney(o.price)}</strong>
-          {o.sellers && o.id !== best.pick.id && (
+          {o.sellers && kind === "flight" && (
+            <Link to={dealUrl(search, o.id)} state={{ offer: o }}>
+              Select
+            </Link>
+          )}
+          {o.sellers && kind !== "flight" && o.id !== best.pick.id && (
             <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
               {open ? "Hide sites" : "Compare sites"}
             </button>
@@ -398,6 +406,7 @@ function LiveCompare({ kind, live }) {
         : { mode: kind, city: city.trim(), checkIn, checkOut, adults: party.adults, stars, features },
     [kind, from, to, date, cabin, city, checkIn, checkOut, party, stars, features],
   );
+  const fares = useFareCalendar({ from: search.from, to: search.to, cabin }, kind === "flight" && live === true);
   const complete = kind === "flight" ? search.from && search.to && search.date : search.city && checkIn && checkOut;
 
   const run = useCallback(async () => {
@@ -421,19 +430,19 @@ function LiveCompare({ kind, live }) {
   useEffect(() => {
     if (!auto.current || !live || !signedIn) return;
     auto.current = false;
-    const next = new URLSearchParams(params);
-    next.delete("go");
-    setParams(next, { replace: true });
     run();
-  }, [live, signedIn, params, setParams, run]);
+  }, [live, signedIn, run]);
+
+  const address = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) }).toString();
 
   const submit = (e) => {
     e.preventDefault();
     if (!signedIn) {
-      const back = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) });
-      navigate("/signin", { state: { from: `/compare?${back}` } });
+      navigate("/signin", { state: { from: `/compare?${address}` } });
       return;
     }
+    // Kept in the address, so coming back from a flight shows these results again.
+    setParams(address, { replace: true });
     run();
   };
 
@@ -445,7 +454,7 @@ function LiveCompare({ kind, live }) {
             <>
               <PlacePicker label="From" value={from} onChange={setFrom} options={WORLD_AIRPORTS} placeholder="Choose an airport" hint="Any airport" />
               <PlacePicker label="To" value={to} onChange={setTo} options={WORLD_AIRPORTS} placeholder="Where to?" hint="Any airport" />
-              <DateRangeFields range={false} start={date} onChange={(v) => setDate(v)} min={day(0)} max={day(325)} labels={["Date"]} hints={["One way"]} />
+              <DateRangeFields range={false} start={date} onChange={(v) => setDate(v)} fares={fares} min={day(0)} max={day(325)} labels={["Date"]} hints={["One way"]} />
               <CabinMenu value={cabin} onChange={setCabin} />
               <TravellersPicker value={party} onChange={setParty} />
             </>

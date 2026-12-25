@@ -32,6 +32,7 @@ import { validateSearch, localDate } from "../lib/searchValidation";
 import { formatMoney } from "../lib/bookingStorage";
 import { fitFlightsToRoute } from "../lib/airports";
 import { AirlineBadge } from "./AirlineBadge";
+import { useKnownFares } from "../lib/fareCalendar";
 import LiveFlights, { useLiveFlights, useLiveStatus } from "./LiveFlights";
 import { CABINS, cabinFare, cabinOf, inCabin } from "../lib/cabins";
 import {
@@ -127,6 +128,7 @@ export default function FlightResults({ returnLeg = false }) {
   }, [params, back, people]);
   const wantReal = !returnLeg && !sample && signedIn && live !== false && Boolean(params);
   const found = useLiveFlights(search, wantReal && live === true);
+  const known = useKnownFares(search, wantReal && live === true);
   // A failed way back stays on screen with its reason; the samples only cover the way out.
   const real = wantReal && (!found.error || realBack);
   const cabin = cabinOf(params?.cabin);
@@ -457,7 +459,13 @@ export default function FlightResults({ returnLeg = false }) {
               <small>{formatDay(date, { day: undefined, month: undefined })}</small>
               <strong>{formatDay(date, { weekday: undefined })}</strong>
               <em className={low && !real ? "is-low" : ""}>
-                {!real ? formatMoney(fare).replace(".00", "") : date === currentDate ? realFare : t("See prices")}
+                {!real
+                  ? formatMoney(fare).replace(".00", "")
+                  : date === currentDate
+                    ? realFare
+                    : known[date]
+                      ? t(people > 1 ? "{price} each" : "{price}", { price: formatMoney(known[date]).replace(".00", "") })
+                      : t("See prices")}
               </em>
             </button>
           );

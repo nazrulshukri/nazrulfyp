@@ -2,6 +2,7 @@
 //   GET  /compare/status          { live }: whether real prices are switched on
 //   POST /compare/flights         one-way flights { from, to, date, cabin, adults, children, infants }
 //   POST /compare/flights/sellers which sites sell one of those flights, with prices
+//   POST /compare/calendar        cheapest one-way price per day { from, to, cabin, month, peek }
 //   POST /compare/hotels          hotels { city, checkIn, checkOut, adults, stars, features }
 //   POST /compare/hotels/sellers  which sites sell one of those hotels, with prices
 // Prices come from Google Flights and Google Hotels through SerpApi. Every
@@ -64,7 +65,7 @@ async function countForUser(id) {
 
 // Two people asking for the same thing at once share one search.
 const running = new Map();
-async function lookup(key, user, params, read) {
+async function lookup(key, user, params, read, keep = KEEP_MS) {
   const saved = await Lookup.findOne({ _id: key, expires: { $gt: new Date() } }).lean();
   if (saved) return saved;
   if (!apiKey()) throw new Refused(503, "Real prices aren't switched on yet.");
@@ -83,7 +84,7 @@ async function lookup(key, user, params, read) {
           throw new Refused(502, /^No /.test(error.message) ? "No prices found for that search. Try another date." : "The price service isn't answering. Please try again later.");
         }
         const found = read(body);
-        const doc = { data: found.data, tokens: found.tokens || {}, at: new Date(), expires: new Date(Date.now() + KEEP_MS) };
+        const doc = { data: found.data, tokens: found.tokens || {}, at: new Date(), expires: new Date(Date.now() + keep) };
         await Lookup.updateOne({ _id: key }, { $set: doc }, { upsert: true });
         return { _id: key, ...doc };
       })().finally(() => running.delete(key)),
@@ -212,14 +213,50 @@ const readHotelSellers = (nights) => (body) => {
 // Google Flights numbers for the cabins the site offers (src/lib/cabins.js).
 const CABINS = { Economy: "1", "Premium Economy": "2", Business: "3", First: "4" };
 
-function flightSearch(b) {
+function routeOf(b) {
   const from = String(b.from || "").toUpperCase();
   const to = String(b.to || "").toUpperCase();
   if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to)) throw new Refused(400, "Choose both airports from the list.");
   if (from === to) throw new Refused(400, "Choose two different airports.");
-  const date = dateOf(b.date, "a date");
   const cabin = b.cabin === undefined ? "Economy" : b.cabin;
   if (typeof cabin !== "string" || !Object.prototype.hasOwnProperty.call(CABINS, cabin)) throw new Refused(400, "Choose a cabin from the list.");
+  return { from, to, cabin };
+}
+
+// One calendar search gives a price for every day, so four months are asked
+// for at once and shared by everyone for a day.
+const CALENDAR_MONTHS = 4;
+const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
+
+function calendarSearch(b) {
+  const { from, to, cabin } = routeOf(b);
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(typeof b.month === "string" ? b.month : "");
+  if (!m) throw new Refused(400, "Choose a month.");
+  const now = new Date();
+  const months = (Number(m[1]) - now.getUTCFullYear()) * 12 + Number(m[2]) - 1 - now.getUTCMonth();
+  const ahead = months === -1 ? 0 : months; // last month in time zones behind ours
+  if (ahead < 0 || ahead > 11) throw new Refused(400, "Prices only go about 11 months ahead.");
+  const first = now.getUTCMonth() + Math.floor(ahead / CALENDAR_MONTHS) * CALENDAR_MONTHS;
+  const start = isoDay(Math.max(Date.now(), Date.UTC(now.getUTCFullYear(), first, 1)));
+  const end = isoDay(Math.min(Date.now() + 330 * 86400_000, Date.UTC(now.getUTCFullYear(), first + CALENDAR_MONTHS, 0)));
+  if (start > end) throw new Refused(400, "Prices only go about 11 months ahead.");
+  return {
+    key: `calendar:${from}-${to}:${CABINS[cabin]}:${end.slice(0, 7)}`,
+    end,
+    params: { engine: "google_flights_calendar", type: "2", departure_id: from, arrival_id: to, date_range_start: start, date_range_end: end, travel_class: CABINS[cabin], adults: "1" },
+  };
+}
+
+const readCalendar = (end) => (body) => {
+  const prices = {};
+  for (const p of body.prices || []) if (/^\d{4}-\d{2}-\d{2}$/.test(p.outbound_date) && num(p.price)) prices[p.outbound_date] = num(p.price);
+  if (!Object.keys(prices).length) throw new Refused(404, "No prices were found for these months.");
+  return { data: { prices, until: end } };
+};
+
+function flightSearch(b) {
+  const { from, to, cabin } = routeOf(b);
+  const date = dateOf(b.date, "a date");
   const adults = headcount(b.adults, 1);
   const children = headcount(b.children, 0);
   const infants = headcount(b.infants, 0);
@@ -296,6 +333,16 @@ router.post("/flights/sellers", wrap(async (req, res) => {
   const id = Buffer.from(clip(req.body.id, 80)).toString("base64url");
   const booking_token = await tokenFor(s.key, id);
   send(res, await lookup(`${s.key}:${id}`, req.user, { ...s.params, booking_token }, readFlightSellers));
+}));
+
+// `peek` only looks at prices we already have, so it never uses a search.
+router.post("/calendar", wrap(async (req, res) => {
+  const s = calendarSearch(req.body || {});
+  if (req.body.peek) {
+    const saved = await Lookup.findOne({ _id: s.key, expires: { $gt: new Date() } }).lean();
+    return saved ? send(res, saved) : res.json({ prices: {}, until: s.end });
+  }
+  return send(res, await lookup(s.key, req.user, s.params, readCalendar(s.end), 24 * 3600_000));
 }));
 
 router.post("/hotels", wrap(async (req, res) => {

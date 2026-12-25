@@ -429,11 +429,20 @@ const zh = {
   "per traveller": "每位旅客",
   "total for {count} travellers": "{count}位旅客总价",
   "from {price}": "{price}起",
-  "Hide sites": "隐藏网站",
   "Flight details": "航班详情",
   "Hide details": "隐藏详情",
   "Show {count} flights": "显示{count}个航班",
   "Show more": "显示更多",
+  "{price} each": "每人{price}",
+  "Back to all flights": "返回所有航班",
+  "Your flight": "您的航班",
+  "Choose where to book": "选择预订网站",
+  "Book on {name}": "在{name}预订",
+  "Sign in to see a price on each day.": "登录即可查看每天的价格。",
+  "Getting real prices for each day…": "正在获取每天的真实价格…",
+  "cheapest real price per adult, one way": "每位成人单程最低真实价格",
+  "Cheapest days": "最便宜的日子",
+  "Real flight prices · You book on the site you choose": "真实航班价格 · 在您选择的网站预订",
 };
 
 export default zh;

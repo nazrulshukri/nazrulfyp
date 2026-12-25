@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, BedDouble, Check, Copy, ExternalLink, Megaphone, Music, Newspaper, Pin, Plane, Tag, TicketPercent, TrainFront } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowUpRight, BedDouble, Check, Copy, Gift, ExternalLink, Megaphone, Music, Newspaper, Pin, Plane, Tag, TicketPercent, TrainFront } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
+import { collectVouchers, hasEnded, myVouchers } from "../lib/vouchers";
 import "./NewsPage.css";
 
 const TABS = [
@@ -64,7 +65,8 @@ function PostMedia({ p, compact }) {
   );
 }
 
-function Voucher({ p }) {
+/** A voucher ticket. With `onCollect` it can be put in "My vouchers". */
+export function Voucher({ p, collected, onCollect }) {
   const [copied, setCopied] = useState(false);
   const left = p.validUntil ? daysLeft(p.validUntil) : null;
   const hasMedia = Boolean(p.image || (p.media || []).length);
@@ -84,13 +86,13 @@ function Voucher({ p }) {
         <PostMedia p={p} compact />
       </div>
     )}
-    <article className="nw-voucher">
+    <article className={`nw-voucher ${hasEnded(p) ? "is-ended" : ""}`}>
       <div className="nw-voucher-left">
         <span className="nw-voucher-off">{p.discount || "Special deal"}</span>
         <h3>{p.title}</h3>
         {p.body && <p>{p.body}</p>}
         <small>
-          {left == null ? "No end date" : left <= 0 ? "Ends today" : `Ends in ${left} day${left === 1 ? "" : "s"}`}
+          {left == null ? "No end date" : hasEnded(p) ? "Ended" : left <= 0 ? "Ends today" : `Ends in ${left} day${left === 1 ? "" : "s"}`}
           {p.validUntil ? ` · until ${new Date(p.validUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}
         </small>
       </div>
@@ -100,6 +102,11 @@ function Voucher({ p }) {
         <button type="button" onClick={copy} aria-label={`Copy code ${p.code}`}>
           {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? "Copied" : "Copy code"}
         </button>
+        {onCollect && (
+          <button type="button" className="nw-collect" disabled={collected} onClick={() => onCollect([p.id])}>
+            {collected ? <Check size={15} /> : <Gift size={15} />} {collected ? "Collected" : "Collect"}
+          </button>
+        )}
       </div>
     </article>
     </div>
@@ -221,7 +228,11 @@ function TopicRow({ topic, title, Icon, onMore }) {
 
 /** News & deals: BookingFlex updates and vouchers, plus the latest travel headlines. */
 export default function NewsPage() {
-  const [tab, setTab] = useState("all");
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState(KIND[params.get("tab")] ? params.get("tab") : "all");
+  const [mineIds, setMineIds] = useState([]); // vouchers this traveller collected
+  const [collectError, setCollectError] = useState(null);
   const [posts, setPosts] = useState(null);
   const [shownCount, setShownCount] = useState(10);
   const live = useLive(LIVE_TOPIC[tab]);
@@ -233,6 +244,22 @@ export default function NewsPage() {
       .catch(() => setPosts([]));
   }, []);
   useEffect(() => setShownCount(10), [tab]);
+  useEffect(() => {
+    if (localStorage.getItem("token"))
+      myVouchers()
+        .then((list) => setMineIds(list.map((v) => v.id)))
+        .catch(() => {});
+  }, []);
+  async function collect(ids) {
+    if (!localStorage.getItem("token")) return navigate("/signin", { state: { from: "/news?tab=voucher" } });
+    try {
+      setCollectError(null);
+      setMineIds((await collectVouchers(ids)).map((v) => v.id));
+    } catch (e) {
+      setCollectError(e.message);
+    }
+    return undefined;
+  }
 
   const pick = (id) => {
     setTab(id);
@@ -242,6 +269,7 @@ export default function NewsPage() {
   const mine = useMemo(() => (posts || []).filter((p) => tab === "all" || p.kind === tab), [posts, tab]);
   const vouchers = mine.filter((p) => p.kind === "voucher");
   const updates = mine.filter((p) => p.kind !== "voucher");
+  const toCollect = vouchers.filter((p) => !mineIds.includes(p.id)).map((p) => p.id);
   const TabIcon = KIND[tab].Icon;
 
   // Lead story: the first headline with a photo; then four side stories.
@@ -326,12 +354,21 @@ export default function NewsPage() {
             <section aria-label={KIND[tab].label}>
               <div className="nw-section-head">
                 <h2>{KIND[tab].label}</h2>
+                {tab === "voucher" && vouchers.length > 0 && (
+                  <span className="nw-collect-bar">
+                    {mineIds.length > 0 && <Link to="/dashboard?tab=vouchers">My vouchers ({mineIds.length})</Link>}
+                    <button type="button" className="nw-collect-all" disabled={!toCollect.length} onClick={() => collect(toCollect)}>
+                      {toCollect.length ? <Gift size={16} /> : <Check size={16} />} {toCollect.length ? `Collect all (${toCollect.length})` : "All collected"}
+                    </button>
+                  </span>
+                )}
               </div>
+              {collectError && <p className="nw-muted" role="alert">{collectError}</p>}
               {posts === null && <p className="nw-muted">Loading…</p>}
               {tab === "voucher" && (
                 <div className="nw-vouchers">
                   {vouchers.map((p) => (
-                    <Voucher key={p.id} p={p} />
+                    <Voucher key={p.id} p={p} collected={mineIds.includes(p.id)} onCollect={collect} />
                   ))}
                 </div>
               )}
@@ -361,7 +398,7 @@ export default function NewsPage() {
               </h2>
             </div>
             {vouchers.length ? (
-              vouchers.slice(0, 3).map((p) => <Voucher key={p.id} p={p} />)
+              vouchers.slice(0, 3).map((p) => <Voucher key={p.id} p={p} collected={mineIds.includes(p.id)} onCollect={collect} />)
             ) : (
               <div className="nw-aside-cta">
                 <p>Fresh vouchers land here first.</p>

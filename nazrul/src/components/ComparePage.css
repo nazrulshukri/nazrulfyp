@@ -481,10 +481,7 @@
 .app.dark-mode .is-best .cp-money small {
   color: #3fc494;
 }
-.cp-sellers li form {
-  margin: 0;
-}
-.cp-sellers li :is(a, button) {
+.cp-sellers li a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -636,9 +633,6 @@
   color: var(--bf26-warn);
   font-weight: 600;
 }
-.lf-sellers {
-  padding: 0 24px 22px;
-}
 .lf .bf26-flight-toggle .lf-green {
   color: #0f7a53;
 }
@@ -711,12 +705,103 @@
   .lf-ribbon {
     padding: 10px 18px;
   }
-  .lf-sellers {
-    padding: 0 18px 18px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .lf-blank i {
     animation: none;
+  }
+}
+.cp-sellers li a.is-google {
+  background: var(--bf26-soft);
+  color: var(--bf26-ink);
+}
+.cp-price a {
+  display: inline-block;
+  color: var(--bf26-forest);
+  font-size: 14px;
+  font-weight: 600;
+}
+.app.dark-mode .cp-price a {
+  color: var(--bf26-lime);
+}
+.lf .bf26-flight-fare a.bf26-primary {
+  text-decoration: none;
+}
+
+/* One flight and where to book it */
+.fd .bf-back {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fd .bf26-route-cities sup {
+  margin-left: 4px;
+  color: var(--bf26-lime);
+  font-size: 0.4em;
+  vertical-align: super;
+}
+.fd .bf26-from-price .bf26-primary {
+  margin-top: 12px;
+  background: var(--bf26-lime);
+  color: #062a47;
+  text-decoration: none;
+}
+.fd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding: 20px 0 60px;
+}
+.fd-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 24px;
+  background: var(--bf26-card);
+}
+.fd .fd-card h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.fd-card .cp-sellers {
+  padding-top: 0;
+  border-top: 0;
+}
+.fd .fd-safe,
+.fd-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--bf26-muted);
+  font-size: 13px;
+}
+.fd-wait {
+  justify-content: center;
+  padding: 60px 0;
+  font-size: 15px;
+}
+.fd .lf-stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bf26-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .fd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .fd-card {
+    padding: 18px;
   }
 }
