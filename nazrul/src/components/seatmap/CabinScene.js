@@ -8,19 +8,53 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { EXIT_ROWS, LETTERS, ROWS } from "./seats";
 
 const PITCH = 0.84;
 const EXIT_GAP = 0.55;
-const SEAT_Z = { A: 1.55, B: 1.04, C: 0.53, D: -0.53, E: -1.04, F: -1.55 };
-const WALL_Z = 1.9;
+const SEAT_GAP = 0.51; // seat to seat
+const AISLE = 0.55; // extra space where people walk
 const COLORS = { free: "#a2927f", hover: "#dccbb2", selected: "#2fbdf2", taken: "#5d6468" };
 const CLOTHES = ["#3f5f86", "#8a4b46", "#4f6f58", "#77648f", "#b08a4a", "#46565f"];
 const SKIN = ["#c99a73", "#8d5b3c", "#e3b994", "#a8734c"];
 
-const rowX = (row) => (row - 1) * PITCH + EXIT_ROWS.filter((r) => row >= r).length * EXIT_GAP;
-const FRONT = -1.3;
-const BACK = rowX(ROWS.length) + 1;
+/** Where everything stands for a layout (see seats.js), whatever the plane's width. */
+function measure({ groups, rows }) {
+  let exits = 0;
+  const xs = rows.map((r, i) => i * PITCH + (exits += r.exit ? 1 : 0) * EXIT_GAP);
+  const across = groups.flat().length - 1;
+  let z = (across * SEAT_GAP + (groups.length - 1) * AISLE) / 2;
+  const WALL_Z = z + 0.35;
+  const seatZ = {};
+  const aisles = [];
+  const blocks = []; // [from, to] of each seat group, for the walls at both ends
+  groups.forEach((g, i) => {
+    if (i) {
+      aisles.push(z + (SEAT_GAP + AISLE) / 2 - AISLE);
+      z -= AISLE;
+    }
+    const top = z;
+    g.forEach((l) => {
+      seatZ[l] = z;
+      z -= SEAT_GAP;
+    });
+    blocks.push([i === 0 ? WALL_Z : top + 0.17, i === groups.length - 1 ? -WALL_Z : z + SEAT_GAP - 0.17]);
+  });
+  const seats = rows.flatMap((r, i) =>
+    groups.flatMap((g, gi) =>
+      g
+        .filter((l) => r.seats[l])
+        .map((l) => {
+          const side = Math.sign(seatZ[l]) || 1;
+          const window = (gi === 0 && l === g[0]) || (gi === groups.length - 1 && l === g[g.length - 1]);
+          const near = aisles.reduce((a, b) => (Math.abs(b - seatZ[l]) < Math.abs(a - seatZ[l]) ? b : a), aisles[0] ?? 0);
+          const edge = l === g[0] || l === g[g.length - 1];
+          // Sitting down, turn a little towards the window (or the aisle) so there's something to see.
+          return { id: `${r.n}${l}`, x: xs[i], z: seatZ[l], turn: window ? side * 0.42 : edge ? Math.sign(near - seatZ[l]) * 0.35 : side * 0.2 };
+        }),
+    ),
+  );
+  return { rows: rows.map((r, i) => ({ ...r, x: xs[i] })), seats, aisles, blocks, WALL_Z, FRONT: -1.3, BACK: xs[xs.length - 1] + 1 };
+}
 
 const box = (w, h, d, r, x, y, z, rotZ = 0) => {
   const g = new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
@@ -134,8 +168,9 @@ function passengerParts() {
 
 export default class CabinScene {
   /** callbacks: onHover(id|null), onPick(id), onFrame({ pin, letters, progress }) */
-  constructor(canvas, { occupied, route, reducedMotion, onHover, onPick, onFrame }) {
+  constructor(canvas, { layout, occupied, route, reducedMotion, onHover, onPick, onFrame }) {
     this.canvas = canvas;
+    this.plan = measure(layout);
     this.occupied = new Set(occupied);
     this.selected = new Set();
     this.reducedMotion = reducedMotion;
@@ -191,6 +226,7 @@ export default class CabinScene {
   /* ---------- Building ---------- */
 
   buildLights() {
+    const { FRONT, BACK } = this.plan;
     this.scene.add(new THREE.HemisphereLight("#fff6e6", "#4a5450", 0.75));
     const sun = new THREE.DirectionalLight("#fff1d8", 2.6);
     const mid = (FRONT + BACK) / 2;
@@ -208,6 +244,8 @@ export default class CabinScene {
   }
 
   buildCabin() {
+    const { FRONT, BACK, WALL_Z, rows, aisles, blocks } = this.plan;
+    const widen = WALL_Z / 1.9; // compared with a small plane
     const len = BACK - FRONT;
     const mid = (FRONT + BACK) / 2;
     const add = (geo, mat, parent = this.scene, shadow = true) => {
@@ -223,12 +261,14 @@ export default class CabinScene {
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(mid, 0, 0.25); // sticks out under seat A: room for row numbers
     const aisle = this.keep(canvasTexture(128, 128, speckle("#364c5f", ["#3f5a71", "#304456"], 1500), [len * 2, 1]));
-    const strip = add(new THREE.PlaneGeometry(len, 0.46), this.material({ map: aisle, roughness: 1 }), this.scene, false);
-    strip.rotation.x = -Math.PI / 2;
-    strip.position.set(mid, 0.004, 0);
-    [0.25, -0.25].forEach((z) => {
-      const guide = add(new THREE.BoxGeometry(len, 0.006, 0.018), this.material({ color: "#09141d", emissive: "#5bd1ff", emissiveIntensity: 0.7 }), this.scene, false);
-      guide.position.set(mid, 0.006, z);
+    aisles.forEach((at) => {
+      const strip = add(new THREE.PlaneGeometry(len, 0.46), this.material({ map: aisle, roughness: 1 }), this.scene, false);
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(mid, 0.004, at);
+      [0.25, -0.25].forEach((z) => {
+        const guide = add(new THREE.BoxGeometry(len, 0.006, 0.018), this.material({ color: "#09141d", emissive: "#5bd1ff", emissiveIntensity: 0.7 }), this.scene, false);
+        guide.position.set(mid, 0.006, at + z);
+      });
     });
 
     // Row numbers and exit signs on the aisle floor, readable from the overview.
@@ -250,11 +290,11 @@ export default class CabinScene {
       const m = add(new THREE.PlaneGeometry(w, h), this.material({ map, transparent: true, roughness: 0.9, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.25 }), this.scene, false);
       m.rotation.x = -Math.PI / 2;
       m.position.set(x, 0.008, style.z || 0);
-      if (style.z) this.rowMarks.push(m);
+      if (!style.bg) this.rowMarks.push(m);
     };
     this.rowMarks = [];
-    ROWS.forEach((r) => decal(String(r), rowX(r) - 0.05, 0.5, 0.3, { fg: "#f3f7fb", z: 2.06 }));
-    EXIT_ROWS.forEach((r) => decal("EXIT", rowX(r) - 0.62, 0.42, 0.17, { fg: "#ffffff", bg: "#b8482b" }));
+    rows.forEach((r) => decal(String(r.n), r.x - 0.05, 0.5, 0.3, { fg: "#f3f7fb", z: WALL_Z + 0.16 }));
+    rows.filter((r) => r.exit).forEach((r) => aisles.forEach((z) => decal("EXIT", r.x - 0.62, 0.42, 0.17, { fg: "#ffffff", bg: "#b8482b", z })));
 
     // Side walls: one panel per half row, each with a real window opening.
     const step = PITCH / 2;
@@ -363,10 +403,10 @@ export default class CabinScene {
     );
     const woodMat = this.material({ map: wood, roughness: 0.45 });
     [FRONT, BACK].forEach((x) =>
-      [1, -1].forEach((s) => {
-        const b = add(new THREE.BoxGeometry(0.1, 1.5, WALL_Z - 0.36), woodMat);
-        b.position.set(x, 0.75, s * (0.36 + (WALL_Z - 0.36) / 2));
-        const top = add(new THREE.BoxGeometry(0.14, 0.05, WALL_Z - 0.34), frameMat);
+      blocks.forEach(([a, z]) => {
+        const b = add(new THREE.BoxGeometry(0.1, 1.5, a - z), woodMat);
+        b.position.set(x, 0.75, (a + z) / 2);
+        const top = add(new THREE.BoxGeometry(0.14, 0.05, a - z + 0.02), frameMat);
         top.position.set(x, 1.52, b.position.z);
       }),
     );
@@ -379,15 +419,16 @@ export default class CabinScene {
     arch.rotateZ(Math.PI / 2);
     const roof = add(arch, roofMat, this.shell, false);
     roof.position.set(mid, -1.2, 0);
+    roof.scale.z = widen;
     [1, -1].forEach((s) => {
       const bin = add(new RoundedBoxGeometry(len, 0.36, 0.62, 4, 0.12), roofMat, this.shell, false);
-      bin.position.set(mid, 1.78, s * 1.5);
+      bin.position.set(mid, 1.78, s * (WALL_Z - 0.4));
       const glow = add(new THREE.BoxGeometry(len, 0.02, 0.05), this.material({ color: "#fff", emissive: "#ffe9c4", emissiveIntensity: 1.6 }), this.shell, false);
-      glow.position.set(mid, 1.97, s * 1.14);
+      glow.position.set(mid, 1.97, s * (WALL_Z - 0.76));
       skyAt(s, this.shell);
       for (let x = FRONT + 1; x < BACK; x += 1.1) {
         const seam = add(new THREE.BoxGeometry(0.008, 0.33, 0.012), this.material({ color: "#c9c2b4" }), this.shell, false);
-        seam.position.set(x, 1.78, s * 1.186);
+        seam.position.set(x, 1.78, s * (WALL_Z - 0.714));
       }
     });
     [FRONT - 0.06, BACK + 0.06].forEach((x) => {
@@ -400,7 +441,7 @@ export default class CabinScene {
   buildSeats(route) {
     const parts = seatParts();
     Object.values(parts).forEach((g) => this.keep(g));
-    const ids = ROWS.flatMap((r) => LETTERS.map((l) => ({ id: `${r}${l}`, x: rowX(r), z: SEAT_Z[l] })));
+    const ids = this.plan.seats;
     this.seats = ids;
     const screenMap = this.keep(
       canvasTexture(256, 152, (g, w, h) => {
@@ -489,9 +530,7 @@ export default class CabinScene {
   }
   sitIn(id) {
     this.seatView = this.seats.find((s) => s.id === id) || null;
-    const letter = id.slice(-1);
-    // Turn a little towards the window (or the aisle) so there's something to see.
-    this.look = { yaw: { A: 0.42, B: 0.2, C: -0.35, D: 0.35, E: -0.2, F: -0.42 }[letter], pitch: -0.1 };
+    this.look = { yaw: this.seatView ? this.seatView.turn : 0, pitch: -0.1 };
     this.mode = "seat";
     this.setHover(null);
     this.wake();
@@ -514,7 +553,7 @@ export default class CabinScene {
       fov = this.portrait ? 84 : 72;
     } else {
       const x = this.minX + (this.maxX - this.minX) * this.travel;
-      aim.set(x, 0.42, 0.3);
+      aim.set(x, 0.42, 0.36 + (this.plan.WALL_Z - 1.9) * 0.2); // keeps the row numbers in view
       eye.set(x - 1.1, 6.4 * this.dist, 5.3 * this.dist);
       fov = 30;
     }
@@ -545,7 +584,8 @@ export default class CabinScene {
     this.camera.aspect = w / h;
     this.portrait = w / h < 1.1;
     // Always fit the full width of the cabin; phones see fewer rows at once.
-    this.dist = this.portrait ? 1.1 : 1;
+    const { FRONT, BACK, WALL_Z } = this.plan;
+    this.dist = (this.portrait ? 1.1 : 1) * (1 + (Math.max(1, WALL_Z / 1.9) - 1) * 0.8);
     const seen = Math.tan(THREE.MathUtils.degToRad(15)) * 7.9 * this.dist * (w / h);
     const inset = Math.min(seen * 0.86, (BACK - FRONT) / 2);
     this.minX = Math.max(FRONT + inset, 0.35);
@@ -569,7 +609,7 @@ export default class CabinScene {
     if (Math.abs(this.camera.fov - this.fov) > 0.001) this.camera.fov = this.fov;
     this.camera.updateProjectionMatrix();
     // The roof and near wall appear once the camera is inside the cabin.
-    const inside = this.eye.y < 1.6 && Math.abs(this.eye.z) < WALL_Z;
+    const inside = this.eye.y < 1.6 && Math.abs(this.eye.z) < this.plan.WALL_Z;
     this.shell.visible = inside;
     this.nearWall.visible = inside;
     this.rowMarks.forEach((m) => (m.visible = !inside));

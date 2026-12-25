@@ -28,9 +28,33 @@ const shift = (day, days, years = 0) => {
   return d.toISOString().slice(0, 10);
 };
 
+// The free service refuses many questions at once (a return trip asks 12), so
+// they wait their turn, and a refused one is tried again a little later.
+const AT_ONCE = 3;
+const waiting = [];
+let busy = 0;
+async function inTurn(work) {
+  if (busy >= AT_ONCE) await new Promise((go) => waiting.push(go));
+  else busy += 1;
+  try {
+    return await work();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else busy -= 1;
+  }
+}
+async function polite(url) {
+  for (let tries = 0; ; tries += 1) {
+    const res = await fetch(url);
+    if (res.status !== 429 || tries === 2) return res;
+    await new Promise((r) => setTimeout(r, 1000 * (tries + 1)));
+  }
+}
+
 async function ask(base, place, params) {
   const query = new URLSearchParams({ latitude: place.lat, longitude: place.lon, timezone: "auto", ...params });
-  const res = await fetch(`${base}?${query}`);
+  const res = await inTurn(() => polite(`${base}?${query}`));
   if (res.status === 400) return null; // outside the dates it covers
   if (!res.ok) throw new Error("weather");
   return (await res.json()).hourly;

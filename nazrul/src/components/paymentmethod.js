@@ -1,3 +1,4 @@
+import { ExtrasRows } from "./TripExtras";
 import { chargeNote } from "../lib/currency";
 import { API_BASE } from "../lib/apiConfig";
 import axios from "axios";
@@ -53,6 +54,7 @@ const PaymentMethodPage = () => {
     passengerDetails,
     selectedSeats = [],
     selectedInsurance,
+    extras,
     people = 1,
   } = location.state || {};
 
@@ -79,7 +81,7 @@ const PaymentMethodPage = () => {
     setStep(1);
     const request = {
       kind: "flight", bookingId, amount: totalAmount, status: "Requested", paymentMethod: "Not paid", email,
-      outboundFlight, returnFlight, passengerDetails, people, paidAt: new Date().toISOString(),
+      outboundFlight, returnFlight, passengerDetails, extras, people, paidAt: new Date().toISOString(),
     };
     if (!(await recordOrder(email, request))) {
       setStep(-1);
@@ -201,6 +203,7 @@ const PaymentMethodPage = () => {
                   {passengerDetails?.firstName} {passengerDetails?.lastName}
                 </span>
               </p>
+              {real && <ExtrasRows extras={extras} />}
               {!real && (
                 <>
               <p>

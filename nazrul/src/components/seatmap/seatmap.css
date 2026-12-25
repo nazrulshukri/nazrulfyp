@@ -203,3 +203,56 @@
     height: 380px;
   }
 }
+/* Wide planes on the flat map: more seats across, so less space around them. */
+.bf26-cabin.is-wide {
+  max-width: 540px;
+  padding: 18px clamp(6px, 3vw, 22px) 26px;
+}
+.is-wide .bf26-cabin-grid {
+  gap: 6px 3px;
+}
+/* One button per flight of the trip. */
+.sm-legs {
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 4px;
+  overflow-x: auto;
+}
+.sm-legs button {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 14px;
+  background: var(--bf26-card);
+  color: var(--bf26-ink);
+  font-family: var(--bf26-font);
+  text-align: left;
+  cursor: pointer;
+}
+.sm-legs strong {
+  font-size: 14px;
+}
+.sm-legs small {
+  color: var(--bf26-muted);
+  font-size: 12px;
+}
+.sm-legs button[aria-pressed="true"] {
+  border-color: var(--bf26-forest);
+  background: var(--bf26-soft);
+  box-shadow: inset 0 0 0 1px var(--bf26-forest);
+}
+.sm-legs button:focus-visible {
+  outline: 3px solid var(--bf26-lime);
+  outline-offset: 2px;
+}
+.sm-about {
+  margin-top: 14px;
+}
+@media (max-width: 560px) {
+  .bf26-cabin-wrap {
+    padding-inline: 10px;
+  }
+}

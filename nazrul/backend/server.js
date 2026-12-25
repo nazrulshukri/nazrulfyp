@@ -31,6 +31,7 @@ const { ordersRouter, adminRouter } = require('./orders');
 const { priceAdminRouter, priceDailyRouter } = require('./priceWatch');
 const { supportRouter, supportAdminRouter } = require('./support');
 const { compareRouter } = require('./compare');
+const { duffelRouter, duffelAdminRouter } = require('./duffel');
 const adminDbRouter = require('./admindb');
 const { socialRouter, socialPublicRouter } = require('./social');
 const { messagingRouter, messagingPublicRouter } = require('./messaging');
@@ -81,6 +82,8 @@ app.use('/prices', priceDailyRouter);
 app.use('/admin/prices', priceAdminRouter);
 app.use('/admin/support', supportAdminRouter);
 app.use('/admin/db', adminDbRouter);
+app.use('/duffel', duffelRouter); // seat maps, test mode only
+app.use('/admin/duffel', duffelAdminRouter);
 app.use('/admin', adminRouter);
 
 

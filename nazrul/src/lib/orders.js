@@ -4,6 +4,7 @@
 import { API_BASE } from "./apiConfig";
 import { airportMeta } from "./travelMeta";
 import { pnrFor } from "./ticketMeta";
+import { extrasText } from "./tripExtras";
 import { stationCode, stationLabel } from "./trainNetwork";
 
 const iso = (v) => {
@@ -25,6 +26,7 @@ export function orderFromBooking(b) {
       title: `${from.code} → ${to.code}`,
       subtitle: `${out.airline} ${out.flightNumber}${b.returnFlight ? ` · return ${b.returnFlight.flightNumber}` : " · one way"}${out.real && out.seller ? ` · price from ${out.seller}` : ""}`,
       ...(out.real ? { request: true, contact: [`${b.passengerDetails?.firstName || ""} ${b.passengerDetails?.lastName || ""}`.trim(), b.passengerDetails?.phone].filter(Boolean).join(" · ") } : {}),
+      ...(out.real && extrasText(b.extras) ? { extras: extrasText(b.extras) } : {}),
       origin: from.city,
       destination: to.city,
       startAt: iso(out.departure),

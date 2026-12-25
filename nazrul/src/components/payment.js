@@ -5,6 +5,7 @@ import axios from "axios";
 import { ArrowLeft, ArrowRight, Lock, BedDouble, Plane } from "lucide-react";
 
 import FlightDetails from "./flightdetails";
+import { ExtrasRows } from "./TripExtras";
 import { BookingSteps } from "./flightresults";
 import { formatMoney } from "../lib/bookingStorage";
 import Modal from "./modal";
@@ -39,6 +40,7 @@ const Payment = ({ user }) => {
   const [passengerDetails, setPassengerDetails] = useState(passengerDetailsFromState || {});
   const [selectedInsurance, setSelectedInsurance] = useState(selectedInsuranceFromState || null);
   const [selectedSeats, setSelectedSeats] = useState(selectedSeatsFromState || []);
+  const [extras, setExtras] = useState(state?.extras || {}); // real flights only
   const [showModal, setShowModal] = useState(false);
   const returnPrice = totals.returning;
 
@@ -121,6 +123,7 @@ const Payment = ({ user }) => {
         selectedSeats,
         selectedInsurance,
         returnPrice,
+        ...(real ? { extras } : {}),
       },
     });
   };
@@ -159,6 +162,8 @@ const Payment = ({ user }) => {
           onSelectedSeatsChange={setSelectedSeats}
           onSelectedInsuranceChange={setSelectedInsurance}
           people={people}
+          extras={extras}
+          onExtrasChange={setExtras}
         />
 
         <aside className="bf26-summary">
@@ -177,6 +182,7 @@ const Payment = ({ user }) => {
                 <span>Taxes & fees</span>
                 <strong>{real ? "Included" : formatMoney(totalAmount.taxes)}</strong>
               </p>
+              {real && <ExtrasRows extras={extras} />}
               {!real && (
                 <>
               <p>

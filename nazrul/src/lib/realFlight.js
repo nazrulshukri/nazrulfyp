@@ -13,6 +13,7 @@ export function checkoutFlight(offer, search, seller) {
     airline: offer.airlines.join(" + "),
     flightNumber: (offer.legs || []).map((l) => l.no).join(", ") || offer.id,
     logo: offer.legs?.[0]?.logo,
+    legs: (offer.legs || []).map((l) => ({ no: l.no, from: l.from, to: l.to, plane: l.plane })),
     origin: (airportByCode(offer.from) || airportByCode(search.from))?.value || offer.from,
     destination: (airportByCode(offer.to) || airportByCode(search.to))?.value || offer.to,
     departure: iso(offer.departs),

@@ -5,10 +5,11 @@ import { formatMoney } from "../lib/bookingStorage";
 import { pnrFor } from "../lib/ticketMeta";
 import { airportMeta, formatDay } from "../lib/travelMeta";
 import { FlightDetails } from "./flightdetails";
+import { ExtrasRows } from "./TripExtras";
 
 /** The last page after booking a real flight. It is a request, so no boarding pass is shown. */
 export default function FlightRequest({ ticket }) {
-  const { outboundFlight, returnFlight, passengerDetails = {}, people = 1, amount, bookingId, paidAt } = ticket;
+  const { outboundFlight, returnFlight, passengerDetails = {}, people = 1, amount, bookingId, paidAt, extras } = ticket;
   const signedIn = Boolean(localStorage.getItem("token"));
   return (
     <div className="bf26-page bf26-checkout fr">
@@ -48,6 +49,7 @@ export default function FlightRequest({ ticket }) {
                 </span>
                 <strong>{people}</strong>
               </p>
+              <ExtrasRows extras={extras} />
               <p>
                 <span>Sent</span>
                 <strong>{paidAt ? new Date(paidAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—"}</strong>

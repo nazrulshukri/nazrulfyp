@@ -8,7 +8,8 @@ import { clock, daysLater } from "../lib/liveFlights";
 import { formatDay, minutesToLabel } from "../lib/travelMeta";
 import { AirlineBadge } from "./AirlineBadge";
 import { checkoutFlight, checkoutReturn } from "../lib/realFlight";
-import { Sellers, dealUrl, peopleIn, post } from "./ComparePage";
+import { dealUrl, peopleIn, post } from "../lib/compareApi";
+import { Sellers } from "./ComparePage";
 import FlightWeather from "./FlightWeather";
 import { FlightLegs } from "./LiveFlights";
 
@@ -111,7 +112,7 @@ export default function FlightDeal() {
   const priced = back || offer; // on a return ticket the way back carries the price of both
   const sold = useMemo(() => (offer ? { id: offer.id, backId: back?.id } : null), [offer, back]);
   const people = peopleIn(search);
-  const again = isReturn ? "/" : `/compare?${new URLSearchParams({ mode: "flight", go: "1", from: search.from, to: search.to, date: search.date, cabin: search.cabin, adults: search.adults, children: search.children, infants: search.infants })}`;
+  const again = `/compare?${new URLSearchParams({ mode: "flight", go: "1", from: search.from, to: search.to, date: search.date, ...(isReturn ? { return: search.returnDate } : {}), cabin: search.cabin, adults: search.adults, children: search.children, infants: search.infants })}`;
 
   return (
     <section className="bf26-results fd">

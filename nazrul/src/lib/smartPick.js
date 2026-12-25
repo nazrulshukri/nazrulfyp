@@ -85,12 +85,12 @@ export function pickHotel(offers) {
 export function otherSites(s) {
   const q = encodeURIComponent;
   if (s.mode === "flight") {
-    const short = s.date.slice(2).replace(/-/g, "");
+    const short = [s.date, s.returnDate].filter(Boolean).map((d) => d.slice(2).replace(/-/g, "")).join("/");
     const cabin = s.cabin && s.cabin !== "Economy" ? s.cabin.toLowerCase() : "";
     const more = [cabin && `cabinclass=${cabin.replace(" ", "")}`, s.adults > 1 && `adultsv2=${s.adults}`].filter(Boolean).join("&");
     return [
       ["Skyscanner", `https://www.skyscanner.com/transport/flights/${s.from.toLowerCase()}/${s.to.toLowerCase()}/${short}/${more && `?${more}`}`],
-      ["Google Flights", `https://www.google.com/travel/flights?q=${q(`One way flights from ${s.from} to ${s.to} on ${s.date}${cabin && ` ${cabin} class`}`)}`],
+      ["Google Flights", `https://www.google.com/travel/flights?q=${q(`${s.returnDate ? "Flights" : "One way flights"} from ${s.from} to ${s.to} on ${s.date}${s.returnDate ? ` through ${s.returnDate}` : ""}${cabin && ` ${cabin} class`}`)}`],
     ];
   }
   return [
