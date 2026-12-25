@@ -388,6 +388,15 @@ const es = {
   "35 kg checked": "35 kg facturados",
   "40 kg checked": "40 kg facturados",
   "50 kg checked": "50 kg facturados",
+  "Looking for real prices. This can take up to 20 seconds.": "Buscando precios reales. Puede tardar hasta 20 segundos.",
+  "All airlines": "Todas las aerolíneas",
+  "These are sample prices.": "Estos son precios de ejemplo.",
+  "Sign in to see real prices": "Inicia sesión para ver precios reales",
+  "Show real prices": "Mostrar precios reales",
+  "1 adult, one way · real price": "1 adulto, solo ida · precio real",
+  "See prices": "Ver precios",
+  "Want to try booking inside BookingFlex?": "¿Quieres probar a reservar en BookingFlex?",
+  "Use sample flights": "Usar vuelos de ejemplo",
 };
 
 export default es;

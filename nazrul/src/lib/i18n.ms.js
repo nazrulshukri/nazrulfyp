@@ -426,6 +426,15 @@ const ms = {
   "35 kg checked": "35 kg daftar masuk",
   "40 kg checked": "40 kg daftar masuk",
   "50 kg checked": "50 kg daftar masuk",
+  "Looking for real prices. This can take up to 20 seconds.": "Mencari harga sebenar. Ini boleh mengambil masa sehingga 20 saat.",
+  "All airlines": "Semua syarikat penerbangan",
+  "These are sample prices.": "Ini ialah harga contoh.",
+  "Sign in to see real prices": "Log masuk untuk melihat harga sebenar",
+  "Show real prices": "Tunjukkan harga sebenar",
+  "1 adult, one way · real price": "1 dewasa, sehala · harga sebenar",
+  "See prices": "Lihat harga",
+  "Want to try booking inside BookingFlex?": "Mahu cuba menempah dalam BookingFlex?",
+  "Use sample flights": "Guna penerbangan contoh",
 };
 
 export default ms;

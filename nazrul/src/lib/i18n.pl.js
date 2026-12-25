@@ -388,6 +388,15 @@ const pl = {
   "35 kg checked": "35 kg rejestrowany",
   "40 kg checked": "40 kg rejestrowany",
   "50 kg checked": "50 kg rejestrowany",
+  "Looking for real prices. This can take up to 20 seconds.": "Szukamy prawdziwych cen. Może to potrwać do 20 sekund.",
+  "All airlines": "Wszystkie linie",
+  "These are sample prices.": "To są przykładowe ceny.",
+  "Sign in to see real prices": "Zaloguj się, aby zobaczyć prawdziwe ceny",
+  "Show real prices": "Pokaż prawdziwe ceny",
+  "1 adult, one way · real price": "1 dorosły, w jedną stronę · prawdziwa cena",
+  "See prices": "Zobacz ceny",
+  "Want to try booking inside BookingFlex?": "Chcesz wypróbować rezerwację w BookingFlex?",
+  "Use sample flights": "Użyj przykładowych lotów",
 };
 
 export default pl;

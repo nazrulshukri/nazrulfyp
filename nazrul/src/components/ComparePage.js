@@ -32,7 +32,7 @@ const length = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}
 const clock = (t) => (/\d{1,2}:\d{2}/.exec(t || "") || [""])[0];
 const stopsText = (o) => (o.stops ? `${o.stops} stop${o.stops > 1 ? "s" : ""}${o.via?.length ? ` in ${o.via.join(", ")}` : ""}` : "Direct");
 
-async function post(path, body) {
+export async function post(path, body) {
   const res = await fetch(`${API_BASE}/compare/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeaders() },
@@ -151,7 +151,8 @@ function TrainLine({ o }) {
 }
 const LINES = { flight: FlightLine, hotel: HotelLine, train: TrainLine };
 
-function SmartPick({ kind, best, search, count }) {
+function SmartPick({ kind, best, search, count, lazy }) {
+  const [open, setOpen] = useState(!lazy);
   const Line = LINES[kind];
   const o = best.pick;
   return (
@@ -189,7 +190,14 @@ function SmartPick({ kind, best, search, count }) {
           {best.but.length > 1 ? `${best.but.slice(0, -1).join(", ")} and ${best.but[best.but.length - 1]}` : best.but[0]}.
         </p>
       )}
-      {o.sellers && <Sellers kind={kind} search={search} offer={o} />}
+      {o.sellers &&
+        (open ? (
+          <Sellers kind={kind} search={search} offer={o} />
+        ) : (
+          <button type="button" className="hub-btn" onClick={() => setOpen(true)}>
+            See which sites sell it <ArrowRight size={16} />
+          </button>
+        ))}
     </section>
   );
 }
@@ -232,7 +240,8 @@ const SORTS = [
   ["rating", "Best rated", (a, b) => (b.rating || 0) - (a.rating || 0)],
 ];
 
-function Results({ kind, data, search }) {
+/** The smart pick and every option. `lazy`: only look up sites when asked, to save searches. */
+export function Results({ kind, data, search, lazy = false }) {
   const [sort, setSort] = useState("price");
   const [count, setCount] = useState(10);
   const best = useMemo(() => (kind === "hotel" ? pickHotel(data.offers) : pickTrip(data.offers, search?.cabin)), [kind, data, search]);
@@ -241,7 +250,7 @@ function Results({ kind, data, search }) {
   if (!best) return null;
   return (
     <>
-      <SmartPick kind={kind} best={best} search={search} count={data.offers.length} />
+      <SmartPick key={best.pick.id} kind={kind} best={best} search={search} count={data.offers.length} lazy={lazy} />
       <section className="hub-card">
         <div className="hub-card-head">
           <h2>All {data.offers.length} options</h2>
