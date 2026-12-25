@@ -29,6 +29,7 @@ const time = (d) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-
 function inWords(item, now) {
   const stage = stageOf(item, now);
   if (item.status === "cancelled") return "Cancelled";
+  if (item.status === "requested") return stage === "done" ? "Request ended" : "Requested · not a ticket yet";
   if (stage === "done") return "Finished";
   if (stage === "now") return item.kind === "hotel" ? "You're staying now" : "You're travelling now";
   const ms = item.start.getTime() - now;

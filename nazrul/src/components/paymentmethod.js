@@ -3,10 +3,12 @@ import { API_BASE } from "../lib/apiConfig";
 import axios from "axios";
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Mail, Users, Armchair, ShieldCheck, Plane } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, Mail, Users, Armchair, ShieldCheck, Plane } from "lucide-react";
 import PaymentPanel, { ProcessingOverlay } from "./PaymentPanel";
-import { AirlineBadge, BookingSteps } from "./flightresults";
+import { AirlineBadge } from "./AirlineBadge";
+import { BookingSteps } from "./flightresults";
 import { saveBookingForUser, formatMoney } from "../lib/bookingStorage";
+import { recordOrder } from "../lib/orders";
 import { cabinOf } from "../lib/cabins";
 import { airportMeta, formatDay } from "../lib/travelMeta";
 import "./paymentmethod.css";
@@ -21,7 +23,7 @@ function Leg({ label, flight }) {
   const to = airportMeta(flight.destination);
   return (
     <div className="bf26-mini-leg">
-      <AirlineBadge name={flight.airline} size={36} />
+      <AirlineBadge name={flight.airline} size={36} src={flight.logo} />
       <span>
         <small>
           {label} · {formatDay(flight.departure)}
@@ -41,6 +43,7 @@ const PaymentMethodPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [step, setStep] = useState(-1);
+  const [failed, setFailed] = useState(false);
 
   const {
     bookingId,
@@ -67,9 +70,31 @@ const PaymentMethodPage = () => {
   }
 
   const email = passengerDetails?.email;
-  const steps = ["Authorising payment", "Issuing your e-ticket", `Emailing your ticket to ${email}`];
+  const real = Boolean(outboundFlight?.real);
+  const steps = real ? ["Checking your details", "Sending your booking request"] : ["Authorising payment", "Issuing your e-ticket", `Emailing your ticket to ${email}`];
+
+  // A real flight: nothing is charged and no ticket is issued, so it is saved as a request.
+  async function sendRequest() {
+    setFailed(false);
+    setStep(1);
+    const request = {
+      kind: "flight", bookingId, amount: totalAmount, status: "Requested", paymentMethod: "Not paid", email,
+      outboundFlight, returnFlight, passengerDetails, people, paidAt: new Date().toISOString(),
+    };
+    if (!(await recordOrder(email, request))) {
+      setStep(-1);
+      setFailed(true);
+      return;
+    }
+    saveBookingForUser(localStorage.getItem("userEmail") || email, request);
+    const { email: sentTo, ...rest } = request;
+    const ticket = { ...rest, sentTo };
+    sessionStorage.setItem("lastFlightTicket", JSON.stringify(ticket));
+    navigate("/ticketpage", { state: ticket, replace: true });
+  }
 
   async function pay({ method, label, detail }) {
+    if (real) return sendRequest();
     setStep(0);
     await wait(1100);
     setStep(1);
@@ -115,6 +140,7 @@ const PaymentMethodPage = () => {
     setStep(3);
     await wait(500);
     navigate("/ticketpage", { state: ticket });
+    return undefined;
   }
 
   const seatsTotal = selectedSeats.length * 20;
@@ -142,10 +168,20 @@ const PaymentMethodPage = () => {
             </span>
             <div>
               <h2>How would you like to pay?</h2>
-              <p>Choose a method. Your e-ticket is issued as soon as payment is confirmed.</p>
+              <p>{real ? "Choose a method to finish your booking request." : "Choose a method. Your e-ticket is issued as soon as payment is confirmed."}</p>
             </div>
           </div>
+          {real && (
+            <p className="fr-warn" role="note">
+              <CircleAlert size={20} />
+              <span>
+                <strong>Test payment.</strong> No money is taken and no airline ticket is bought. Please don't type your real card number.
+              </span>
+            </p>
+          )}
+          {failed && <p className="hub-error" role="alert">Your request wasn't saved. Please try again.</p>}
           <PaymentPanel
+            test={real}
             amountLabel={formatMoney(totalAmount)} amountNote={chargeNote(totalAmount)}
             defaultEmail={email}
             onPay={pay}
@@ -165,6 +201,8 @@ const PaymentMethodPage = () => {
                   {passengerDetails?.firstName} {passengerDetails?.lastName}
                 </span>
               </p>
+              {!real && (
+                <>
               <p>
                 <span>
                   <Armchair size={13} /> Seats {selectedSeats.length ? `(${selectedSeats.join(", ")})` : ""}
@@ -177,6 +215,8 @@ const PaymentMethodPage = () => {
                 </span>
                 <strong>{formatMoney(insurance)}</strong>
               </p>
+                </>
+              )}
               <p>
                 <span>Booking reference</span>
                 <strong className="bf26-mono">{bookingId}</strong>
@@ -186,17 +226,19 @@ const PaymentMethodPage = () => {
               <span>Total to pay</span>
               <strong>{formatMoney(totalAmount)}</strong>
             </div>
+            {!real && (
             <p className="bf26-email-note">
               <Mail size={15} />
               <span>
                 Your e-ticket and boarding passes will be emailed to <strong>{email}</strong>
               </span>
             </p>
+            )}
           </div>
         </aside>
       </div>
 
-      {step >= 0 && <ProcessingOverlay steps={steps} current={step} />}
+      {step >= 0 && <ProcessingOverlay steps={steps} current={step} title={real ? "Sending your request" : undefined} />}
     </div>
   );
 };

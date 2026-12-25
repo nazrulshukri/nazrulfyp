@@ -157,7 +157,7 @@ router.get("/prices", requireSuperAdmin, async (req, res) => {
   const db = mongoose.connection.db;
   const read = (name, filter = {}) => db.collection(name).find(filter).toArray().catch(() => []);
   const [orders, flightPays, trainPays, hotels, flightPicks, returnPicks] = await Promise.all([
-    read("orders", { status: { $ne: "cancelled" } }),
+    read("orders", { status: { $nin: ["cancelled", "requested"] } }),
     read("payments"),
     read("paymenttrains"),
     read("hotels"),

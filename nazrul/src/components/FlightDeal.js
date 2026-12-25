@@ -1,18 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, ExternalLink, Loader2, Luggage, Plane, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, Loader2, Luggage, Plane, ShieldCheck, Users } from "lucide-react";
 import { formatMoney } from "../lib/bookingStorage";
 import { cabinOf } from "../lib/cabins";
 import { t } from "../lib/i18n";
 import { clock, daysLater } from "../lib/liveFlights";
 import { formatDay, minutesToLabel } from "../lib/travelMeta";
 import { AirlineBadge } from "./AirlineBadge";
-import { Sellers, dealUrl, peopleIn, post, sellerUrl } from "./ComparePage";
+import { checkoutFlight, fitsTogether } from "../lib/realFlight";
+import { Sellers, dealUrl, peopleIn, post } from "./ComparePage";
 import { FlightLegs } from "./LiveFlights";
 
 const money = (n) => formatMoney(n).replace(".00", "");
 
-/** One chosen flight: its details, the cheapest site, and every other site that sells it. */
+/** One chosen flight: its details, the cheapest site, and the price at every other site. Booking stays inside BookingFlex. */
 export default function FlightDeal() {
   const [params] = useSearchParams();
   const { state } = useLocation();
@@ -32,7 +33,10 @@ export default function FlightDeal() {
   }, [params]);
   const [offer, setOffer] = useState(state?.offer?.id === id ? state.offer : null);
   const [error, setError] = useState(null);
-  const [lowest, setLowest] = useState(null); // { seller, link }
+  const [best, setBest] = useState(null); // the cheapest site
+  const [clash, setClash] = useState(false);
+  const trip = state?.trip;
+  const needsOther = Boolean(trip?.isReturn && !trip.other);
 
   // Opened from a saved link: look the flight up again.
   useEffect(() => {
@@ -50,12 +54,37 @@ export default function FlightDeal() {
       current = false;
     };
   }, [offer, search, id]);
-  const onLowest = useCallback((seller, link) => setLowest({ seller, link }), []);
+  const onLowest = useCallback((seller) => setBest(seller), []);
+
+  /** Next step at one site's price: the other way of a return trip, or traveller details. */
+  function book(seller) {
+    const flight = checkoutFlight(offer, search, seller);
+    if (needsOther) {
+      navigate("/flight-results", { state: { flightParams: trip.params, picked: { leg: trip.leg, flight } } });
+      return;
+    }
+    const isBack = trip?.isReturn && trip.leg === "back";
+    const outboundFlight = isBack ? trip.other : flight;
+    const returnFlight = isBack ? flight : trip?.isReturn ? trip.other : null;
+    if (returnFlight && !fitsTogether(outboundFlight, returnFlight)) {
+      setClash(true);
+      return;
+    }
+    navigate("/payment", {
+      state: {
+        outboundFlight,
+        returnFlight,
+        people: peopleIn(search),
+        passengers: { adults: search.adults, children: search.children, infants: search.infants },
+        tripType: returnFlight ? "return" : "oneway",
+        vacation: trip?.params?.vacation,
+      },
+    });
+  }
 
   const people = peopleIn(search);
   const later = offer ? daysLater(offer.departs, offer.arrives) : 0;
-  const best = lowest?.seller;
-  const url = best && sellerUrl(best, lowest.link);
+  const action = needsOther ? (trip.leg === "out" ? "Choose your return flight" : "Choose your outbound flight") : "Book this flight";
   const compare = `/compare?${new URLSearchParams({ mode: "flight", go: "1", from: search.from, to: search.to, date: search.date, cabin: search.cabin, adults: search.adults, children: search.children, infants: search.infants })}`;
 
   return (
@@ -129,21 +158,22 @@ export default function FlightDeal() {
                   {people > 1 ? t("total for {count} travellers", { count: people }) : t("per traveller")}
                   {best && ` · ${best.name}`}
                 </small>
-                {url && (
-                  <a className="bf26-primary" href={url} target="_blank" rel="noopener noreferrer">
-                    {t("Book on {name}", { name: best.name })} <ExternalLink size={15} />
-                  </a>
+                {offer.sellers && (
+                  <button type="button" className="bf26-primary" onClick={() => book(best)}>
+                    {t(action)} <ArrowRight size={16} />
+                  </button>
                 )}
               </div>
             </div>
           </header>
 
+          {clash && <p className="hub-error" role="alert">{t("Your return flight leaves before you arrive. Choose a later one.")}</p>}
           <div className="fd-grid">
             <div className="fd-card">
-              <h2>{t("Choose where to book")}</h2>
-              {offer.sellers ? <Sellers kind="flight" search={search} offer={offer} onLowest={onLowest} /> : <p className="hub-muted">No site sells this flight online right now.</p>}
+              <h2>{t("Choose your price")}</h2>
+              {offer.sellers ? <Sellers kind="flight" search={search} offer={offer} onLowest={onLowest} onBook={book} /> : <p className="hub-muted">No site sells this flight online right now.</p>}
               <p className="fd-safe">
-                <ShieldCheck size={16} /> You book and pay on the site you choose, and it sets the final price.
+                <ShieldCheck size={16} /> You stay on BookingFlex for every step. Prices can change until a ticket is issued.
               </p>
             </div>
             <aside className="fd-card">

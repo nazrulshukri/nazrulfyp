@@ -100,7 +100,7 @@ export function FlightLegs({ o }) {
 }
 
 /** One flight: airline, times, price. "Select" opens the page with every site that sells it. */
-function FlightCard({ o, search, tags, why }) {
+function FlightCard({ o, search, tags, why, trip }) {
   const [details, setDetails] = useState(false);
   const people = peopleIn(search);
   const later = daysLater(o.departs, o.arrives);
@@ -164,7 +164,7 @@ function FlightCard({ o, search, tags, why }) {
           <strong>{money(o.price)}</strong>
           <small>{people > 1 ? t("total for {count} travellers", { count: people }) : t("per traveller")}</small>
           {o.sellers && (
-            <Link className="bf26-primary" to={dealUrl(search, o.id)} state={{ offer: o }}>
+            <Link className="bf26-primary" to={dealUrl(search, o.id)} state={{ offer: o, trip }}>
               {t("Select")} <ArrowRight size={16} />
             </Link>
           )}
@@ -201,8 +201,8 @@ function FlightCard({ o, search, tags, why }) {
 
 const toggled = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-/** The list of real flights. Travellers book them on the site they choose. */
-export default function LiveFlights({ data, error, search }) {
+/** The list of real flights. `trip` says which way of a return trip this is, and the flight already chosen for the other way. */
+export default function LiveFlights({ data, error, search, trip }) {
   const [filters, setFilters] = useState(NONE);
   const [sort, setSort] = useState("best");
   const [count, setCount] = useState(PAGE);
@@ -393,7 +393,7 @@ export default function LiveFlights({ data, error, search }) {
             </div>
           )}
           {rows.slice(0, count).map((o) => (
-            <FlightCard key={o.id} o={o} search={search} tags={tagsFor(o)} why={o.id === best.pick.id ? why : null} />
+            <FlightCard key={o.id} o={o} search={search} trip={trip} tags={tagsFor(o)} why={o.id === best.pick.id ? why : null} />
           ))}
           {rows.length > count && (
             <button type="button" className="bf26-ghost lf-more" onClick={() => setCount((c) => c + PAGE)}>

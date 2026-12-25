@@ -79,7 +79,8 @@ export const dealUrl = (search, id) => {
   return `/flight-deal?${new URLSearchParams({ from, to, date, cabin, adults, children, infants, id })}`;
 };
 
-export function Sellers({ kind, search, offer, onLowest }) {
+/** With `onBook`, a price is booked inside BookingFlex instead of opening the site. */
+export function Sellers({ kind, search, offer, onLowest, onBook }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -104,7 +105,7 @@ export function Sellers({ kind, search, offer, onLowest }) {
       </p>
     );
   }
-  const opens = data.sellers.some((s) => sellerUrl(s, data.link));
+  const opens = Boolean(onBook) || data.sellers.some((s) => sellerUrl(s, data.link));
   const low = data.sellers[0].price;
   const high = data.sellers[data.sellers.length - 1].price;
   return (
@@ -127,7 +128,11 @@ export function Sellers({ kind, search, offer, onLowest }) {
               <strong>{formatMoney(s.price)}</strong>
               <small>{i === 0 ? "Cheapest" : s.price > low ? `+${formatMoney(s.price - low)}` : "Same price"}</small>
             </span>
-            {sellerUrl(s, data.link) && (
+            {onBook ? (
+              <button type="button" onClick={() => onBook(s)} aria-label={`Book this flight at the ${s.name} price`}>
+                Book
+              </button>
+            ) : sellerUrl(s, data.link) && (
               <a href={sellerUrl(s, data.link)} target="_blank" rel="noopener noreferrer" aria-label={s.link || s.go ? `Book on ${s.name}` : `Google: find the ${s.name} price`} className={s.link || s.go ? "" : "is-google"}>
                 {s.link || s.go ? "Book" : "Google"} <ExternalLink size={13} />
               </a>
@@ -135,7 +140,7 @@ export function Sellers({ kind, search, offer, onLowest }) {
           </li>
         ))}
       </ul>
-      {kind === "flight" && data.link && (
+      {kind === "flight" && data.link && !onBook && (
         <a className="hub-btn hub-btn-ghost" href={data.link} target="_blank" rel="noopener noreferrer">
           See it on Google Flights <ExternalLink size={15} />
         </a>

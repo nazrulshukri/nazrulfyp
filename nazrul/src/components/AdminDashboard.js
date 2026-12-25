@@ -522,7 +522,14 @@ export default function AdminDashboard() {
                               <K.icon size={14} /> {K.label.slice(0, -1)}
                             </span>
                           </td>
-                          <td>{o.title}</td>
+                          <td>
+                            {o.title}
+                            {o.status === "requested" && (
+                              <small className="ad-request">
+                                {[o.startAt && new Date(o.startAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), o.subtitle, o.contact].filter(Boolean).join(" · ")}
+                              </small>
+                            )}
+                          </td>
                           <td className="ad-muted">{o.email || "Guest"}</td>
                           <td className="ad-num">{formatPrice(o.amountMyr)}</td>
                           <td>

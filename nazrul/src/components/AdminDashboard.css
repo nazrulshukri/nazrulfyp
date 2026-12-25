@@ -363,6 +363,19 @@
   background: color-mix(in srgb, var(--ad-good) 14%, transparent);
   color: var(--ad-text);
 }
+.ad-request {
+  display: block;
+  max-width: 320px;
+  color: var(--bf26-muted);
+  white-space: normal;
+}
+.ad-status.is-requested {
+  background: rgba(214, 140, 20, 0.16);
+  color: #b36b00;
+}
+.dark-mode .ad-status.is-requested {
+  color: #f2bd62;
+}
 .ad-status.is-cancelled {
   background: color-mix(in srgb, var(--ad-critical) 14%, transparent);
 }

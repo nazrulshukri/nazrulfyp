@@ -108,9 +108,9 @@ export default function FlightResults({ returnLeg = false }) {
   const [expanded, setExpanded] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const people = Number(params?.people) || 1;
-  // Real prices come first; the sample flights stay for trying our own checkout.
-  const [sample, setSample] = useState(false);
-  const [realBack, setRealBack] = useState(false); // looking at the way back
+  // On a return trip, the real flight already chosen for one way: { leg, flight }.
+  const picked = state?.picked;
+  const [realBack, setRealBack] = useState(picked?.leg === "out"); // looking at the way back
   const back = returnLeg || realBack;
   const live = useLiveStatus();
   const search = useMemo(() => {
@@ -125,11 +125,9 @@ export default function FlightResults({ returnLeg = false }) {
       infants: Number(params?.infants || 0),
     };
   }, [params, back, people]);
-  const wantReal = !returnLeg && !sample && live !== false && Boolean(params);
-  const found = useLiveFlights(search, wantReal && live === true);
-  const known = useKnownFares(search, wantReal && live === true);
-  // If real prices fail, the page says why. Samples only show when asked for.
-  const real = wantReal;
+  const real = !returnLeg && live !== false && Boolean(params);
+  const found = useLiveFlights(search, real && live === true);
+  const known = useKnownFares(search, real && live === true);
   const cabin = cabinOf(params?.cabin);
 
   const economy = useMemo(() => {
@@ -282,10 +280,9 @@ export default function FlightResults({ returnLeg = false }) {
   const cheapest = stats.byPrice.price;
   const realCheapest = found.data && Math.min(...found.data.offers.map((o) => o.price));
   const realFare = realCheapest ? formatMoney(realCheapest).replace(".00", "") : found.error ? "–" : "…";
-  const showSamples = () => {
-    setRealBack(false);
-    setSample(true);
-  };
+  const leg = realBack ? "back" : "out";
+  const other = picked && picked.leg !== leg ? picked.flight : null;
+  const trip = { leg, params, other, isReturn: params.tripType === "return" };
   const dates = [-3, -2, -1, 0, 1, 2, 3]
     .map((offset) => shiftDate(currentDate, offset))
     .filter((d) => d >= earliest);
@@ -316,16 +313,13 @@ export default function FlightResults({ returnLeg = false }) {
           ))}
         </div>
       )}
-      {!real && !returnLeg && live && (
-        <div className="lf-notice" role="status">
-          <Info size={17} />
-          <p>
-            <strong>{t("These are sample prices.")}</strong>
-          </p>
-          <button type="button" className="bf26-primary" onClick={() => setSample(false)}>
-            {t("Show real prices")}
-          </button>
-        </div>
+      {real && other && (
+        <p className="lf-notice" role="status">
+          <Check size={17} />
+          <span>
+            <strong>{t(leg === "back" ? "Outbound flight chosen." : "Return flight chosen.")}</strong> {other.airline} {other.flightNumber} · {formatMoney(other.price).replace(".00", "")}. {t(leg === "back" ? "Now choose your return flight." : "Now choose your outbound flight.")}
+          </span>
+        </p>
       )}
       {returnLeg && live && <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}&cabin=${encodeURIComponent(cabin.id)}&adults=${search.adults}&children=${search.children}&infants=${search.infants}`}>
         <Search size={16} /> {t("Compare real prices from other sites")}
@@ -465,11 +459,7 @@ export default function FlightResults({ returnLeg = false }) {
 
       {real ? (
         <>
-          <LiveFlights key={Object.values(search).join("|")} data={found.data} error={found.error} search={search} />
-          <p className="lf-samples">
-            {t("Want to try booking inside BookingFlex?")}{" "}
-            <button type="button" onClick={showSamples}>{t("Use sample flights")}</button>
-          </p>
+          <LiveFlights key={Object.values(search).join("|")} data={found.data} error={found.error} search={search} trip={trip} />
         </>
       ) : (
         <>

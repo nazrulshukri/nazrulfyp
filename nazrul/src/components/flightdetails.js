@@ -9,7 +9,8 @@ import {
   Shield,
   ShieldOff,
 } from "lucide-react";
-import { AirlineBadge } from "./flightresults";
+import { AirlineBadge } from "./AirlineBadge";
+import { daysLater } from "../lib/liveFlights";
 import PhoneField, { isValidPhone } from "./PhoneField";
 import { airportMeta, formatDay, minutesToLabel } from "../lib/travelMeta";
 import { cabinOf } from "../lib/cabins";
@@ -25,10 +26,8 @@ const time = (value) =>
 function LegCard({ label, flight }) {
   const from = airportMeta(flight.origin);
   const to = airportMeta(flight.destination);
-  const mins = Math.round(
-    (new Date(flight.arrival) - new Date(flight.departure)) / 60000,
-  );
-  const nextDay = flight.arrival.slice(0, 10) !== flight.departure.slice(0, 10);
+  const mins = flight.minutes || Math.round((new Date(flight.arrival) - new Date(flight.departure)) / 60000);
+  const later = daysLater(flight.departure, flight.arrival);
   return (
     <article className="bf26-leg">
       <header>
@@ -37,7 +36,7 @@ function LegCard({ label, flight }) {
       </header>
       <div className="bf26-leg-body">
         <div className="bf26-flight-airline">
-          <AirlineBadge name={flight.airline} size={40} />
+          <AirlineBadge name={flight.airline} size={40} src={flight.logo} />
           <span>
             <strong>{flight.airline}</strong>
             <small>{flight.flightNumber || "—"} · {cabinOf(flight.cabin).id}</small>
@@ -56,13 +55,13 @@ function LegCard({ label, flight }) {
               <Plane size={14} />
             </span>
             <small className={flight.nonStop !== false ? "is-direct" : ""}>
-              {flight.nonStop === false ? "1 stop" : "Direct"}
+              {flight.nonStop === false ? `${flight.stops || 1} stop${flight.stops > 1 ? "s" : ""} ${(flight.via || []).join(", ")}` : "Direct"}
             </small>
           </div>
           <div>
             <strong>
               {time(flight.arrival)}
-              {nextDay && <sup>+1</sup>}
+              {later !== 0 && <sup>{later > 0 ? `+${later}` : later}</sup>}
             </strong>
             <span>{to.code}</span>
           </div>
@@ -77,7 +76,7 @@ function LegCard({ label, flight }) {
   );
 }
 
-function FlightDetails({ outboundFlight, returnFlight }) {
+export function FlightDetails({ outboundFlight, returnFlight }) {
   if (!outboundFlight) return <p>No flight details available.</p>;
   return (
     <div className="bf26-legs">
@@ -102,7 +101,7 @@ function Field({ id, label, icon: Icon, error, ...props }) {
   );
 }
 
-const PassengerForm = ({ setPassengerDetails, initialPassengerDetails = {} }) => {
+const PassengerForm = ({ setPassengerDetails, initialPassengerDetails = {}, real }) => {
   const [values, setValues] = useState({
     firstName: initialPassengerDetails.firstName || "",
     lastName: initialPassengerDetails.lastName || "",
@@ -163,7 +162,7 @@ const PassengerForm = ({ setPassengerDetails, initialPassengerDetails = {} }) =>
         error={touched.phone ? errors.phone : ""}
       />
       <p className="bf26-note bf26-form-note">
-        We’ll send your e-ticket and trip updates to this email.
+        {real ? "Used only for this booking request." : "We’ll send your e-ticket and trip updates to this email."}
       </p>
     </div>
   );
@@ -277,8 +276,12 @@ const FlightDetailsPage = ({
         <PassengerForm
           setPassengerDetails={onPassengerDetailsChange || noop}
           initialPassengerDetails={initialPassengerDetails}
+          real={outboundFlight?.real}
         />
       </section>
+
+      {!outboundFlight?.real && (
+        <>
 
       <section className="bf26-panel">
         <div className="bf26-panel-head">
@@ -309,6 +312,8 @@ const FlightDetailsPage = ({
           initialSelectedInsurance={initialSelectedInsurance}
         />
       </section>
+        </>
+      )}
     </div>
   );
 };

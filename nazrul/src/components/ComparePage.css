@@ -481,7 +481,10 @@
 .app.dark-mode .is-best .cp-money small {
   color: #3fc494;
 }
-.cp-sellers li a {
+.cp-sellers li :is(a, button) {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -804,4 +807,46 @@
   .fd-card {
     padding: 18px;
   }
+}
+
+/* A real flight ends as a request, not a ticket */
+.fr-warn {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border: 1px solid #e6b34d;
+  border-radius: 16px;
+  background: #fff6e2;
+  color: #5c3b00;
+  line-height: 1.5;
+}
+.fr-warn svg {
+  flex: none;
+  margin-top: 2px;
+}
+.app.dark-mode .fr-warn {
+  border-color: #7a5a1c;
+  background: #2e2411;
+  color: #f7d998;
+}
+.fr-head {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 0 24px;
+  text-align: center;
+}
+.fr-head :is(h1, p) {
+  margin: 0;
+}
+.fr-head > svg {
+  color: var(--bf26-forest);
+}
+.app.dark-mode .fr-head > svg {
+  color: var(--bf26-lime);
+}
+.fr .bf26-summary-card .bf26-cta {
+  text-decoration: none;
 }
