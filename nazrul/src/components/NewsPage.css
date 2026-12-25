@@ -561,8 +561,9 @@
   justify-self: start;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--bf26-lime);
-  color: #062a47;
+  background: var(--bf26-forest);
+  color: #fff;
+  box-shadow: var(--bf26-btn-edge);
   font-weight: 700;
   text-decoration: none;
 }
@@ -779,7 +780,9 @@
 
 /* Collecting vouchers */
 .nw-voucher-right .nw-collect {
-  background: var(--bf26-lime) !important;
+  background: var(--bf26-forest) !important;
+  color: #fff;
+  box-shadow: var(--bf26-btn-edge);
 }
 .nw-voucher-right .nw-collect:disabled {
   background: rgba(255, 255, 255, 0.18) !important;

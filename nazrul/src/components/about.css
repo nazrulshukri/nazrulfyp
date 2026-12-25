@@ -62,12 +62,13 @@
 .ab-btn-ghost:hover {
   color: var(--bf26-ink);
 }
-.ab-btn-lime {
-  background: var(--bf26-lime);
-  color: var(--ab-deep);
+.ab-btn-onblue {
+  background: var(--bf26-forest);
+  color: #fff;
+  box-shadow: var(--bf26-btn-edge);
 }
-.ab-btn-lime:hover {
-  color: var(--ab-deep);
+.ab-btn-onblue:hover {
+  color: #fff;
 }
 .ab-btn-outline {
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -134,9 +135,9 @@
   margin-top: 32px;
 }
 .ab-hero .ab-btn-primary {
-  background: var(--bf26-lime);
-  color: var(--ab-deep);
-  box-shadow: 0 16px 34px -16px rgba(123, 220, 255, 0.7);
+  background: var(--bf26-forest);
+  color: #fff;
+  box-shadow: var(--bf26-btn-edge);
 }
 .ab-hero .ab-btn-ghost {
   border-color: rgba(255, 255, 255, 0.3);
