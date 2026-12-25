@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -49,9 +50,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 
 /// Holds the BookingFlex web view below the clock and battery icons, so page
-/// text, sticky tabs and full-screen pop-ups never slide underneath them.
+/// text, sticky tabs and full-screen pop-ups never slide underneath them. The
+/// strip behind those icons takes the page's own theme colour, light or dark.
 class AppContainerViewController: UIViewController {
     private let web = CAPBridgeViewController()
+    private var observers: [NSKeyValueObservation] = []
+    private var barStyle: UIStatusBarStyle = .lightContent
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -66,7 +70,25 @@ class AppContainerViewController: UIViewController {
             web.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
         ])
         web.didMove(toParent: self)
+        if let page = web.webView {
+            observers = [
+                page.observe(\.themeColor) { [weak self] page, _ in self?.matchPage(page) },
+                page.observe(\.isLoading) { [weak self] page, _ in self?.matchPage(page) }
+            ]
+        }
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    private func matchPage(_ page: WKWebView) {
+        // Until the page has loaded, its colour is only the website's default.
+        guard !page.isLoading, let color = page.themeColor else { return }
+        view.backgroundColor = color
+        page.backgroundColor = color
+        page.scrollView.backgroundColor = color
+        var white: CGFloat = 0
+        color.getWhite(&white, alpha: nil)
+        barStyle = white > 0.5 ? .darkContent : .lightContent
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { barStyle }
 }

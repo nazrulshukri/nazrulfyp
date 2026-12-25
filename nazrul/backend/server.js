@@ -1050,7 +1050,7 @@ app.post(['/forgotpassword', '/forgot-password'], requireMongoConnection, async 
     res.json(reply);
   } catch (error) {
     console.error('Forgot password error:', error);
-    res.status(500).json({ message: 'Could not send the reset email. Please try again.' });
+    res.status(502).json({ message: 'Our email is not working right now. Use "Reset with Google" above: it needs no email.' });
   }
 });
 
@@ -1320,19 +1320,106 @@ async function verifyFirebaseIdToken(idToken) {
   return payload;
 }
 
+// The account behind a verified Google sign-in, created on first use.
+// Returns null when the Google account has no email address.
+async function userFromIdToken(idToken) {
+  const decoded = await verifyFirebaseIdToken(idToken);
+  const email = normalizeEmail(decoded.email);
+  if (!email) return null;
+  let user = await findUserByEmail(email);
+  if (!user) user = await User.create({ email, name: decoded.name || '', password: 'FIREBASE' });
+  else if (!user.name && decoded.name) {
+    user.name = decoded.name;
+    await user.save();
+  }
+  return user;
+}
+
+// Google sign-in for the phone app. Google refuses to run inside an app's web
+// view, so the app opens the website in the phone's browser and gets a
+// one-time code back through its bookingflex:// link:
+//   1. /start     the app gets a secret (kept in the app) and its challenge
+//   2. /complete  the website proves who signed in and gets a one-time code
+//   3. /exchange  the app swaps code + secret for a session
+// The code is useless without the secret, so a copied link signs nobody in.
+const AppCodeSchema = new mongoose.Schema({
+  codeHash: { type: String, required: true, unique: true },
+  challenge: { type: String, required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  expiresAt: { type: Date, required: true },
+});
+AppCodeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const AppCode = mongoose.models.AppCode || mongoose.model('AppCode', AppCodeSchema);
+const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+
+// Reset a password without email: a fresh Google sign-in proves who owns the
+// address, and gets the same kind of token the reset email carries.
+app.post('/auth/google-reset', requireMongoConnection, async (req, res) => {
+  try {
+    const decoded = await verifyFirebaseIdToken(String(req.body.idToken || ''));
+    const fresh = Date.now() / 1000 - (decoded.auth_time || 0) < 10 * 60;
+    if (!decoded.email_verified || decoded.firebase?.sign_in_provider !== 'google.com' || !fresh) {
+      return res.status(401).json({ message: 'Please choose your Google account again.' });
+    }
+    const user = await findUserByEmail(normalizeEmail(decoded.email));
+    if (!user) {
+      return res.status(404).json({ message: `There is no BookingFlex account for ${decoded.email}. Choose another Google account, or create an account.` });
+    }
+    user.resetToken = jwt.sign({ userId: user._id, purpose: 'reset' }, JWT_SECRET, { expiresIn: '15m' });
+    user.resetTokenExpiration = Date.now() + 15 * 60 * 1000;
+    await user.save();
+    res.json({ token: user.resetToken });
+  } catch (err) {
+    console.error('Google reset error:', err.message);
+    res.status(401).json({ message: 'Google could not confirm it is you. Please try again.' });
+  }
+});
+
+app.post('/auth/app/start', (req, res) => {
+  const secret = crypto.randomBytes(32).toString('hex');
+  res.json({ secret, challenge: sha256(secret) });
+});
+
+app.post('/auth/app/complete', requireMongoConnection, async (req, res) => {
+  const { idToken } = req.body;
+  const challenge = String(req.body.challenge || '');
+  if (!idToken || !/^[a-f0-9]{64}$/.test(challenge)) {
+    return res.status(400).json({ message: 'Please start again from the BookingFlex app.' });
+  }
+  try {
+    const user = await userFromIdToken(idToken);
+    if (!user) return res.status(400).json({ message: 'Your Google account has no email address.' });
+    const code = crypto.randomBytes(32).toString('hex');
+    await AppCode.create({ codeHash: sha256(code), challenge, userId: user._id, expiresAt: new Date(Date.now() + 5 * 60 * 1000) });
+    res.json({ code });
+  } catch (err) {
+    console.error('App Google sign-in error:', err.message);
+    res.status(401).json({ message: 'Google sign-in could not be verified. Please try again.' });
+  }
+});
+
+app.post('/auth/app/exchange', requireMongoConnection, async (req, res) => {
+  try {
+    const found = await AppCode.findOneAndDelete({
+      codeHash: sha256(req.body.code || ''),
+      challenge: sha256(req.body.secret || ''),
+      expiresAt: { $gt: new Date() },
+    });
+    const user = found && (await User.findById(found.userId));
+    if (!user) return res.status(401).json({ message: 'This sign-in has expired. Please tap Continue with Google again.' });
+    res.json(issueSession(user));
+  } catch (err) {
+    console.error('App sign-in exchange error:', err.message);
+    res.status(500).json({ message: 'Could not sign you in. Please try again.' });
+  }
+});
+
 app.post('/auth/firebase', requireMongoConnection, async (req, res) => {
   const { idToken } = req.body;
   if (!idToken) return res.status(400).json({ message: 'Missing ID token' });
   try {
-    const decoded = await verifyFirebaseIdToken(idToken);
-    const email = normalizeEmail(decoded.email);
-    if (!email) return res.status(400).json({ message: 'Your Google account has no email address.' });
-    let user = await findUserByEmail(email);
-    if (!user) user = await User.create({ email, name: decoded.name || '', password: 'FIREBASE' });
-    else if (!user.name && decoded.name) {
-      user.name = decoded.name;
-      await user.save();
-    }
+    const user = await userFromIdToken(idToken);
+    if (!user) return res.status(400).json({ message: 'Your Google account has no email address.' });
     res.json(issueSession(user));
   } catch (err) {
     console.error('Firebase authentication error:', err.message);

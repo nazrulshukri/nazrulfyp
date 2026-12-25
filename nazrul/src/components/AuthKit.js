@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { t } from "../lib/i18n";
 import BrandLogo from "./BrandLogo";
 import { Link, useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { OAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "./firebase";
 import { API_BASE } from "../lib/apiConfig";
 import { isNativeApp } from "../lib/native";
+import { startAppGoogleSignIn, takeAppSignInError } from "../lib/appSignIn";
 import { saveSession, passwordStrength, errorMessage, EMAIL_RE } from "../lib/auth";
 
 export function AuthLayout({ image, kicker, title, text, children }) {
@@ -95,7 +96,7 @@ export function StrengthMeter({ password }) {
   );
 }
 
-function GoogleMark() {
+export function GoogleMark() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
       <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -127,12 +128,28 @@ const enabledExtras = () =>
 export function GoogleButton({ onError, redirectTo }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(null);
-  // Google refuses its pop-up inside apps; people sign in there with a code
-  // or password instead.
-  if (!auth || isNativeApp) return null;
+  useEffect(() => {
+    const failed = isNativeApp && takeAppSignInError();
+    if (failed) onError(failed);
+    // Coming back from the browser without finishing: let them tap again.
+    const back = () => document.visibilityState === "visible" && isNativeApp && setBusy(null);
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [onError]);
+  if (!auth && !isNativeApp) return null;
   async function go(key) {
     onError("");
     setBusy(key);
+    // Google refuses its pop-up inside apps, so the app uses the phone's browser.
+    if (isNativeApp) {
+      try {
+        await startAppGoogleSignIn(redirectTo);
+      } catch (err) {
+        onError(errorMessage(err, "Google sign-in didn't work. Please try again."));
+        setBusy(null);
+      }
+      return;
+    }
     try {
       let provider = googleProvider;
       if (key !== "google") {
@@ -167,7 +184,7 @@ export function GoogleButton({ onError, redirectTo }) {
         <button type="button" className="bf26-auth-google" onClick={() => go("google")} disabled={Boolean(busy)}>
           <GoogleMark /> {busy === "google" ? "Connecting…" : "Continue with Google"}
         </button>
-        {enabledExtras().map((key) => (
+        {!isNativeApp && enabledExtras().map((key) => (
           <button key={key} type="button" className={`bf26-auth-google is-${key}`} onClick={() => go(key)} disabled={Boolean(busy)} title={EXTRA_PROVIDERS[key].hint}>
             {key === "apple" ? <span className="bf26-apple" aria-hidden="true"></span> : <span aria-hidden="true">{EXTRA_PROVIDERS[key].mark}</span>}{" "}
             {busy === key ? "Connecting…" : EXTRA_PROVIDERS[key].label}
