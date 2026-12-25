@@ -10,6 +10,9 @@ const { requireAdmin } = require("./authz");
 const API = () => process.env.DUFFEL_URL || "https://api.duffel.com";
 const raw = () => String(process.env.DUFFEL_ACCESS_TOKEN || "").trim();
 const testKey = () => (/^duffel_test_/.test(raw()) ? raw() : "");
+// The most seats across a real cabin of this kind. The test airline sends its
+// Economy cabin whatever you ask for, and that must not be shown as Business.
+const MOST_ACROSS = { economy: 12, premium_economy: 8, business: 8, first: 6 };
 const CABINS = { Economy: "economy", "Premium Economy": "premium_economy", Business: "business", First: "first" };
 
 async function duffel(path, body) {
@@ -50,6 +53,7 @@ function layoutOf(map, cabinClass) {
   const cabins = map.cabins || [];
   const cabin = cabins.find((c) => c.cabin_class === cabinClass) || [...cabins].sort((a, b) => count(b) - count(a))[0];
   if (!cabin) return null;
+  if (cabinClass !== "economy" && cabin.cabin_class && cabin.cabin_class !== cabinClass) return null;
   const groups = [];
   const rows = [];
   let exit = false;
@@ -73,7 +77,7 @@ function layoutOf(map, cabinClass) {
   }
   const shape = groups.filter(Boolean).map((g) => [...g].sort());
   const width = shape.reduce((n, g) => n + g.length, 0);
-  return rows.length && width <= 12 ? { groups: shape, rows } : null;
+  return rows.length && width <= (MOST_ACROSS[cabinClass] || 12) ? { groups: shape, rows } : null;
 }
 
 async function seatMaps(from, to, date, cabin, flights) {

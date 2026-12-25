@@ -1,4 +1,4 @@
-import { exampleCabin, hasLegroom, pickSeat, seatIds, seatKind, takenIn } from "./seats";
+import { across, exampleCabin, hasLegroom, pickSeat, sampleCabin, seatIds, seatKind, takenIn } from "./seats";
 
 test("adds a seat, and tapping it again removes it", () => {
   expect(pickSeat([], "5A", 2)).toEqual(["5A"]);
@@ -25,6 +25,16 @@ test("the example cabin has the plane's shape and no made-up taken seats", () =>
   expect(exampleCabin("Airbus A330").groups.map((g) => g.length)).toEqual([2, 4, 2]);
   expect(exampleCabin("Boeing 737").groups.map((g) => g.length)).toEqual([3, 3]);
   expect(exampleCabin("Boeing 777", "Business").groups.map((g) => g.length)).toEqual([1, 2, 1]);
+});
+test("every cabin has its own seats, fewer towards the front", () => {
+  const count = (c) => seatIds(exampleCabin("Boeing 777", c)).length;
+  expect(["First", "Business", "Premium Economy", "Economy"].map(count)).toEqual([12, 32, 48, 200]);
+  expect(seatIds(exampleCabin("", "First"))).toEqual(["1A", "1F", "2A", "2F"]);
+  expect(seatIds(exampleCabin("Airbus A350", "Unknown"))).toHaveLength(180);
+});
+test("sample flights have a cabin for every class", () => {
+  expect(["Economy", "Premium Economy", "Business", "First", "?"].map((c) => across(sampleCabin(c)))).toEqual(["3-3", "2-2", "2-2", "1-1", "3-3"]);
+  expect(takenIn(sampleCabin("First"))).toEqual(["1A", "2F"]);
 });
 test("only seats that exist are listed", () => {
   const layout = { groups: [["A", "B"], ["C"]], rows: [{ n: 7, seats: { A: {}, C: { taken: true } } }] };

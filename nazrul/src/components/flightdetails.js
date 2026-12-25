@@ -291,6 +291,7 @@ const FlightDetailsPage = ({
           </div>
         </div>
         <SeatPicker
+          cabin={cabinOf(outboundFlight.cabin).id}
           setSelectedSeats={onSelectedSeatsChange || noop}
           initialSelectedSeats={initialSelectedSeats}
           maxSeats={people}

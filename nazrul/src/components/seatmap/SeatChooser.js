@@ -87,7 +87,7 @@ export default function SeatChooser({ flights, value = {}, onChange, people = 1 
             </div>
           )}
           {got ? (
-            <SeatCabin key={`${at}-${real ? "map" : "example"}`} layout={layout} selected={mine} onChange={set} maxSeats={people} route={`${leg.from} → ${leg.to}`} />
+            <SeatCabin key={`${at}-${real ? "map" : "example"}`} layout={layout} cabin={leg.flight.cabin || "Economy"} selected={mine} onChange={set} maxSeats={people} route={`${leg.from} → ${leg.to}`} />
           ) : (
             <div className="sm3 is-loading" role="status">
               Preparing your cabin…
