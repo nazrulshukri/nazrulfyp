@@ -1,3 +1,5 @@
+import world from "./worldAirports.json";
+
 // Major airports worldwide for the flight search. The first entries keep the
 // exact `value` strings older pages and saved bookings already use.
 // Row: [code, city, airport name, country, ISO country code, lat, lon, value?]
@@ -202,17 +204,30 @@ const POPULAR_COUNT = 17;
 const flagFor = (iso) =>
   String.fromCodePoint(...[...iso.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 
-export const WORLD_AIRPORTS = ROWS.map(([code, city, name, country, iso, lat, lon, value], i) => ({
+const toAirport = ([code, city, name, country, iso, lat, lon, value], popular) => ({
   value: value || `${name} (${city}, ${country})`,
   code,
   city,
   name,
   country,
+  iso,
   flag: flagFor(iso),
   lat,
   lon,
-  popular: i < POPULAR_COUNT,
-}));
+  popular,
+});
+
+// The hand-picked airports first, then every other airport in the world with
+// scheduled flights (OurAirports, public domain), biggest first.
+const MAIN = ROWS.map((row, i) => toAirport(row, i < POPULAR_COUNT));
+const REST = world.rows.map((line) => {
+  const [code, city, name, iso, lat, lon] = line.split("|");
+  const airport = toAirport([code, city, name, world.countries[iso], iso, Number(lat), Number(lon)], false);
+  // Two airports can share a name and town; the code keeps them apart.
+  airport.value = `${name} (${city}, ${airport.country}) ${code}`;
+  return airport;
+});
+export const WORLD_AIRPORTS = [...MAIN, ...REST];
 
 const byValue = new Map(WORLD_AIRPORTS.map((a) => [a.value, a]));
 export const findAirport = (value) => byValue.get(value) || null;

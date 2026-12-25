@@ -2,22 +2,17 @@ import React, { useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
-  Bot,
-  CloudCog,
   CreditCard,
   Database,
   FileText,
-  Github,
   Globe,
   KeyRound,
   LayoutDashboard,
   Lock,
   Mail,
-  MonitorSmartphone,
   Newspaper,
   PiggyBank,
   Plane,
-  Radar,
   Search,
   Server,
   ShieldCheck,
@@ -25,6 +20,8 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { WORLD_AIRPORTS } from "../lib/airports";
+import ArchitectureMap from "./ArchitectureMap";
 
 /* A row of steps joined by arrows (stacks vertically on phones). */
 function Flow({ steps }) {
@@ -83,61 +80,7 @@ function Notes({ items }) {
 function SystemView() {
   return (
     <>
-      <section className="ad-card">
-        <div className="ad-card-head">
-          <h2>System overview</h2>
-          <small>What runs where</small>
-        </div>
-        <div className="ad-layers">
-          <div className="ad-layer">
-            <span className="ad-layer-name">People</span>
-            <Box icon={MonitorSmartphone} title="Travellers" lines={["Phone, tablet or laptop browser", "English, Bahasa Melayu, 中文", "24 currencies"]} />
-            <Box icon={ShieldCheck} title="Admins" lines={["/admin dashboard", "Super admins manage access"]} />
-          </div>
-          <ArrowDown className="ad-layer-arrow" size={20} aria-hidden="true" />
-          <div className="ad-layer">
-            <span className="ad-layer-name">Frontend</span>
-            <Box icon={Globe} title="React web app" tone="green" lines={["Single-page app (Create React App)", "Search, booking, tickets, trackers", "Social dashboard and admin", "Served from Vercel's global CDN"]} />
-          </div>
-          <ArrowDown className="ad-layer-arrow" size={20} aria-hidden="true" />
-          <div className="ad-layer">
-            <span className="ad-layer-name">Backend</span>
-            <Box icon={Server} title="Express API on Vercel" tone="green" lines={["Runs as a serverless function at /api", "Accounts, sessions (JWT), roles", "Orders, tickets, social, admin", "Chat, live data and exchange rates"]} />
-          </div>
-          <ArrowDown className="ad-layer-arrow" size={20} aria-hidden="true" />
-          <div className="ad-layer">
-            <span className="ad-layer-name">Data</span>
-            <Box icon={Database} title="MongoDB Atlas" tone="green" lines={["users, orders, admins", "profiles, friends, invites, posts, trips", "older payments and searches"]} />
-          </div>
-        </div>
-      </section>
-
-      <div className="ad-grid-2">
-        <section className="ad-card">
-          <div className="ad-card-head">
-            <h2>Outside services</h2>
-          </div>
-          <div className="ad-box-grid">
-            <Box icon={Mail} title="Gmail (SMTP)" lines={["E-tickets with PDF", "Password reset, friend invites"]} />
-            <Box icon={KeyRound} title="Firebase" lines={["Google sign-in"]} />
-            <Box icon={Bot} title="Claude API (optional)" lines={["Flexi AI assistant", "Free quick answers without it"]} />
-            <Box icon={Radar} title="Live data" lines={["KTM trains: data.gov.my", "Aircraft: OpenSky / adsb.lol", "Flight status: AviationStack"]} />
-            <Box icon={CreditCard} title="Exchange rates" lines={["ExchangeRate-API, ECB backup", "Cached 6 hours"]} />
-          </div>
-        </section>
-        <section className="ad-card">
-          <div className="ad-card-head">
-            <h2>How changes go live</h2>
-          </div>
-          <Flow
-            steps={[
-              { icon: Github, title: "Pull request", detail: "Every change goes on a branch and a GitHub pull request." },
-              { icon: CloudCog, title: "CI checks", detail: "GitHub Actions installs, runs the tests and builds the site.", tech: "ci.yml" },
-              { icon: Globe, title: "Preview → live", detail: "Vercel builds a preview per PR and deploys main automatically." },
-            ]}
-          />
-        </section>
-      </div>
+      <ArchitectureMap />
     </>
   );
 }
@@ -219,9 +162,9 @@ function DashboardView() {
         <div className="ad-box-grid ad-box-grid-5">
           <Box icon={Newspaper} title="Feed" tone="green" lines={["Text and photo posts", "Likes", "Me + friends"]} />
           <Box icon={Users} title="Profile" tone="green" lines={["Photo or character", "Work, education, certificates", "Interests, feeling, status"]} />
-          <Box icon={UserPlus} title="Friends" tone="green" lines={["Requests by email", "Invite emails and links", "Accept / decline"]} />
+          <Box icon={UserPlus} title="Friends" tone="green" lines={["Add by @id or email", "Invite links", "Accept / decline"]} />
           <Box icon={PiggyBank} title="Trips & savings" tone="green" lines={["Budget and date", "Add / take out savings", "Monthly target"]} />
-          <Box icon={Ticket} title="Bookings" tone="green" lines={["Flights, hotels, trains", "Tickets and status"]} />
+          <Box icon={Ticket} title="Bookings" tone="green" lines={["Flights, trains and hotels board", "Get-ready guide per trip"]} />
         </div>
         <div className="ad-arrow-row" aria-hidden="true">
           <ArrowDown size={20} />
@@ -240,7 +183,7 @@ function DashboardView() {
         </div>
         <Flow
           steps={[
-            { icon: UserPlus, title: "Add by email", detail: "Already a member: friend request. Not a member: invite email with a link." },
+            { icon: UserPlus, title: "Add by @id or email", detail: "A member gets a friend request. Anyone else gets an invite link." },
             { icon: Mail, title: "Invite link", detail: "Shows who invited them; works before signing in.", tech: "/invite/:token" },
             { icon: KeyRound, title: "Join or sign in", detail: "The invite is remembered while they sign up or sign in." },
             { icon: Users, title: "Friends", detail: "They become friends and see each other's posts.", tone: "data" },
@@ -267,7 +210,7 @@ function BookingView() {
         </div>
         <Flow
           steps={[
-            { icon: Search, title: "Search", detail: "174 airports; dates, travellers, one way or return." },
+            { icon: Search, title: "Search", detail: `${WORLD_AIRPORTS.length.toLocaleString()} airports; dates, travellers, one way or return.` },
             { icon: Plane, title: "Results", detail: "Fares and times scaled to the real distance; filter and sort.", tech: "airports.js" },
             { icon: Users, title: "Travellers", detail: "Passenger details, seats and insurance." },
             { icon: CreditCard, title: "Payment", detail: "Card, FPX, e-wallet or PayPal (demo checkout; charged in MYR)." },
@@ -290,7 +233,7 @@ function BookingView() {
       </section>
       <Notes
         items={[
-          ["Fares:", "sample inventory for the demo; the route engine is ready to swap for a real flight/hotel API (e.g. SerpApi Google Flights & Hotels)."],
+          ["Fares:", "what travellers see is sample inventory; the admin price monitor compares them with real Google Flights and Hotels prices through SerpApi."],
           ["Money:", "all prices are stored in MYR and only converted for display."],
         ]}
       />

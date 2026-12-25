@@ -39,3 +39,10 @@ test("unknown airports leave the sample flights unchanged", () => {
 test("airportMeta knows worldwide airports", () => {
   expect(airportMeta(v("CPT"))).toEqual({ code: "CPT", city: "Cape Town" });
 });
+
+test("covers the world, with a country and a position for every airport", () => {
+  expect(WORLD_AIRPORTS.length).toBeGreaterThan(4000);
+  expect(new Set(WORLD_AIRPORTS.map((a) => a.iso)).size).toBeGreaterThan(200);
+  expect(WORLD_AIRPORTS.every((a) => a.city && a.country && Number.isFinite(a.lat) && Number.isFinite(a.lon))).toBe(true);
+  expect(airportByCode("TGG").country).toBe("Malaysia");
+});

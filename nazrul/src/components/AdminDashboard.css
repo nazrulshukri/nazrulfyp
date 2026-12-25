@@ -179,6 +179,7 @@
 
 /* Cards */
 .ad-card {
+  min-width: 0;
   padding: 20px 22px;
   border: 1px solid var(--ad-line);
   border-radius: 22px;
@@ -933,6 +934,7 @@
 /* Prices */
 .ad-prices {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .ad-prices .ad-card-wide {
@@ -1740,5 +1742,286 @@
   .ad-drop,
   .ad-media-progress i {
     transition: none;
+  }
+}
+
+/* Price monitor and world routes */
+.ap-setup {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 14px 16px 14px 36px;
+  border-radius: 16px;
+  background: var(--bf26-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ap-setup a,
+.ap-note a {
+  color: var(--ad-series);
+  font-weight: 600;
+}
+.ap-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ap-add .bf26-place {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 340px;
+  border: 1px solid var(--ad-line);
+  border-radius: 16px;
+}
+.ap-add .hub-input {
+  flex: 1 1 170px;
+  max-width: 340px;
+  width: auto;
+  min-height: 44px;
+}
+.ap-search {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ad-line);
+  border-radius: 14px;
+}
+.ap-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ad-text);
+  font: 400 15px/1 var(--bf26-font);
+}
+.ap-search:focus-within {
+  outline: 2px solid var(--ad-series);
+}
+.ap-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ap-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 130px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ad-line);
+}
+.ap-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ap-name small {
+  font-size: 12px;
+  color: var(--ad-muted);
+}
+.ap-name .ap-bad {
+  color: var(--ad-critical);
+}
+.ap-spark {
+  width: 120px;
+  height: 34px;
+  font-size: 12px;
+}
+.ap-spark polyline {
+  fill: none;
+  stroke: var(--ad-series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ap-spark circle {
+  fill: var(--ad-series);
+}
+span.ap-spark {
+  height: auto;
+}
+.ap-price {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+.ap-price strong {
+  font-size: 18px;
+}
+.ap-price small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.ap-price .is-down { color: var(--ad-good); }
+.ap-price .is-up { color: var(--ad-critical); }
+.ap-actions,
+.ap-actions form {
+  display: flex;
+  gap: 6px;
+}
+.ap-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ad-line);
+  border-radius: 999px;
+  background: transparent !important;
+  color: var(--ad-text);
+  font: 600 13px/1 var(--bf26-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ap-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ap-actions input {
+  width: 76px;
+  padding: 0 10px;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  background: var(--ad-surface);
+  color: var(--ad-text);
+  font: 400 15px/1 var(--bf26-font);
+}
+.ap-ok,
+.ap-note {
+  margin: 10px 0 !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ap-ok {
+  color: var(--ad-good);
+}
+.ap-sub {
+  margin: 18px 0 8px;
+  font-size: 15px;
+}
+.ap-more {
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .ap-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ap-spark {
+    display: none;
+  }
+  .ap-actions {
+    grid-column: 1 / -1;
+  }
+  .ap-add .bf26-place,
+  .ap-add .hub-input {
+    min-width: 0;
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+}
+/* The admin tabs scroll sideways instead of spilling off a phone. */
+.ad-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ad-tabs button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* AWS-style system map */
+.am-scroll {
+  overflow-x: auto;
+}
+.am {
+  display: block;
+  width: 100%;
+  min-width: 900px;
+  height: auto;
+  font-family: var(--bf26-font);
+}
+.am-group {
+  fill: color-mix(in srgb, var(--g) 7%, var(--ad-surface));
+  stroke: var(--g);
+  stroke-width: 1.5;
+}
+.am-group.is-inner {
+  stroke-dasharray: 5 4;
+}
+.am-tag {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #fff;
+}
+.am-inner-tag {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ad-text);
+}
+.am-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: var(--ad-text);
+  text-anchor: middle;
+}
+.am-sub {
+  font-size: 11px;
+  fill: var(--ad-muted);
+  text-anchor: middle;
+}
+.am-line {
+  fill: none;
+  stroke: var(--ad-text-2);
+  stroke-width: 1.8;
+}
+.am-arrow {
+  fill: var(--ad-text-2);
+}
+.am-no circle {
+  fill: var(--ad-text);
+}
+.am-no text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ad-surface);
+  text-anchor: middle;
+}
+.am-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 10px 22px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.am-steps li {
+  display: flex;
+  gap: 10px;
+}
+.am-steps b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ad-text);
+  color: var(--ad-surface);
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .am-steps {
+    grid-template-columns: 1fr;
   }
 }

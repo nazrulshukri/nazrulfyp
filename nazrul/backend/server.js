@@ -28,6 +28,8 @@ const chatRouter = require('./chat');
 const liveRouter = require('./live');
 const ratesRouter = require('./rates');
 const { ordersRouter, adminRouter } = require('./orders');
+const { priceAdminRouter, priceDailyRouter } = require('./priceWatch');
+const { supportRouter, supportAdminRouter } = require('./support');
 const adminDbRouter = require('./admindb');
 const { socialRouter, socialPublicRouter } = require('./social');
 const { messagingRouter, messagingPublicRouter } = require('./messaging');
@@ -70,6 +72,12 @@ app.use('/orders', ordersRouter);
 app.use('/messages', messagingPublicRouter, messagingRouter);
 // News, vouchers and live travel headlines (see news.js).
 app.use('/news', newsRouter);
+// Customer service conversations (see support.js).
+app.use('/support', supportRouter);
+// Real flight and hotel prices for admins (see priceWatch.js).
+app.use('/prices', priceDailyRouter);
+app.use('/admin/prices', priceAdminRouter);
+app.use('/admin/support', supportAdminRouter);
 app.use('/admin/db', adminDbRouter);
 app.use('/admin', adminRouter);
 

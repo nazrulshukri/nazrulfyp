@@ -42,6 +42,7 @@ function useDismiss(open, onClose, ref) {
 /* ------------------------------------------------------------------ */
 /* Place picker: airports, stations or cities with type-ahead search.  */
 /* ------------------------------------------------------------------ */
+const MAX_SHOWN = 60; // worldwide lists are long; typing narrows them
 const KIND_ICON = { airport: Plane, station: TrainFront, city: Building2 };
 
 export function PlacePicker({
@@ -88,6 +89,18 @@ export function PlacePicker({
       .map(([, , o]) => o);
   }, [options, query]);
 
+  // Before typing, long lists can also be browsed country by country.
+  const countries = useMemo(() => {
+    if (options.length <= 500) return [];
+    const by = new Map();
+    for (const o of options) {
+      const row = by.get(o.country) || { name: o.country, flag: o.flag, count: 0 };
+      row.count += 1;
+      by.set(o.country, row);
+    }
+    return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [options]);
+
   useEffect(() => setActive(0), [query, open]);
 
   function choose(option) {
@@ -103,7 +116,7 @@ export function PlacePicker({
       return;
     }
     if (e.key === "ArrowDown") {
-      setActive((i) => Math.min(results.length - 1, i + 1));
+      setActive((i) => Math.min(Math.min(results.length, MAX_SHOWN) - 1, i + 1));
       e.preventDefault();
     } else if (e.key === "ArrowUp") {
       setActive((i) => Math.max(0, i - 1));
@@ -156,7 +169,7 @@ export function PlacePicker({
             <span>{query ? t("{count} matches", { count: results.length }) : t(kind === "station" ? "Popular stations" : kind === "city" ? "Popular cities" : "Popular airports")}</span>
           </div>
           <div className="bf26-place-list">
-            {results.map((o, i) => (
+            {results.slice(0, MAX_SHOWN).map((o, i) => (
               <button
                 type="button"
                 role="option"
@@ -180,6 +193,26 @@ export function PlacePicker({
                 {o.code && <b className="bf26-code">{o.code}</b>}
               </button>
             ))}
+            {results.length > MAX_SHOWN && (
+              <div className="bf26-place-empty">{t("Showing the first {count}. Type more letters to narrow it down.", { count: MAX_SHOWN })}</div>
+            )}
+            {!query && countries.length > 0 && (
+              <>
+                <div className="bf26-place-sub">{t("All countries")}</div>
+                {countries.map((c) => (
+                  <button type="button" key={c.name} onMouseDown={(e) => e.preventDefault()} onClick={() => setQuery(c.name)}>
+                    <span className="bf26-place-icon">
+                      <em>{c.flag}</em>
+                    </span>
+                    <span className="bf26-place-text">
+                      <strong>{c.name}</strong>
+                      <small>{t(c.count === 1 ? "{count} airport" : "{count} airports", { count: c.count })}</small>
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                ))}
+              </>
+            )}
             {results.length === 0 && (
               <div className="bf26-place-empty">
                 {t("No matches for “{query}”. Press Enter to search it anyway.", { query })}

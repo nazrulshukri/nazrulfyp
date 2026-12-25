@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { t } from "../lib/i18n";
 import { formatPrice } from "../lib/currency";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -46,7 +46,7 @@ const heroSlides = [
     copy: "Compare fares across 20+ airlines and fly out on your own schedule.",
     noteLabel: "Now boarding",
     note: "KUL → Anywhere",
-    detail: "20+ AIRLINES · 10 AIRPORTS",
+    detail: "20+ AIRLINES · 4,000+ AIRPORTS",
     position: "center 60%",
   },
   {
@@ -219,8 +219,11 @@ export default function MainContent() {
     ? regionDestinations
     : regionDestinations.slice(0, 8);
   const [preset, setPreset] = useState(null);
-  const [mode, setMode] = useState("flight");
-  const [autoplay, setAutoplay] = useState(true);
+  // "/?mode=train" opens the page on that search (used by the Bookings tab).
+  const [params] = useSearchParams();
+  const asked = heroSlides.some((s) => s.mode === params.get("mode")) ? params.get("mode") : null;
+  const [mode, setMode] = useState(asked || "flight");
+  const [autoplay, setAutoplay] = useState(!asked);
   const searchRef = useRef(null);
 
   const activeIndex = heroSlides.findIndex((s) => s.mode === mode);
