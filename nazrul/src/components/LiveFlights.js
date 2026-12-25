@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Clock, Loader2, Plane } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
 import { t } from "../lib/i18n";
-import { Results, post } from "./ComparePage";
+import { ChoiceMenu } from "./ChoiceMenu";
+import { Results, peopleIn, post } from "./ComparePage";
 
 /** Whether real prices are switched on: null while we ask. */
 export function useLiveStatus() {
@@ -20,25 +21,25 @@ export function useLiveStatus() {
   return live;
 }
 
-/** Real flights for { from, to, date, cabin }: { data } or { error }, both empty while loading. */
-export function useLiveFlights({ from, to, date, cabin }, on) {
-  const key = [from, to, date, cabin].join("|");
+/** Real flights for { from, to, date, cabin, adults, children, infants }: { data } or { error }, both empty while loading. */
+export function useLiveFlights({ from, to, date, cabin, adults, children, infants }, on) {
+  const key = [from, to, date, cabin, adults, children, infants].join("|");
   const [got, setGot] = useState({});
   useEffect(() => {
     if (!on) return undefined;
     let current = true;
-    post("flights", { from, to, date, cabin })
+    post("flights", { from, to, date, cabin, adults, children, infants })
       .then((data) => current && setGot({ key, data }))
       .catch((e) => current && setGot({ key, error: e.message }));
     return () => {
       current = false;
     };
-  }, [on, key, from, to, date, cabin]);
+  }, [on, key, from, to, date, cabin, adults, children, infants]);
   return got.key === key ? got : {};
 }
 
 /** The list of real flights. Travellers book them on the site they choose. */
-export default function LiveFlights({ data, error, search, people }) {
+export default function LiveFlights({ data, error, search }) {
   const [direct, setDirect] = useState(false);
   const [airline, setAirline] = useState("");
   const airlines = useMemo(() => [...new Set((data?.offers || []).flatMap((o) => o.airlines))].sort(), [data]);
@@ -59,12 +60,7 @@ export default function LiveFlights({ data, error, search, people }) {
         <label>
           <input type="checkbox" checked={direct} onChange={(e) => setDirect(e.target.checked)} /> {t("Direct only")}
         </label>
-        <select className="hub-input" aria-label={t("Airlines")} value={airline} onChange={(e) => setAirline(e.target.value)}>
-          <option value="">{t("All airlines")}</option>
-          {airlines.map((a) => (
-            <option key={a}>{a}</option>
-          ))}
-        </select>
+        <ChoiceMenu label={t("Airlines")} Icon={Plane} value={airline} onChange={setAirline} options={[{ value: "", label: t("All airlines") }, ...airlines.map((a) => ({ value: a, label: a }))]} />
       </div>
       {offers.length ? (
         <Results key={`${direct}|${airline}`} kind="flight" data={{ offers }} search={search} lazy />
@@ -76,9 +72,8 @@ export default function LiveFlights({ data, error, search, people }) {
         </div>
       )}
       <p className="hub-muted cp-foot">
-        <Clock size={14} /> Real prices from Google Flights for 1 adult, one way, checked{" "}
-        {new Date(data.checkedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. You book and pay on the site you choose, and it sets the final price
-        {people > 1 ? ` for all ${people} travellers` : ""}.
+        <Clock size={14} /> Real prices from Google Flights for {peopleIn(search) > 1 ? `all ${peopleIn(search)} travellers` : "1 adult"}, one way, checked{" "}
+        {new Date(data.checkedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. You book and pay on the site you choose, and it sets the final price.
       </p>
     </div>
   );

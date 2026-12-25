@@ -435,6 +435,11 @@ const ms = {
   "See prices": "Lihat harga",
   "Want to try booking inside BookingFlex?": "Mahu cuba menempah dalam BookingFlex?",
   "Use sample flights": "Guna penerbangan contoh",
+  "Standard seat, lowest price": "Tempat duduk biasa, harga terendah",
+  "Wider seat, more legroom": "Tempat duduk lebih luas, ruang kaki lebih",
+  "Extra space and lounge access": "Lebih ruang dan akses lounge",
+  "The most space and privacy": "Paling luas dan paling peribadi",
+  "{count} travellers, one way · real price": "{count} pengembara, sehala · harga sebenar",
 };
 
 export default ms;

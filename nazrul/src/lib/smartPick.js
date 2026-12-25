@@ -26,13 +26,13 @@ const typical = (offers) => {
   return p[Math.floor(p.length / 2)];
 };
 
-/** Flights or trains: { pick, cheapest, fastest, reasons, below } or null. */
-export function pickTrip(offers, cabin) {
+/** Flights or trains: { pick, cheapest, fastest, reasons, below } or null. Prices are for all `people`. */
+export function pickTrip(offers, cabin, people = 1) {
   if (!offers || !offers.length) return null;
   const timed = offers.filter((o) => o.minutes);
   const fastest = timed.length ? minBy(timed, (o) => o.minutes) : null;
   const cheapest = minBy(offers, (o) => o.price);
-  const cost = costs(cheapest.price, cabinOf(cabin).fare);
+  const cost = costs(cheapest.price, cabinOf(cabin).fare * people);
   const score = (o) =>
     o.price + (fastest && o.minutes ? ((o.minutes - fastest.minutes) / 60) * cost.hour : 0) + (o.stops || 0) * cost.stop + (isNight(o) ? cost.night : 0);
   const pick = minBy(offers, score);
@@ -86,8 +86,9 @@ export function otherSites(s) {
   if (s.mode === "flight") {
     const short = s.date.slice(2).replace(/-/g, "");
     const cabin = s.cabin && s.cabin !== "Economy" ? s.cabin.toLowerCase() : "";
+    const more = [cabin && `cabinclass=${cabin.replace(" ", "")}`, s.adults > 1 && `adultsv2=${s.adults}`].filter(Boolean).join("&");
     return [
-      ["Skyscanner", `https://www.skyscanner.com/transport/flights/${s.from.toLowerCase()}/${s.to.toLowerCase()}/${short}/${cabin && `?cabinclass=${cabin.replace(" ", "")}`}`],
+      ["Skyscanner", `https://www.skyscanner.com/transport/flights/${s.from.toLowerCase()}/${s.to.toLowerCase()}/${short}/${more && `?${more}`}`],
       ["Google Flights", `https://www.google.com/travel/flights?q=${q(`One way flights from ${s.from} to ${s.to} on ${s.date}${cabin && ` ${cabin} class`}`)}`],
     ];
   }

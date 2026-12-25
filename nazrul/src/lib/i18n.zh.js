@@ -418,6 +418,11 @@ const zh = {
   "See prices": "查看价格",
   "Want to try booking inside BookingFlex?": "想试试在 BookingFlex 内预订吗？",
   "Use sample flights": "使用示例航班",
+  "Standard seat, lowest price": "标准座位，价格最低",
+  "Wider seat, more legroom": "座位更宽，腿部空间更大",
+  "Extra space and lounge access": "更大空间，可使用贵宾室",
+  "The most space and privacy": "空间最大，私密性最好",
+  "{count} travellers, one way · real price": "{count}位旅客，单程 · 真实价格",
 };
 
 export default zh;

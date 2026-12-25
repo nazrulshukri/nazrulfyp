@@ -841,7 +841,7 @@ span.hub-chip {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 20%, rgba(2, 13, 22, 0.75));
+  background: linear-gradient(180deg, rgba(2, 13, 22, 0.15), rgba(2, 13, 22, 0.8) 85%);
 }
 .hub-trip-photo > div {
   position: relative;
@@ -897,8 +897,9 @@ span.hub-chip {
 }
 .hub-trip-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6px 10px;
   margin: 0;
 }
 .hub-trip-stats dt {
@@ -907,6 +908,8 @@ span.hub-chip {
 }
 .hub-trip-stats dd {
   margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -933,8 +936,8 @@ span.hub-chip {
 }
 .hub-deposit {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "seg amount" "note save";
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "seg seg" "amount note" "save save";
   gap: 8px;
 }
 .hub-deposit .hub-seg { grid-area: seg; }
@@ -2775,4 +2778,28 @@ span.hub-chip {
 .hub-my-id + p,
 .hub-inline + p {
   margin-top: 12px;
+}
+
+/* Who took a savings plan's photo (Wikimedia asks for a link). */
+.hub-trip-credit {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.hub-deposit .hub-seg button {
+  flex: 1;
+  min-height: 38px;
+  justify-content: center;
+}
+/* Safari draws its own grey box around a plain list; use ours. */
+select.hub-input,
+.hub-grid select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235f7589' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
 }

@@ -15,7 +15,7 @@ import { localDate, validateSearch } from "../lib/searchValidation";
 import { airportMeta } from "../lib/travelMeta";
 import { PlacePicker, DateRangeFields, TravellersPicker } from "./searchControls";
 import { WORLD_AIRPORTS } from "../lib/airports";
-import { CABINS } from "../lib/cabins";
+import CabinMenu from "./ChoiceMenu";
 
 // Values stay identical to the strings the results pages already understand.
 export const AIRPORTS = WORLD_AIRPORTS;
@@ -196,13 +196,7 @@ export default function Booking({ destinationPreset, mode: modeProp, onModeChang
             </span>
           )}
           {(mode === "flight" || mode === "vacation") && (
-            <select className="bf26-cabin-select" aria-label={t("Cabin class")} value={cabin} onChange={(e) => setCabin(e.target.value)}>
-              {CABINS.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {t(c.id)}
-                </option>
-              ))}
-            </select>
+            <CabinMenu value={cabin} onChange={setCabin} />
           )}
           <TravellersPicker
             value={party}

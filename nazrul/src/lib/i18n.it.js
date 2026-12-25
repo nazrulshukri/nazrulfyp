@@ -397,6 +397,11 @@ const it = {
   "See prices": "Vedi i prezzi",
   "Want to try booking inside BookingFlex?": "Vuoi provare a prenotare su BookingFlex?",
   "Use sample flights": "Usa voli di esempio",
+  "Standard seat, lowest price": "Posto standard, prezzo più basso",
+  "Wider seat, more legroom": "Posto più largo, più spazio",
+  "Extra space and lounge access": "Più spazio e accesso alla lounge",
+  "The most space and privacy": "Il massimo di spazio e privacy",
+  "{count} travellers, one way · real price": "{count} viaggiatori, solo andata · prezzo reale",
 };
 
 export default it;

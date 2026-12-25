@@ -143,8 +143,11 @@ export default function FlightResults({ returnLeg = false }) {
       to: airportMeta(b || "").code,
       date: (back ? params?.returnDate : params?.departureDate) || "",
       cabin: cabinOf(params?.cabin).id,
+      adults: Number(params?.adults ?? people),
+      children: Number(params?.children || 0),
+      infants: Number(params?.infants || 0),
     };
-  }, [params, back]);
+  }, [params, back, people]);
   const wantReal = !returnLeg && !sample && signedIn && live !== false && Boolean(params);
   const found = useLiveFlights(search, wantReal && live === true);
   // A failed way back stays on screen with its reason; the samples only cover the way out.
@@ -354,7 +357,7 @@ export default function FlightResults({ returnLeg = false }) {
           )}
         </div>
       )}
-      {returnLeg && live && <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}&cabin=${encodeURIComponent(cabin.id)}`}>
+      {returnLeg && live && <Link className="bf26-compare-link" to={`/compare?mode=flight&go=1&from=${from.code}&to=${to.code}&date=${currentDate}&cabin=${encodeURIComponent(cabin.id)}&adults=${search.adults}&children=${search.children}&infants=${search.infants}`}>
         <Search size={16} /> {t("Compare real prices from other sites")}
       </Link>}
 
@@ -419,7 +422,7 @@ export default function FlightResults({ returnLeg = false }) {
             <div className="bf26-from-price">
               <span className="bf26-kicker">{t("Fares from")}</span>
               <strong>{real ? realFare : formatMoney(cheapest)}</strong>
-              <small>{t(real ? "1 adult, one way · real price" : "per traveller · sample fare")}</small>
+              <small>{real ? t(people > 1 ? "{count} travellers, one way · real price" : "1 adult, one way · real price", { count: people }) : t("per traveller · sample fare")}</small>
             </div>
           )}
         </div>
@@ -486,7 +489,7 @@ export default function FlightResults({ returnLeg = false }) {
 
       {real ? (
         <>
-          <LiveFlights key={Object.values(search).join("|")} data={found.data} error={found.error} search={search} people={people} />
+          <LiveFlights key={Object.values(search).join("|")} data={found.data} error={found.error} search={search} />
           <p className="lf-samples">
             {t("Want to try booking inside BookingFlex?")}{" "}
             <button type="button" onClick={showSamples}>{t("Use sample flights")}</button>
