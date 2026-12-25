@@ -1,21 +1,53 @@
 import React, { useState } from "react";
 import { t } from "../lib/i18n";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import axios from "axios";
 import { Mail, ArrowLeft, Send, MailCheck, Loader2 } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
 import { EMAIL_RE, errorMessage } from "../lib/auth";
-import { AuthLayout, AuthField } from "./AuthKit";
+import { isNativeApp, SITE_URL } from "../lib/native";
+import { auth } from "./firebase";
+import { AuthLayout, AuthField, GoogleMark } from "./AuthKit";
 import london from "../img/assets/travel/london.jpg";
 
 const ForgotPassword = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [google, setGoogle] = useState(false);
   const [email, setEmail] = useState(location.state?.email || "");
   const [touched, setTouched] = useState(false);
   const [sent, setSent] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const invalid = !EMAIL_RE.test(email.trim()) && "Enter a valid email address";
+
+  // Google confirms who owns the address, so no email is needed.
+  async function resetWithGoogle() {
+    setError("");
+    // Google refuses to run inside apps, so the app does this in the browser.
+    if (isNativeApp) return window.location.assign(`${SITE_URL}/forgotpassword`);
+    setGoogle(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      const { user } = await signInWithPopup(auth, provider);
+      const idToken = await user.getIdToken();
+      signOut(auth).catch(() => {});
+      const { data } = await axios.post(`${API_BASE}/auth/google-reset`, { idToken });
+      navigate(`/reset-password/${data.token}`);
+    } catch (err) {
+      if (err?.code !== "auth/popup-closed-by-user" && err?.code !== "auth/cancelled-popup-request") {
+        setError(
+          err?.code === "auth/popup-blocked"
+            ? "Your browser blocked the Google window. Allow pop-ups for this site, then try again."
+            : errorMessage(err, "Google couldn't confirm it's you. Please try again."),
+        );
+      }
+    } finally {
+      setGoogle(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -38,11 +70,11 @@ const ForgotPassword = () => {
       image={london}
       kicker="Account help"
       title={t("Back on track in a minute.")}
-      text="We'll email you a secure link to choose a new password."
+      text="Reset it with Google in seconds, or get a secure link by email."
     >
       <header className="bf26-auth-head">
         <h1>{t("Forgot your password?")}</h1>
-        <p>{t("Enter the email you signed up with.")}</p>
+        <p>{auth || isNativeApp ? "Use Google to choose a new password now. No email needed." : t("Enter the email you signed up with.")}</p>
       </header>
       {sent ? (
         <div className="bf26-auth-done">
@@ -55,6 +87,16 @@ const ForgotPassword = () => {
         </div>
       ) : (
         <form className="bf26-auth-form" onSubmit={submit} noValidate>
+          {(auth || isNativeApp) && (
+            <>
+              <button type="button" className="bf26-auth-google" onClick={resetWithGoogle} disabled={google}>
+                {google ? <Loader2 size={17} className="bf26-spin" /> : <GoogleMark />} {google ? "Connecting…" : "Reset with Google"}
+              </button>
+              <div className="bf26-auth-or">
+                <span>or by email</span>
+              </div>
+            </>
+          )}
           <AuthField
             id="forgot-email"
             label={t("Email")}

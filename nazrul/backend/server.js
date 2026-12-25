@@ -1050,7 +1050,7 @@ app.post(['/forgotpassword', '/forgot-password'], requireMongoConnection, async 
     res.json(reply);
   } catch (error) {
     console.error('Forgot password error:', error);
-    res.status(500).json({ message: 'Could not send the reset email. Please try again.' });
+    res.status(502).json({ message: 'Our email is not working right now. Use "Reset with Google" above: it needs no email.' });
   }
 });
 
@@ -1351,6 +1351,29 @@ const AppCodeSchema = new mongoose.Schema({
 AppCodeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 const AppCode = mongoose.models.AppCode || mongoose.model('AppCode', AppCodeSchema);
 const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+
+// Reset a password without email: a fresh Google sign-in proves who owns the
+// address, and gets the same kind of token the reset email carries.
+app.post('/auth/google-reset', requireMongoConnection, async (req, res) => {
+  try {
+    const decoded = await verifyFirebaseIdToken(String(req.body.idToken || ''));
+    const fresh = Date.now() / 1000 - (decoded.auth_time || 0) < 10 * 60;
+    if (!decoded.email_verified || decoded.firebase?.sign_in_provider !== 'google.com' || !fresh) {
+      return res.status(401).json({ message: 'Please choose your Google account again.' });
+    }
+    const user = await findUserByEmail(normalizeEmail(decoded.email));
+    if (!user) {
+      return res.status(404).json({ message: `There is no BookingFlex account for ${decoded.email}. Choose another Google account, or create an account.` });
+    }
+    user.resetToken = jwt.sign({ userId: user._id, purpose: 'reset' }, JWT_SECRET, { expiresIn: '15m' });
+    user.resetTokenExpiration = Date.now() + 15 * 60 * 1000;
+    await user.save();
+    res.json({ token: user.resetToken });
+  } catch (err) {
+    console.error('Google reset error:', err.message);
+    res.status(401).json({ message: 'Google could not confirm it is you. Please try again.' });
+  }
+});
 
 app.post('/auth/app/start', (req, res) => {
   const secret = crypto.randomBytes(32).toString('hex');
