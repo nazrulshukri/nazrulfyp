@@ -1,18 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Baby, BedDouble, Check, Clock, Coffee, Dumbbell, ExternalLink, Flower2, Info, Loader2, ParkingCircle, PawPrint, Plane, Search, Sparkles, Star, TrainFront, Umbrella, UtensilsCrossed, Waves, Wifi } from "lucide-react";
+import { ArrowRight, Baby, BedDouble, Check, ChevronDown, Clock, Coffee, Dumbbell, ExternalLink, Flower2, Info, Loader2, ParkingCircle, PawPrint, Plane, Search, Sparkles, Star, TrainFront, Umbrella, UtensilsCrossed, Waves, Wifi } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
-import { authHeaders, useAdminRole } from "../lib/adminAccess";
+import { useAdminRole } from "../lib/adminAccess";
 import { WORLD_AIRPORTS, airportByCode, findAirport } from "../lib/airports";
 import { formatMoney } from "../lib/bookingStorage";
 import { cabinOf } from "../lib/cabins";
+import { dealUrl, peopleIn, post } from "../lib/compareApi";
 import { ECRL_CHECKED, ECRL_FARES, ECRL_TICKETS } from "../lib/ecrl";
 import { otherSites, pickHotel, pickTrip } from "../lib/smartPick";
 import { STATIONS, planJourneys, stationLabel } from "../lib/trainNetwork";
 import { useFareCalendar } from "../lib/fareCalendar";
 import { SITE_URL } from "../lib/native";
+import { formatDay } from "../lib/travelMeta";
 import { AirlineBadge } from "./AirlineBadge";
 import CabinMenu from "./ChoiceMenu";
+import { ReturnChoices, useReturns } from "./returnFlights";
 import { DateRangeFields, PlacePicker, TravellersPicker } from "./searchControls";
 import "./hub/Hub.css";
 import "./ComparePage.css";
@@ -41,9 +44,7 @@ const toggled = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [
 /** A whole number from the address bar, kept inside its limits. */
 const count = (v, low, high, fallback) => (/^\d+$/.test(v || "") ? Math.min(high, Math.max(low, Number(v))) : fallback);
 
-/** How many people a flight price is for. */
-export const peopleIn = (s) => (s?.adults || 1) + (s?.children || 0) + (s?.infants || 0);
-const priceFor = (s) => (peopleIn(s) > 1 ? `total for ${peopleIn(s)} travellers, one way` : "1 adult, one way");
+const priceFor = (s) => `${peopleIn(s) > 1 ? `total for ${peopleIn(s)} travellers` : "1 adult"}, ${s?.returnDate ? "both flights" : "one way"}`;
 
 const day = (offset) => {
   const d = new Date();
@@ -54,30 +55,12 @@ const length = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}
 const clock = (t) => (/\d{1,2}:\d{2}/.exec(t || "") || [""])[0];
 const stopsText = (o) => (o.stops ? `${o.stops} stop${o.stops > 1 ? "s" : ""}${o.via?.length ? ` in ${o.via.join(", ")}` : ""}` : "Direct");
 
-export async function post(path, body) {
-  const res = await fetch(`${API_BASE}/compare/${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...authHeaders() },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || "Something went wrong. Please try again.");
-  return data;
-}
-
-/** What each booking site charges for one flight or hotel. */
 /** Where "Book" goes: the seller's own page, or the flight on Google when it gives us no page for them. */
 export function sellerUrl(s, fallback) {
   if (s.link) return s.link;
   if (s.go) return `${SITE_URL}/go.html#${new URLSearchParams({ to: s.go.url, form: s.go.form, site: s.name })}`;
   return fallback;
 }
-
-/** The page for one flight: every site that sells it, with its price. */
-export const dealUrl = (search, id, backId) => {
-  const { from, to, date, returnDate, cabin, adults, children, infants } = search;
-  return `/flight-deal?${new URLSearchParams({ from, to, date, ...(returnDate ? { return: returnDate, back: backId } : {}), cabin, adults, children, infants, id })}`;
-};
 
 /**
  * What every site charges. With `onBook`, BookingFlex is the first row, at the
@@ -166,7 +149,7 @@ export function Sellers({ kind, search, offer, onLowest, onBook }) {
   );
 }
 
-function FlightLine({ o }) {
+function FlightLine({ o, showDate }) {
   return (
     <div className="cp-flight">
       <AirlineBadge name={o.airlines[0]} size={42} src={o.legs?.[0]?.logo} />
@@ -175,6 +158,7 @@ function FlightLine({ o }) {
           {clock(o.departs)} {o.from} <ArrowRight size={15} /> {clock(o.arrives)} {o.to}
         </strong>
         <small>
+          {showDate && `${formatDay(o.departs)} · `}
           {o.airlines.join(" + ")} · {o.minutes ? `${length(o.minutes)} · ` : ""}
           {stopsText(o)}
         </small>
@@ -215,10 +199,51 @@ function TrainLine({ o }) {
 }
 const LINES = { flight: FlightLine, hotel: HotelLine, train: TrainLine };
 
-function SmartPick({ kind, best, search, count }) {
+/** The chosen way back of a return ticket, or null until it is loaded. */
+const wayOf = (back, id) => (back?.offers ? back.offers.find((b) => b.id === id) || back.offers[0] : null);
+
+/** The second flight of a return ticket, under the first. */
+function ReturnLine({ search, back, way, onBack, onChoose }) {
+  const [choosing, setChoosing] = useState(false);
+  if (!way) {
+    return (
+      <p className="cp-back" role="status">
+        <strong>
+          {search.to} → {search.from}, {formatDay(search.returnDate)}
+        </strong>
+        {back?.error ||
+          (back ? (
+            <span className="hub-muted">
+              <Loader2 size={14} className="hub-spin" /> Looking for return flights…
+            </span>
+          ) : (
+            <button type="button" className="lf-change" onClick={onBack}>
+              Show return flight <ChevronDown size={14} />
+            </button>
+          ))}
+      </p>
+    );
+  }
+  return (
+    <div className="cp-back">
+      <FlightLine o={way} showDate />
+      {back.offers.length > 1 && (
+        <button type="button" className="lf-change" aria-expanded={choosing} onClick={() => setChoosing((v) => !v)}>
+          Change return flight <ChevronDown size={14} />
+        </button>
+      )}
+      {choosing && <ReturnChoices options={back.offers} chosen={way} onChoose={onChoose} />}
+    </div>
+  );
+}
+
+function SmartPick({ kind, best, search, count, back, onBack }) {
   const [lowest, setLowest] = useState(null); // the cheapest site, once we know it
   const Line = LINES[kind];
   const o = best.pick;
+  const isReturn = kind === "flight" && Boolean(search.returnDate);
+  const [backId, setBackId] = useState(null);
+  const way = isReturn ? wayOf(back, backId) : null;
   const site = lowest && lowest.price < o.price ? lowest : null;
   return (
     <section className="hub-card cp-smart">
@@ -231,15 +256,16 @@ function SmartPick({ kind, best, search, count }) {
         </small>
       </header>
       <div className="cp-smart-top">
-        <Line o={o} />
+        <Line o={o} showDate={isReturn} />
         <span className="cp-price">
-          <strong>{formatMoney(site ? site.price : o.price)}</strong>
+          <strong>{formatMoney(site ? site.price : way ? way.price : o.price)}</strong>
           <small>
             {kind === "hotel" ? "whole stay" : priceFor(search)}
             {site && `, on ${site.name}`}
           </small>
         </span>
       </div>
+      {isReturn && <ReturnLine search={search} back={back} way={way} onBack={onBack} onChoose={setBackId} />}
       <ul className="cp-why" aria-label="Why we chose it">
         {best.reasons.map((r) => (
           <li key={r}>
@@ -258,9 +284,9 @@ function SmartPick({ kind, best, search, count }) {
           {best.but.length > 1 ? `${best.but.slice(0, -1).join(", ")} and ${best.but[best.but.length - 1]}` : best.but[0]}.
         </p>
       )}
-      {o.sellers &&
+      {(isReturn ? way?.sellers : o.sellers) &&
         (kind === "flight" ? (
-          <Link className="hub-btn" to={dealUrl(search, o.id)} state={{ offer: o }}>
+          <Link className="hub-btn" to={dealUrl(search, o.id, way?.id)} state={{ offer: o, back: way }}>
             Select <ArrowRight size={16} />
           </Link>
         ) : (
@@ -270,28 +296,32 @@ function SmartPick({ kind, best, search, count }) {
   );
 }
 
-function OfferRow({ kind, o, best, search }) {
+function OfferRow({ kind, o, best, search, back, onBack }) {
   const [open, setOpen] = useState(false);
+  const isReturn = kind === "flight" && Boolean(search.returnDate);
+  const [backId, setBackId] = useState(null);
+  const way = isReturn ? wayOf(back, backId) : null;
   const Line = LINES[kind];
   const tags = [
     o.id === best.pick.id && "Smart pick",
-    o.id === best.cheapest.id && "Cheapest",
+    o.id === best.cheapest.id && !(way && way.price > o.price) && "Cheapest",
     best.fastest && o.id === best.fastest.id && "Fastest",
     best.top && o.id === best.top.id && "Best rated",
   ].filter(Boolean);
   return (
     <li className="cp-row">
       <div className="cp-row-top">
-        <Line o={o} />
+        <Line o={o} showDate={isReturn} />
         <span className="cp-tags">
           {tags.map((t) => (
             <b key={t}>{t}</b>
           ))}
         </span>
         <span className="cp-price">
-          <strong>{formatMoney(o.price)}</strong>
-          {o.sellers && kind === "flight" && (
-            <Link to={dealUrl(search, o.id)} state={{ offer: o }}>
+          <strong>{formatMoney(way ? way.price : o.price)}</strong>
+          {isReturn && <small>both flights</small>}
+          {kind === "flight" && (isReturn ? way?.sellers : o.sellers) && (
+            <Link to={dealUrl(search, o.id, way?.id)} state={{ offer: o, back: way }}>
               Select
             </Link>
           )}
@@ -302,6 +332,7 @@ function OfferRow({ kind, o, best, search }) {
           )}
         </span>
       </div>
+      {isReturn && <ReturnLine search={search} back={back} way={way} onBack={onBack} onChoose={setBackId} />}
       {open && <Sellers kind={kind} search={search} offer={o} />}
     </li>
   );
@@ -320,10 +351,11 @@ function Results({ kind, data, search }) {
   const best = useMemo(() => (kind === "hotel" ? pickHotel(data.offers) : pickTrip(data.offers, search?.cabin, peopleIn(search))), [kind, data, search]);
   const sorts = SORTS.filter(([id]) => (kind === "hotel" ? id !== "time" : id !== "rating") && (id !== "time" || data.offers.some((o) => o.minutes)));
   const rows = useMemo(() => [...data.offers].sort((SORTS.find(([id]) => id === sort) || SORTS[0])[2]), [data, sort]);
+  const [backs, loadBack] = useReturns(search, search?.returnDate && best?.pick.returns ? best.pick.id : null);
   if (!best) return null;
   return (
     <>
-      <SmartPick key={best.pick.id} kind={kind} best={best} search={search} count={data.offers.length} />
+      <SmartPick key={best.pick.id} back={backs[best.pick.id]} onBack={() => loadBack(best.pick.id)} kind={kind} best={best} search={search} count={data.offers.length} />
       <section className="hub-card">
         <div className="hub-card-head">
           <h2>All {data.offers.length} options</h2>
@@ -337,7 +369,7 @@ function Results({ kind, data, search }) {
         </div>
         <ul className="cp-list">
           {rows.slice(0, count).map((o) => (
-            <OfferRow key={o.id} kind={kind} o={o} best={best} search={search} />
+            <OfferRow key={o.id} back={backs[o.id]} onBack={() => loadBack(o.id)} kind={kind} o={o} best={best} search={search} />
           ))}
         </ul>
         {rows.length > count && (
@@ -401,6 +433,9 @@ function LiveCompare({ kind, live }) {
   const [from, setFrom] = useState(() => airport("from", "KUL"));
   const [to, setTo] = useState(() => airport("to", ""));
   const [date, setDate] = useState(params.get("date") || day(30));
+  // A search that came in through a link without a return date is one way.
+  const [returnDate, setReturnDate] = useState(() => params.get("return") || (params.get("go") === "1" ? "" : day(40)));
+  const [round, setRound] = useState(Boolean(returnDate));
   const [cabin, setCabin] = useState(cabinOf(params.get("cabin")).id);
   const [city, setCity] = useState(params.get("city") || "");
   const [checkIn, setCheckIn] = useState(params.get("in") || day(30));
@@ -422,15 +457,15 @@ function LiveCompare({ kind, live }) {
   const search = useMemo(
     () =>
       kind === "flight"
-        ? { mode: kind, from: findAirport(from)?.code, to: findAirport(to)?.code, date, cabin, ...party }
+        ? { mode: kind, from: findAirport(from)?.code, to: findAirport(to)?.code, date, returnDate: round ? returnDate : undefined, cabin, ...party }
         : { mode: kind, city: city.trim(), checkIn, checkOut, adults: party.adults, stars, features },
-    [kind, from, to, date, cabin, city, checkIn, checkOut, party, stars, features],
+    [kind, from, to, date, round, returnDate, cabin, city, checkIn, checkOut, party, stars, features],
   );
   const fares = useFareCalendar({ from: search.from, to: search.to, cabin }, kind === "flight" && live === true);
-  const complete = kind === "flight" ? search.from && search.to && search.date : search.city && checkIn && checkOut;
+  const complete = kind === "flight" ? search.from && search.to && search.date && (!round || returnDate) : search.city && checkIn && checkOut;
 
   const run = useCallback(async () => {
-    if (!complete) return setError(kind === "flight" ? "Choose both airports and a date." : "Choose a city and your dates.");
+    if (!complete) return setError(kind === "flight" ? (round && !returnDate ? "Choose both airports and your two dates." : "Choose both airports and a date.") : "Choose a city and your dates.");
     const mine = ++latest.current;
     setBusy(true);
     setError(null);
@@ -443,7 +478,7 @@ function LiveCompare({ kind, live }) {
     }
     if (mine === latest.current) setBusy(false);
     return undefined;
-  }, [complete, kind, search]);
+  }, [complete, kind, search, round, returnDate]);
 
   // Coming from the flight or hotel results: search straight away, once.
   const auto = useRef(params.get("go") === "1");
@@ -453,7 +488,7 @@ function LiveCompare({ kind, live }) {
     run();
   }, [live, run]);
 
-  const address = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) }).toString();
+  const address = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, ...(round ? { return: returnDate } : {}), cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) }).toString();
 
   const submit = (e) => {
     e.preventDefault();
@@ -465,12 +500,43 @@ function LiveCompare({ kind, live }) {
   return (
     <>
       <form className="hub-card" onSubmit={submit}>
-        <div className={`cp-fields ${kind === "flight" ? "is-flight" : "is-hotel"}`}>
+        {kind === "flight" && (
+          <div className="bf26-trip-toggle cp-trip" role="group" aria-label="Trip type">
+            {[[true, "Round trip"], [false, "One way"]].map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={round === value}
+                className={round === value ? "is-active" : ""}
+                onClick={() => {
+                  setRound(value);
+                  if (value && !(returnDate >= date)) setReturnDate("");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className={`cp-fields ${kind === "flight" ? "is-flight" : "is-hotel"} ${kind === "flight" && round ? "is-round" : ""}`}>
           {kind === "flight" ? (
             <>
               <PlacePicker label="From" value={from} onChange={setFrom} options={WORLD_AIRPORTS} placeholder="Choose an airport" hint="Any airport" />
               <PlacePicker label="To" value={to} onChange={setTo} options={WORLD_AIRPORTS} placeholder="Where to?" hint="Any airport" />
-              <DateRangeFields range={false} start={date} onChange={(v) => setDate(v)} fares={fares} min={day(0)} max={day(325)} labels={["Date"]} hints={["One way"]} />
+              <DateRangeFields
+                range={round}
+                start={date}
+                end={round ? returnDate : ""}
+                onChange={(a, b) => {
+                  setDate(a);
+                  if (round) setReturnDate(b);
+                }}
+                fares={fares}
+                min={day(0)}
+                max={day(325)}
+                labels={round ? ["Going", "Coming back"] : ["Date"]}
+                hints={round ? ["Your first flight", "Your return flight"] : ["One way"]}
+              />
               <CabinMenu value={cabin} onChange={setCabin} />
               <TravellersPicker value={party} onChange={setParty} />
             </>
@@ -557,8 +623,7 @@ function LiveCompare({ kind, live }) {
           <Results key={JSON.stringify(result.search)} kind={kind} data={result.data} search={result.search} />
           <p className="hub-muted cp-foot">
             <Clock size={14} /> Prices from {kind === "flight" ? "Google Flights" : "Google Hotels"}, checked{" "}
-            {new Date(result.data.checkedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. The site you book with sets the final price.
-            {kind === "flight" && " For a return trip, compare each way on its own."}
+            {new Date(result.data.checkedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. {kind === "flight" ? "Prices can change until a ticket is issued." : "The site you book with sets the final price."}
           </p>
         </>
       )}
@@ -596,7 +661,8 @@ export default function ComparePage() {
       </header>
       {mode === "train" ? <TrainCompare /> : <LiveCompare key={mode} kind={mode} live={live} />}
       <p className="hub-muted cp-foot">
-        BookingFlex's own fares are samples, so they aren't part of this comparison. <Link to="/contact">Need help?</Link>
+        {mode === "flight" && "You book flights here on BookingFlex, at the lowest price we find. "}
+        <Link to="/contact">Need help?</Link>
       </p>
     </div>
   );

@@ -1,14 +1,15 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BadgeDollarSign, Check, ChevronDown, Clock, Leaf, Loader2, Luggage, Moon, Plane, SlidersHorizontal, Sparkles, Sun, Sunrise, Sunset, X, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { API_BASE } from "../lib/apiConfig";
 import { formatMoney } from "../lib/bookingStorage";
 import { t } from "../lib/i18n";
+import { dealUrl, peopleIn, post } from "../lib/compareApi";
 import { clock, daysLater, filterFlights, lowestBy, stopGroup } from "../lib/liveFlights";
 import { pickTrip } from "../lib/smartPick";
 import { formatDay, minutesToLabel } from "../lib/travelMeta";
 import { AirlineBadge } from "./AirlineBadge";
-import { dealUrl, peopleIn, post } from "./ComparePage";
+import { ReturnChoices, STOPS, useReturns } from "./returnFlights";
 
 /** Whether real prices are switched on: null while we ask. */
 export function useLiveStatus() {
@@ -43,7 +44,6 @@ export function useLiveFlights({ from, to, date, returnDate, cabin, adults, chil
   return got.key === key ? got : {};
 }
 
-const STOPS = ["Direct", "1 stop", "2+ stops"];
 const SLOTS = [
   ["Morning", "05–12", Sunrise, (h) => h >= 5 && h < 12],
   ["Afternoon", "12–18", Sun, (h) => h >= 12 && h < 18],
@@ -140,40 +140,6 @@ function FlightRow({ o, cabin, showDate, children }) {
           <span>{o.to}</span>
         </div>
       </div>
-    </div>
-  );
-}
-
-const BACKS = 5;
-
-/** The ways back that go with a flight. Picking one changes the card's price. */
-function ReturnChoices({ options, chosen, onChoose }) {
-  const [all, setAll] = useState(false);
-  return (
-    <div className="lf-backs" role="radiogroup" aria-label={t("Choose your return flight")}>
-      {(all ? options : options.slice(0, BACKS)).map((b) => {
-        const later = daysLater(b.departs, b.arrives);
-        return (
-          <button key={b.id} type="button" role="radio" aria-checked={b.id === chosen.id} className={b.id === chosen.id ? "is-active" : ""} onClick={() => onChoose(b.id)}>
-            <AirlineBadge name={b.airlines[0]} size={28} src={b.legs?.[0]?.logo} />
-            <span>
-              <strong>
-                {clock(b.departs)} – {clock(b.arrives)}
-                {later !== 0 && <sup>{later > 0 ? `+${later}` : later}</sup>}
-              </strong>
-              <small>
-                {[b.airlines.join(" + "), b.minutes && minutesToLabel(b.minutes), t(b.stops < 2 ? STOPS[b.stops] : "{count} stops", { count: b.stops })].filter(Boolean).join(" · ")}
-              </small>
-            </span>
-            <b>{money(b.price)}</b>
-          </button>
-        );
-      })}
-      {!all && options.length > BACKS && (
-        <button type="button" className="lf-backs-more" onClick={() => setAll(true)}>
-          {t("Show more")} ({options.length - BACKS})
-        </button>
-      )}
     </div>
   );
 }
@@ -313,24 +279,8 @@ export default function LiveFlights({ data, error, search, vacation }) {
   const [open, setOpen] = useState(false); // the filters, on small screens
   const all = useMemo(() => data?.offers || [], [data]);
   const people = peopleIn(search);
-  const [backs, setBacks] = useState({}); // flight id -> { offers } | { error } | {} while loading
-  const asked = useRef(new Set());
-  const loadBack = useCallback(
-    (id) => {
-      if (asked.current.has(id)) return;
-      asked.current.add(id);
-      const put = (value) => setBacks((b) => ({ ...b, [id]: value }));
-      put({});
-      post("flights/returns", { ...search, id })
-        .then((d) => put({ offers: d.offers }))
-        .catch((e) => put({ error: e.message }));
-    },
-    [search],
-  );
   const first = search.returnDate && all[0]?.returns ? all[0].id : null; // the list comes cheapest first
-  useEffect(() => {
-    if (first) loadBack(first);
-  }, [first, loadBack]);
+  const [backs, loadBack] = useReturns(search, first);
 
   const options = useMemo(() => {
     const times = all.map((o) => o.minutes).filter(Boolean);
