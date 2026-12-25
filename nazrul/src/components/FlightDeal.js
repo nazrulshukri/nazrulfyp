@@ -17,7 +17,6 @@ export default function FlightDeal() {
   const [params] = useSearchParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const signedIn = Boolean(localStorage.getItem("token"));
   const id = params.get("id") || "";
   const search = useMemo(() => {
     const number = (key, fallback) => (/^\d$/.test(params.get(key) || "") ? Number(params.get(key)) : fallback);
@@ -37,7 +36,7 @@ export default function FlightDeal() {
 
   // Opened from a saved link: look the flight up again.
   useEffect(() => {
-    if (offer || !signedIn) return undefined;
+    if (offer) return undefined;
     let current = true;
     post("flights", search)
       .then((d) => {
@@ -50,7 +49,7 @@ export default function FlightDeal() {
     return () => {
       current = false;
     };
-  }, [offer, signedIn, search, id]);
+  }, [offer, search, id]);
   const onLowest = useCallback((seller, link) => setLowest({ seller, link }), []);
 
   const people = peopleIn(search);
@@ -67,21 +66,19 @@ export default function FlightDeal() {
         </button>
       </div>
 
-      {!signedIn ? (
-        <div className="bf26-empty-card">
-          <Plane size={28} />
-          <h2>{t("Sign in to see real prices")}</h2>
-          <Link className="bf26-primary" to="/signin" state={{ from: dealUrl(search, id) }}>
-            {t("Sign in")} <ArrowRight size={16} />
-          </Link>
-        </div>
-      ) : error ? (
+      {error ? (
         <div className="bf26-empty-card">
           <Plane size={28} />
           <h2>{error}</h2>
-          <Link className="bf26-primary" to={compare}>
-            {t("Search flights")} <ArrowRight size={16} />
-          </Link>
+          {/sign in/i.test(error) ? (
+            <Link className="bf26-primary" to="/signin" state={{ from: dealUrl(search, id) }}>
+              {t("Sign in")} <ArrowRight size={16} />
+            </Link>
+          ) : (
+            <Link className="bf26-primary" to={compare}>
+              {t("Search flights")} <ArrowRight size={16} />
+            </Link>
+          )}
         </div>
       ) : !offer ? (
         <p className="fd-wait" role="status">

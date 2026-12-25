@@ -455,7 +455,7 @@ const ms = {
   "Your flight": "Penerbangan anda",
   "Choose where to book": "Pilih tempat menempah",
   "Book on {name}": "Tempah di {name}",
-  "Sign in to see a price on each day.": "Log masuk untuk melihat harga setiap hari.",
+  "Choose From and To, and each day shows its real price.": "Pilih Dari dan Ke, dan setiap hari menunjukkan harga sebenar.",
   "Getting real prices for each day…": "Mendapatkan harga sebenar setiap hari…",
   "cheapest real price per adult, one way": "harga sebenar termurah setiap dewasa, sehala",
   "Cheapest days": "Hari termurah",

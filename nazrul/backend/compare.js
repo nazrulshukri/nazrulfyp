@@ -8,13 +8,19 @@
 // Prices come from Google Flights and Google Hotels through SerpApi. Every
 // lookup is kept for 3 hours, so the same search is only paid for once, and the
 // monthly limit is shared with the admin price monitor (priceWatch.js).
+const crypto = require("crypto");
 const express = require("express");
 const mongoose = require("mongoose");
-const { requireUser } = require("./authz");
+const { readUser, roleFor } = require("./authz");
 const { apiKey, serpapi, takeSearch } = require("./priceWatch");
 
 const KEEP_MS = 3 * 3600_000;
 const USER_DAILY = Math.max(1, Number(process.env.COMPARE_DAILY_PER_USER) || 12);
+// Visitors who aren't signed in get a few new searches a day, and all of them
+// together at most this many a month, so they can't use up everyone's searches.
+const setting = (name, fallback) => (/^\d+$/.test(process.env[name] || "") ? Number(process.env[name]) : fallback);
+const GUEST_DAILY = setting("COMPARE_DAILY_PER_GUEST", 6);
+const GUESTS_MONTHLY = setting("COMPARE_MONTHLY_GUESTS", 120);
 
 const model = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
 const Lookup = model(
@@ -54,13 +60,30 @@ function dateOf(value, name) {
   return s;
 }
 
-async function countForUser(id) {
-  const _id = `${id}:${new Date().toISOString().slice(0, 10)}`;
-  await LookupUse.updateOne({ _id }, { $setOnInsert: { used: 0, expires: new Date(Date.now() + 48 * 3600_000) } }, { upsert: true }).catch((e) => {
+/** Counts one search. False when `limit` is reached. */
+async function countOne(_id, limit, keepDays) {
+  await LookupUse.updateOne({ _id }, { $setOnInsert: { used: 0, expires: new Date(Date.now() + keepDays * 86400_000) } }, { upsert: true }).catch((e) => {
     if (e.code !== 11000) throw e;
   });
-  const row = await LookupUse.findOneAndUpdate({ _id, used: { $lt: USER_DAILY } }, { $inc: { used: 1 } });
-  if (!row) throw new Refused(429, "You've used today's price searches. Please come back tomorrow.");
+  return Boolean(await LookupUse.findOneAndUpdate({ _id, used: { $lt: limit } }, { $inc: { used: 1 } }));
+}
+
+async function countForUser(user) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (user.guest) {
+    if (!(await countOne(`${user.guest}:${today}`, GUEST_DAILY, 2))) throw new Refused(429, "You've used today's free price searches. Sign in to get more.");
+    if (!(await countOne(`guests:${today.slice(0, 7)}`, GUESTS_MONTHLY, 40))) throw new Refused(429, "Please sign in to see new real prices.");
+    return;
+  }
+  if (await roleFor(user.email)) return; // admins only share the monthly limit
+  if (!(await countOne(`${user.id || user.email}:${today}`, USER_DAILY, 2))) throw new Refused(429, "You've used today's price searches. Please come back tomorrow.");
+}
+
+/** Signed-in traveller, or a visitor known only by a scrambled address (never the address itself). */
+function whoAsks(req, res, next) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  req.user = readUser(req) || { guest: `guest:${crypto.createHmac("sha256", process.env.JWT_SECRET || "guest").update(ip).digest("hex").slice(0, 24)}` };
+  next();
 }
 
 // Two people asking for the same thing at once share one search.
@@ -73,7 +96,7 @@ async function lookup(key, user, params, read, keep = KEEP_MS) {
     running.set(
       key,
       (async () => {
-        await countForUser(user.id || user.email);
+        await countForUser(user);
         if (!(await takeSearch())) throw new Refused(429, "This month's price searches are used up. They start again on the 1st.");
         let body;
         try {
@@ -320,7 +343,7 @@ const send = (res, row) => res.json({ ...row.data, checkedAt: row.at });
 const router = express.Router();
 
 router.get("/status", (req, res) => res.json({ live: Boolean(apiKey()) }));
-router.use(requireUser);
+router.use(whoAsks);
 router.use((req, res, next) => (mongoose.connection.readyState === 1 ? next() : res.status(503).json({ message: "The database isn't connected." })));
 
 router.post("/flights", wrap(async (req, res) => {

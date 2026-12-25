@@ -40,31 +40,30 @@ async function load(key, route, months, changed) {
       const d = await ask({ ...route, month });
       put({ prices: { ...now.prices, ...d.prices }, until: d.until });
     } catch (e) {
-      // 503: prices aren't switched on; 400: too far ahead. Neither needs a message.
-      put({ error: e.status === 429 ? e.message : " ", failedAt: Date.now() });
+      put({ error: e.message || "Real prices didn't load. Please try again later.", failedAt: Date.now() });
       break;
     }
   }
   put({ waiting: false });
 }
 
-/** Day prices for { from, to, cabin }, and the way back. `show(which, date)` loads the two months on screen. */
+/** Day prices for { from, to, cabin }, and the way back. `show(which, date)` loads the two months on screen; it is missing until both airports are chosen. */
 export function useFareCalendar({ from, to, cabin }, on = true) {
   const [, redraw] = useState(0);
-  const signedIn = Boolean(localStorage.getItem("token"));
   const ready = on && Boolean(from && to && from !== to);
   const show = useCallback(
     (which, date) => {
-      if (!ready || !signedIn) return;
+      if (!ready) return;
       const route = which === "end" ? { from: to, to: from, cabin } : { from, to, cabin };
       const next = new Date(date.getFullYear(), date.getMonth() + 1, 1);
       load(`${route.from}-${route.to}|${cabin}`, route, [monthOf(date), monthOf(next)], () => redraw((n) => n + 1));
     },
-    [ready, signedIn, from, to, cabin],
+    [ready, from, to, cabin],
   );
-  if (!ready) return null;
+  if (!on) return null;
+  if (!ready) return { start: EMPTY, end: EMPTY };
   const read = (a, b) => routes.get(`${a}-${b}|${cabin}`) || EMPTY;
-  return { start: { ...read(from, to), route: `${from} → ${to}` }, end: { ...read(to, from), route: `${to} → ${from}` }, show, signedIn };
+  return { start: { ...read(from, to), route: `${from} → ${to}` }, end: { ...read(to, from), route: `${to} → ${from}` }, show };
 }
 
 /** Day prices we already have, for free. Never uses a search. */
@@ -101,8 +100,9 @@ export function cheapDays(prices, shown) {
 
 export const fareNote = (fares, which) => {
   const side = fares[which];
-  if (!fares.signedIn) return t("Sign in to see a price on each day.");
+  if (!fares.show) return t("Choose From and To, and each day shows its real price.");
   if (side.waiting) return t("Getting real prices for each day…");
-  if (side.error) return side.error.trim();
-  return Object.keys(side.prices).length ? `${side.route} · ${t("cheapest real price per adult, one way")}` : "";
+  const has = Object.keys(side.prices).length > 0;
+  if (side.error && !has) return side.error;
+  return has ? `${side.route} · ${t("cheapest real price per adult, one way")}` : "";
 };

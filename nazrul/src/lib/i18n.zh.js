@@ -438,7 +438,7 @@ const zh = {
   "Your flight": "您的航班",
   "Choose where to book": "选择预订网站",
   "Book on {name}": "在{name}预订",
-  "Sign in to see a price on each day.": "登录即可查看每天的价格。",
+  "Choose From and To, and each day shows its real price.": "选择出发地和目的地，即可看到每天的真实价格。",
   "Getting real prices for each day…": "正在获取每天的真实价格…",
   "cheapest real price per adult, one way": "每位成人单程最低真实价格",
   "Cheapest days": "最便宜的日子",
