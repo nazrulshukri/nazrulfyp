@@ -13,7 +13,7 @@ const NIGHT = { ...DAY, clear: Moon, partly: CloudMoon };
  * The weather where and when a flight takes off and lands. `from` and `to` are
  * airport codes; the times are local there. `compact` is the version inside a card.
  */
-export default function FlightWeather({ from, to, departs, arrives, compact = false }) {
+export default function FlightWeather({ from, to, departs, arrives, compact = false, title = "Weather at your flight times" }) {
   const [data, setData] = useState(null); // [take-off, landing]
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -38,8 +38,8 @@ export default function FlightWeather({ from, to, departs, arrives, compact = fa
     ["Landing", PlaneLanding, to, arrives],
   ];
   return (
-    <section className={`fw ${compact ? "is-compact" : ""}`} aria-label={t("Weather at your flight times")} aria-busy={!data}>
-      {!compact && <h2>{t("Weather at your flight times")}</h2>}
+    <section className={`fw ${compact ? "is-compact" : ""}`} aria-label={t(title)} aria-busy={!data}>
+      {!compact && <h2>{t(title)}</h2>}
       {nothing ? (
         <p className="fw-note">{t("The weather isn't available right now.")}</p>
       ) : (

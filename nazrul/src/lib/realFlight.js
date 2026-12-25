@@ -27,5 +27,10 @@ export function checkoutFlight(offer, search, seller) {
   };
 }
 
-/** Whether the way back leaves after the way out lands (both are local times there). */
-export const fitsTogether = (out, back) => back.departure > out.arrival;
+/** Both flights of a return ticket. The one price covers both, so it sits on the way out. */
+export function checkoutReturn(offer, back, search, seller) {
+  return {
+    outboundFlight: { ...checkoutFlight(offer, search, seller), price: seller?.price ?? back.price },
+    returnFlight: { ...checkoutFlight(back, { ...search, from: search.to, to: search.from }), price: 0, included: true },
+  };
+}

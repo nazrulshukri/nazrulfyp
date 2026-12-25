@@ -1,6 +1,8 @@
 // Compares real prices from many booking sites for travellers.
 //   GET  /compare/status          { live }: whether real prices are switched on
-//   POST /compare/flights         one-way flights { from, to, date, cabin, adults, children, infants }
+//   POST /compare/flights         flights { from, to, date, returnDate?, cabin, adults, children, infants }.
+//                                 With returnDate, prices are for a return ticket.
+//   POST /compare/flights/returns the ways back that go with one of those flights
 //   POST /compare/flights/sellers which sites sell one of those flights, with prices
 //   POST /compare/calendar        cheapest one-way price per day { from, to, cabin, month, peek }
 //   POST /compare/hotels          hotels { city, checkIn, checkOut, adults, stars, features }
@@ -19,7 +21,7 @@ const USER_DAILY = Math.max(1, Number(process.env.COMPARE_DAILY_PER_USER) || 12)
 // Visitors who aren't signed in get a few new searches a day, and all of them
 // together at most this many a month, so they can't use up everyone's searches.
 const setting = (name, fallback) => (/^\d+$/.test(process.env[name] || "") ? Number(process.env[name]) : fallback);
-const GUEST_DAILY = setting("COMPARE_DAILY_PER_GUEST", 6);
+const GUEST_DAILY = setting("COMPARE_DAILY_PER_GUEST", 10);
 const GUESTS_MONTHLY = setting("COMPARE_MONTHLY_GUESTS", 120);
 
 const model = (name, schema) => mongoose.models[name] || mongoose.model(name, schema);
@@ -128,7 +130,8 @@ function readFlights(body) {
     if (!id || offers.some((o) => o.id === id)) continue;
     const first = legs[0].departure_airport || {};
     const last = legs[legs.length - 1].arrival_airport || {};
-    if (f.booking_token) tokens[Buffer.from(id).toString("base64url")] = String(f.booking_token);
+    // On a return ticket the way out only leads to the ways back; those can be booked.
+    if (f.booking_token || f.departure_token) tokens[Buffer.from(id).toString("base64url")] = String(f.booking_token || f.departure_token);
     offers.push({
       id,
       price,
@@ -158,6 +161,7 @@ function readFlights(body) {
       co2: f.carbon_emissions && Number.isInteger(f.carbon_emissions.difference_percent) ? f.carbon_emissions.difference_percent : undefined,
       bags: (Array.isArray(f.extensions) ? f.extensions : []).filter((x) => /bag|carry/i.test(x)).slice(0, 3).map((x) => clip(x, 60)),
       sellers: Boolean(f.booking_token),
+      returns: !f.booking_token && Boolean(f.departure_token),
     });
   }
   if (!offers.length) throw new Refused(404, "No flights with a price were found for that date.");
@@ -177,7 +181,9 @@ function sellerPage(request) {
 function readFlightSellers(body) {
   const best = new Map();
   for (const o of body.booking_options || []) {
-    const s = o.together;
+    // Two separate tickets, one each way: the price is both together.
+    const two = o.separate_tickets && o.departing && o.returning && num(o.departing.price) && num(o.returning.price);
+    const s = two ? { ...o.departing, book_with: [...new Set([o.departing.book_with, o.returning.book_with])].join(" + "), price: num(o.departing.price) + num(o.returning.price), option_title: "Two separate tickets", booking_request: undefined } : o.together;
     const price = s && num(s.price);
     const name = s && clip(s.book_with, 60);
     if (!price || !name || (best.has(name) && best.get(name).price <= price)) continue;
@@ -280,6 +286,8 @@ const readCalendar = (end) => (body) => {
 function flightSearch(b) {
   const { from, to, cabin } = routeOf(b);
   const date = dateOf(b.date, "a date");
+  const back = b.returnDate === undefined ? null : dateOf(b.returnDate, "a return date");
+  if (back && back < date) throw new Refused(400, "The return date must be after the first flight.");
   const adults = headcount(b.adults, 1);
   const children = headcount(b.children, 0);
   const infants = headcount(b.infants, 0);
@@ -287,8 +295,8 @@ function flightSearch(b) {
   if (infants > adults) throw new Refused(400, "Each infant needs an adult's lap.");
   const party = { adults: String(adults), ...(children ? { children: String(children) } : {}), ...(infants ? { infants_on_lap: String(infants) } : {}) };
   return {
-    key: `flight2:${from}-${to}:${date}:${CABINS[cabin]}:${adults}-${children}-${infants}`,
-    params: { engine: "google_flights", type: "2", departure_id: from, arrival_id: to, outbound_date: date, ...party, travel_class: CABINS[cabin], show_hidden: "true" },
+    key: `flight2:${from}-${to}:${date}${back ? `~${back}` : ""}:${CABINS[cabin]}:${adults}-${children}-${infants}`,
+    params: { engine: "google_flights", type: back ? "1" : "2", departure_id: from, arrival_id: to, outbound_date: date, ...(back ? { return_date: back } : {}), ...party, travel_class: CABINS[cabin], show_hidden: "true" },
   };
 }
 
@@ -351,9 +359,23 @@ router.post("/flights", wrap(async (req, res) => {
   send(res, await lookup(s.key, req.user, s.params, readFlights));
 }));
 
+const tokenId = (id) => Buffer.from(clip(id, 80)).toString("base64url");
+
+router.post("/flights/returns", wrap(async (req, res) => {
+  const s = flightSearch(req.body || {});
+  if (!s.params.return_date) throw new Refused(400, "Choose a return date.");
+  const id = tokenId(req.body.id);
+  const departure_token = await tokenFor(s.key, id);
+  send(res, await lookup(`${s.key}:${id}:back`, req.user, { ...s.params, departure_token }, readFlights));
+}));
+
 router.post("/flights/sellers", wrap(async (req, res) => {
   const s = flightSearch(req.body || {});
-  const id = Buffer.from(clip(req.body.id, 80)).toString("base64url");
+  let id = tokenId(req.body.id);
+  if (s.params.return_date) {
+    s.key = `${s.key}:${id}:back`; // a return ticket is sold by its way back
+    id = tokenId(req.body.backId);
+  }
   const booking_token = await tokenFor(s.key, id);
   send(res, await lookup(`${s.key}:${id}`, req.user, { ...s.params, booking_token }, readFlightSellers));
 }));

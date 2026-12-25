@@ -126,8 +126,8 @@ const Payment = ({ user }) => {
   };
 
   const legs = [
-    ["Outbound flight", outboundPrice],
-    ...(returnFlight ? [["Return flight", returnPrice]] : []),
+    [returnFlight?.included ? "Return ticket, both flights" : "Outbound flight", outboundPrice],
+    ...(returnFlight && !returnFlight.included ? [["Return flight", returnPrice]] : []),
   ];
 
   return (

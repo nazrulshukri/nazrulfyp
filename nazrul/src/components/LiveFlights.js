@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BadgeDollarSign, Check, ChevronDown, Clock, Leaf, Luggage, Moon, Plane, SlidersHorizontal, Sparkles, Sun, Sunrise, Sunset, X, Zap } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, BadgeDollarSign, Check, ChevronDown, Clock, Leaf, Loader2, Luggage, Moon, Plane, SlidersHorizontal, Sparkles, Sun, Sunrise, Sunset, X, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { API_BASE } from "../lib/apiConfig";
 import { formatMoney } from "../lib/bookingStorage";
@@ -26,20 +26,20 @@ export function useLiveStatus() {
   return live;
 }
 
-/** Real flights for { from, to, date, cabin, adults, children, infants }: { data } or { error }, both empty while loading. */
-export function useLiveFlights({ from, to, date, cabin, adults, children, infants }, on) {
-  const key = [from, to, date, cabin, adults, children, infants].join("|");
+/** Real flights for { from, to, date, returnDate (return tickets only), cabin, adults, children, infants }: { data } or { error }, both empty while loading. */
+export function useLiveFlights({ from, to, date, returnDate, cabin, adults, children, infants }, on) {
+  const key = [from, to, date, returnDate, cabin, adults, children, infants].join("|");
   const [got, setGot] = useState({});
   useEffect(() => {
     if (!on) return undefined;
     let current = true;
-    post("flights", { from, to, date, cabin, adults, children, infants })
+    post("flights", { from, to, date, returnDate, cabin, adults, children, infants })
       .then((data) => current && setGot({ key, data }))
       .catch((e) => current && setGot({ key, error: e.message }));
     return () => {
       current = false;
     };
-  }, [on, key, from, to, date, cabin, adults, children, infants]);
+  }, [on, key, from, to, date, returnDate, cabin, adults, children, infants]);
   return got.key === key ? got : {};
 }
 
@@ -99,12 +99,101 @@ export function FlightLegs({ o }) {
   );
 }
 
-/** One flight: airline, times, price. "Select" opens the page with every site that sells it. */
-function FlightCard({ o, search, tags, why, trip }) {
-  const [details, setDetails] = useState(false);
-  const people = peopleIn(search);
+/** Airline, times and stops of one flight. `showDate` adds the day it leaves. */
+function FlightRow({ o, cabin, showDate, children }) {
   const later = daysLater(o.departs, o.arrives);
   const legs = o.legs || [];
+  return (
+    <div className="lf-row">
+      <div className="bf26-flight-airline">
+        <AirlineBadge name={o.airlines[0]} src={legs[0]?.logo} />
+        <span>
+          <strong>{o.airlines.join(" + ")}</strong>
+          <small>
+            {showDate && `${formatDay(o.departs)} · `}
+            {legs.length ? legs.map((l) => l.no).join(", ") : t(cabin)}
+          </small>
+          {children}
+        </span>
+      </div>
+      <div className="bf26-flight-times">
+        <div>
+          <strong>{clock(o.departs)}</strong>
+          <span>{o.from}</span>
+        </div>
+        <div className="bf26-flight-path">
+          <small>{o.minutes ? minutesToLabel(o.minutes) : ""}</small>
+          <span aria-hidden="true">
+            <i />
+            {o.stops > 0 && <b />}
+            <Plane size={14} />
+          </span>
+          <small className={o.stops ? "is-stop" : "is-direct"}>
+            {t(o.stops < 2 ? STOPS[o.stops] : "{count} stops", { count: o.stops })} {o.via.join(", ")}
+          </small>
+        </div>
+        <div>
+          <strong>
+            {clock(o.arrives)}
+            {later !== 0 && <sup>{later > 0 ? `+${later}` : later}</sup>}
+          </strong>
+          <span>{o.to}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const BACKS = 5;
+
+/** The ways back that go with a flight. Picking one changes the card's price. */
+function ReturnChoices({ options, chosen, onChoose }) {
+  const [all, setAll] = useState(false);
+  return (
+    <div className="lf-backs" role="radiogroup" aria-label={t("Choose your return flight")}>
+      {(all ? options : options.slice(0, BACKS)).map((b) => {
+        const later = daysLater(b.departs, b.arrives);
+        return (
+          <button key={b.id} type="button" role="radio" aria-checked={b.id === chosen.id} className={b.id === chosen.id ? "is-active" : ""} onClick={() => onChoose(b.id)}>
+            <AirlineBadge name={b.airlines[0]} size={28} src={b.legs?.[0]?.logo} />
+            <span>
+              <strong>
+                {clock(b.departs)} – {clock(b.arrives)}
+                {later !== 0 && <sup>{later > 0 ? `+${later}` : later}</sup>}
+              </strong>
+              <small>
+                {[b.airlines.join(" + "), b.minutes && minutesToLabel(b.minutes), t(b.stops < 2 ? STOPS[b.stops] : "{count} stops", { count: b.stops })].filter(Boolean).join(" · ")}
+              </small>
+            </span>
+            <b>{money(b.price)}</b>
+          </button>
+        );
+      })}
+      {!all && options.length > BACKS && (
+        <button type="button" className="lf-backs-more" onClick={() => setAll(true)}>
+          {t("Show more")} ({options.length - BACKS})
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * One trip: its flight, or both flights of a return ticket, and one price.
+ * `back` holds the ways back once they are loaded; `onBack` loads them.
+ */
+function FlightCard({ o, search, tags, why, vacation, back, onBack }) {
+  const [details, setDetails] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const [backId, setBackId] = useState(null);
+  const people = peopleIn(search);
+  const legs = o.legs || [];
+  const isReturn = Boolean(search.returnDate);
+  const options = back?.offers;
+  const way = options && (options.find((b) => b.id === backId) || options[0]);
+  // A dearer way back means this is no longer the cheapest trip.
+  const labels = way && way.price > o.price ? tags.filter((tag) => tag !== "Cheapest") : tags;
+  const bookable = isReturn ? way?.sellers : o.sellers;
   return (
     <article className={`bf26-flight lf-card ${details ? "is-open" : ""} ${why ? "is-pick" : ""}`}>
       {why && (
@@ -119,57 +208,66 @@ function FlightCard({ o, search, tags, why, trip }) {
           ))}
         </div>
       )}
-      <div className="bf26-flight-main">
-        <div className="bf26-flight-airline">
-          <AirlineBadge name={o.airlines[0]} src={legs[0]?.logo} />
-          <span>
-            <strong>{o.airlines.join(" + ")}</strong>
-            <small>{legs.length ? legs.map((l) => l.no).join(", ") : t(search.cabin)}</small>
-          </span>
-        </div>
-        <div className="bf26-flight-times">
-          <div>
-            <strong>{clock(o.departs)}</strong>
-            <span>{o.from}</span>
-          </div>
-          <div className="bf26-flight-path">
-            <small>{o.minutes ? minutesToLabel(o.minutes) : ""}</small>
-            <span aria-hidden="true">
-              <i />
-              {o.stops > 0 && <b />}
-              <Plane size={14} />
-            </span>
-            <small className={o.stops ? "is-stop" : "is-direct"}>
-              {t(o.stops < 2 ? STOPS[o.stops] : "{count} stops", { count: o.stops })} {o.via.join(", ")}
-            </small>
-          </div>
-          <div>
-            <strong>
-              {clock(o.arrives)}
-              {later !== 0 && <sup>{later > 0 ? `+${later}` : later}</sup>}
-            </strong>
-            <span>{o.to}</span>
-          </div>
+      <div className={`bf26-flight-main lf-main ${isReturn ? "is-return" : ""}`}>
+        <div className="lf-rows">
+          <FlightRow o={o} cabin={search.cabin} showDate={isReturn} />
+          {isReturn &&
+            (way ? (
+              <FlightRow o={way} cabin={search.cabin} showDate>
+                {options.length > 1 && (
+                  <button type="button" className="lf-change" aria-expanded={choosing} onClick={() => setChoosing((v) => !v)}>
+                    {t("Change return flight")} <ChevronDown size={14} />
+                  </button>
+                )}
+              </FlightRow>
+            ) : (
+              <div className="lf-row lf-row-empty" role="status">
+                <span>
+                  <strong>
+                    {search.to} → {search.from}
+                  </strong>
+                  <small>{formatDay(search.returnDate)}</small>
+                </span>
+                {back?.error ? (
+                  <small>{back.error}</small>
+                ) : back ? (
+                  <small>
+                    <Loader2 size={14} className="hub-spin" /> {t("Looking for return flights…")}
+                  </small>
+                ) : (
+                  <button type="button" className="lf-change" onClick={onBack}>
+                    {t("Show return flight")} <ChevronDown size={14} />
+                  </button>
+                )}
+              </div>
+            ))}
         </div>
         <div className="bf26-flight-fare">
-          {tags.length > 0 && (
+          {labels.length > 0 && (
             <div className="bf26-tags">
-              {tags.map((tag) => (
+              {labels.map((tag) => (
                 <span key={tag} className={tag === "Cheapest" ? "is-lime" : "is-sky"}>
                   {t(tag)}
                 </span>
               ))}
             </div>
           )}
-          <strong>{money(o.price)}</strong>
+          <strong>{money(way ? way.price : o.price)}</strong>
+          {isReturn && <small>{t("return ticket, both flights")}</small>}
           <small>{people > 1 ? t("total for {count} travellers", { count: people }) : t("per traveller")}</small>
-          {o.sellers && (
-            <Link className="bf26-primary" to={dealUrl(search, o.id)} state={{ offer: o, trip }}>
+          {bookable && (
+            <Link className="bf26-primary" to={dealUrl(search, o.id, way?.id)} state={{ offer: o, back: way, vacation }}>
               {t("Select")} <ArrowRight size={16} />
             </Link>
           )}
+          {isReturn && !back && o.returns && (
+            <button type="button" className="bf26-primary" onClick={onBack}>
+              {t("Select")} <ArrowRight size={16} />
+            </button>
+          )}
         </div>
       </div>
+      {choosing && way && <ReturnChoices options={options} chosen={way} onChoose={setBackId} />}
 
       {legs.length > 0 && (
         <button type="button" className="bf26-flight-toggle" aria-expanded={details} onClick={() => setDetails((v) => !v)}>
@@ -193,6 +291,8 @@ function FlightCard({ o, search, tags, why, trip }) {
       {details && (
         <div className="bf26-flight-details lf-details">
           <FlightLegs o={o} />
+          {way && <h3>{t("Return")}</h3>}
+          {way && <FlightLegs o={way} />}
         </div>
       )}
     </article>
@@ -201,14 +301,36 @@ function FlightCard({ o, search, tags, why, trip }) {
 
 const toggled = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-/** The list of real flights. `trip` says which way of a return trip this is, and the flight already chosen for the other way. */
-export default function LiveFlights({ data, error, search, trip }) {
+/**
+ * The list of real flights. For a return ticket each way out has its own ways
+ * back, and each of those is one paid search, so only the cheapest card loads
+ * them by itself; the others do when the traveller opens them.
+ */
+export default function LiveFlights({ data, error, search, vacation }) {
   const [filters, setFilters] = useState(NONE);
-  const [sort, setSort] = useState("best");
+  const [sort, setSort] = useState("price");
   const [count, setCount] = useState(PAGE);
   const [open, setOpen] = useState(false); // the filters, on small screens
   const all = useMemo(() => data?.offers || [], [data]);
   const people = peopleIn(search);
+  const [backs, setBacks] = useState({}); // flight id -> { offers } | { error } | {} while loading
+  const asked = useRef(new Set());
+  const loadBack = useCallback(
+    (id) => {
+      if (asked.current.has(id)) return;
+      asked.current.add(id);
+      const put = (value) => setBacks((b) => ({ ...b, [id]: value }));
+      put({});
+      post("flights/returns", { ...search, id })
+        .then((d) => put({ offers: d.offers }))
+        .catch((e) => put({ error: e.message }));
+    },
+    [search],
+  );
+  const first = search.returnDate && all[0]?.returns ? all[0].id : null; // the list comes cheapest first
+  useEffect(() => {
+    if (first) loadBack(first);
+  }, [first, loadBack]);
 
   const options = useMemo(() => {
     const times = all.map((o) => o.minutes).filter(Boolean);
@@ -393,7 +515,7 @@ export default function LiveFlights({ data, error, search, trip }) {
             </div>
           )}
           {rows.slice(0, count).map((o) => (
-            <FlightCard key={o.id} o={o} search={search} trip={trip} tags={tagsFor(o)} why={o.id === best.pick.id ? why : null} />
+            <FlightCard key={o.id} o={o} search={search} vacation={vacation} back={backs[o.id]} onBack={() => loadBack(o.id)} tags={tagsFor(o)} why={o.id === best.pick.id ? why : null} />
           ))}
           {rows.length > count && (
             <button type="button" className="bf26-ghost lf-more" onClick={() => setCount((c) => c + PAGE)}>
@@ -401,8 +523,8 @@ export default function LiveFlights({ data, error, search, trip }) {
             </button>
           )}
           <p className="lf-foot">
-            <Clock size={14} /> Real prices from Google Flights for {people > 1 ? `all ${people} travellers` : "1 adult"}, one way, checked{" "}
-            {new Date(data.checkedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. You book and pay on the site you choose, and it sets the final price.
+            <Clock size={14} /> Real prices from Google Flights for {people > 1 ? `all ${people} travellers` : "1 adult"}, {search.returnDate ? "return ticket" : "one way"}, checked{" "}
+            {new Date(data.checkedAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. Prices can change until a ticket is issued.
           </p>
         </div>
       </div>

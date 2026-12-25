@@ -1,7 +1,7 @@
 import { airportMeta } from "./travelMeta";
 import { flightTotals } from "./flightPricing";
 import { orderFromBooking } from "./orders";
-import { checkoutFlight, fitsTogether } from "./realFlight";
+import { checkoutFlight, checkoutReturn } from "./realFlight";
 import { normalizeBooking } from "./tripItems";
 
 const search = { from: "KUL", to: "LHR", cabin: "Economy" };
@@ -27,8 +27,10 @@ test("it is saved as a request, not a confirmed booking", () => {
   expect(normalizeBooking(booking).status).toBe("requested");
 });
 
-test("the way back must leave after the way out lands", () => {
-  const out = checkoutFlight(offer, search);
-  expect(fitsTogether(out, { departure: "2027-01-24T20:00:00" })).toBe(true);
-  expect(fitsTogether(out, { departure: "2027-01-24T17:00:00" })).toBe(false);
+test("a return ticket has one price for both flights", () => {
+  const back = { ...offer, id: "WY 102", from: "LHR", to: "KUL", departs: "2027-02-02 20:35", arrives: "2027-02-03 19:20", price: 3321, legs: [{ no: "WY 102" }] };
+  const { outboundFlight, returnFlight } = checkoutReturn(offer, back, search, null);
+  expect(flightTotals(outboundFlight, returnFlight, 2).total).toBe(3321);
+  expect(airportMeta(returnFlight.origin).code).toBe("LHR");
+  expect(orderFromBooking({ bookingId: "REQ-2", outboundFlight, returnFlight }).subtitle).toContain("return WY 102");
 });
