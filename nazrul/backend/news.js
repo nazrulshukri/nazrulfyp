@@ -3,6 +3,8 @@
 // (newsFeeds.js) and GNews when GNEWS_API_KEY is set. Cached for 30 minutes.
 //   GET    /news                 published posts and active vouchers (public)
 //   GET    /news/live?topic=...  travel headlines: all | flights | hotels | trains | travel (public)
+//   GET    /news/vouchers/mine   the vouchers a traveller collected (signed in)
+//   POST   /news/vouchers/collect  collect vouchers { ids } (signed in)
 //   GET    /news/admin           every post, drafts included (admins)
 //   POST   /news/admin           create (admins)
 //   PUT    /news/admin/:id       update (admins)
@@ -11,7 +13,7 @@
 //   GET    /news/media/:id       a post's photo, video or song (public)
 const express = require("express");
 const mongoose = require("mongoose");
-const { requireAdmin } = require("./authz");
+const { requireAdmin, requireUser } = require("./authz");
 const { feedArticles } = require("./newsFeeds");
 const { MAX_UPLOAD, saveBuffer, findFile, removeFile, sendFile } = require("./mediaStore");
 
@@ -60,6 +62,14 @@ const NewsSchema = new mongoose.Schema(
 );
 NewsSchema.index({ published: 1, pinned: -1, createdAt: -1 });
 const NewsPost = mongoose.models.NewsPost || mongoose.model("NewsPost", NewsSchema);
+
+// A voucher a traveller has put in their own list.
+const CollectedSchema = new mongoose.Schema(
+  { owner: { type: String, required: true, lowercase: true }, voucher: { type: mongoose.Schema.Types.ObjectId, required: true } },
+  { timestamps: true },
+);
+CollectedSchema.index({ owner: 1, voucher: 1 }, { unique: true });
+const CollectedVoucher = mongoose.models.CollectedVoucher || mongoose.model("CollectedVoucher", CollectedSchema);
 
 const dbReady = () => mongoose.connection.readyState === 1;
 const clip = (v, n) => (v == null ? undefined : String(v).trim().slice(0, n));
@@ -145,6 +155,38 @@ router.get("/", async (req, res) => {
     .lean();
   res.set("Cache-Control", "public, max-age=60");
   res.json({ posts: posts.map(out) });
+});
+
+/* ---------- Collected vouchers ---------- */
+
+const myVouchers = async (owner) => {
+  const rows = await CollectedVoucher.find({ owner }).sort({ createdAt: -1 }).limit(200).lean();
+  const posts = await NewsPost.find({ _id: { $in: rows.map((r) => r.voucher) }, kind: "voucher", published: true }).lean();
+  const byId = new Map(posts.map((p) => [String(p._id), p]));
+  return rows.map((r) => byId.get(String(r.voucher))).filter(Boolean).map(out);
+};
+
+router.get("/vouchers/mine", requireUser, async (req, res) => {
+  if (!dbReady()) return res.status(503).json({ message: "The database isn't connected." });
+  res.json({ vouchers: await myVouchers(req.user.email) });
+});
+
+router.post("/vouchers/collect", requireUser, async (req, res) => {
+  if (!dbReady()) return res.status(503).json({ message: "The database isn't connected." });
+  const ids = req.body && req.body.ids;
+  if (!Array.isArray(ids) || !ids.length || ids.length > 60 || !ids.every((id) => typeof id === "string" && mongoose.isValidObjectId(id)))
+    return res.status(400).json({ message: "Choose a voucher first." });
+  // Only vouchers people can see right now can be collected.
+  const found = await NewsPost.find({ _id: { $in: ids }, kind: "voucher", published: true, $or: [{ validUntil: null }, { validUntil: { $gte: new Date() } }] }, "_id").lean();
+  if (!found.length) return res.status(404).json({ message: "That voucher has ended." });
+  const owner = req.user.email.toLowerCase();
+  await CollectedVoucher.bulkWrite(
+    found.map((v) => ({ updateOne: { filter: { owner, voucher: v._id }, update: { $setOnInsert: { owner, voucher: v._id } }, upsert: true } })),
+    { ordered: false },
+  ).catch((e) => {
+    if (e.code !== 11000) throw e; // pressed twice at once: already collected
+  });
+  return res.json({ vouchers: await myVouchers(owner) });
 });
 
 const TOPICS = {

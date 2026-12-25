@@ -7755,7 +7755,7 @@ html[data-theme="dark"] body {
   }
 }
 /* The chat bubble steps aside while a calendar or list is open. */
-.app:has(.bf26-pop) .bf26-chat-fab {
+.app:has(.bf26-pop, .bf26-filters.is-open) .bf26-chat-fab {
   visibility: hidden;
 }
 
@@ -8027,11 +8027,75 @@ html[data-theme="dark"] body {
   .bf26-choice {
     width: 100%;
   }
-  .lf-filters .bf26-choice {
-    width: auto;
-  }
   .bf26-choice-pop {
     width: 100%;
     min-width: 260px;
   }
+}
+
+/* Real prices on calendar days */
+.bf26-cal-months.has-prices .bf26-cal-grid button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  height: 50px;
+  line-height: 1.15;
+}
+.bf26-cal-months.has-prices .bf26-cal-grid button.is-today::after {
+  bottom: 3px;
+}
+.bf26-cal-grid button small {
+  color: var(--bf26-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.bf26-cal-grid button.is-cheap small {
+  color: #0f7a53;
+  font-weight: 750;
+}
+.bf26-cal-grid button.is-cheap::before {
+  background: #e0f3ea;
+}
+.dark-mode .bf26-cal-grid button.is-cheap small {
+  color: #58d6a8;
+}
+.dark-mode .bf26-cal-grid button.is-cheap::before {
+  background: #14372b;
+}
+.bf26-cal-grid button:is(.is-start, .is-end) small {
+  color: inherit !important;
+}
+.bf-home .bf26-cal-note,
+.bf26-cal-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  color: var(--bf26-muted);
+  font-size: 13px;
+}
+.bf26-cal-note b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0f7a53;
+}
+.dark-mode .bf26-cal-note b {
+  color: #58d6a8;
+}
+.bf26-cal-note b::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: #bfe8d5;
+}
+.dark-mode .bf26-cal-grid button.is-weekend:not(:disabled, .is-start, .is-end) {
+  color: #a9c6dd;
+}
+.dark-mode .bf26-cal-foot .bf26-link {
+  color: var(--bf26-lime);
 }

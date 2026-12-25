@@ -444,7 +444,7 @@
 }
 .cp-sellers li {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(60px, 1fr) auto 64px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(60px, 1fr) auto 88px;
   align-items: center;
   gap: 14px;
   padding: 10px 0;
@@ -484,12 +484,19 @@
 .cp-sellers li a {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
   min-height: 40px;
-  color: var(--bf26-ink);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bf26-forest);
+  color: #fff;
+  font: inherit;
   font-size: 14px;
   font-weight: 600;
+  cursor: pointer;
 }
 .cp-row {
   display: grid;
@@ -517,7 +524,7 @@
     padding: 0 8px;
   }
   .cp-sellers li {
-    grid-template-columns: minmax(0, 1fr) auto 58px;
+    grid-template-columns: minmax(0, 1fr) auto 84px;
     gap: 10px;
   }
   .cp-sellers .no-links li {
@@ -544,34 +551,8 @@
   max-width: none;
   padding: 0 0 24px;
 }
-.lf-wait {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 56px 16px;
-  color: var(--bf26-muted);
-}
 .lf-legs {
   margin-bottom: 14px;
-}
-.lf-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-}
-.lf-filters label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.lf-filters label input {
-  width: 18px;
-  height: 18px;
 }
 .lf-notice {
   display: flex;
@@ -608,4 +589,219 @@
 }
 .app.dark-mode .lf-samples button {
   color: var(--bf26-lime);
+}
+
+/* Real flights: the same cards and filters as the sample flights */
+.lf .bf26-sorts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lf .bf26-sorts b {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.lf .bf26-sorts button.is-active {
+  background: linear-gradient(120deg, #0b2a44, #1f5fb0);
+  box-shadow: none;
+  color: #fff;
+}
+.lf .bf26-sorts button.is-active :is(svg, small) {
+  color: #a9dcff;
+}
+.lf-card.is-pick {
+  border: 2px solid #12875c;
+}
+.lf-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 10px 24px;
+  background: #12875c;
+  color: #fff;
+  font-size: 13px;
+}
+.lf-ribbon :is(strong, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lf-ribbon strong {
+  font-size: 14px;
+}
+.lf .bf26-flight-path small.is-stop {
+  color: var(--bf26-warn);
+  font-weight: 600;
+}
+.lf .bf26-flight-toggle .lf-green {
+  color: #0f7a53;
+}
+.app.dark-mode .lf .bf26-flight-toggle .lf-green {
+  color: #3fc494;
+}
+.lf .lf-details {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.lf .lf-stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bf26-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.lf-more {
+  justify-self: center;
+  align-self: center;
+}
+.lf .lf-foot {
+  margin: 0;
+  color: var(--bf26-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lf-foot svg {
+  vertical-align: -2px;
+}
+.lf-loading {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+.lf-loading p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 0 4px;
+  color: var(--bf26-muted);
+}
+.lf-blank {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 26px;
+  padding: 34px 24px;
+}
+.lf-blank i {
+  height: 44px;
+  border-radius: 12px;
+  background: var(--bf26-soft);
+  animation: lf-pulse 1.4s ease-in-out infinite alternate;
+}
+@keyframes lf-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (max-width: 760px) {
+  .lf .bf26-sorts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lf-ribbon {
+    padding: 10px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-blank i {
+    animation: none;
+  }
+}
+.cp-sellers li a.is-google {
+  background: var(--bf26-soft);
+  color: var(--bf26-ink);
+}
+.cp-price a {
+  display: inline-block;
+  color: var(--bf26-forest);
+  font-size: 14px;
+  font-weight: 600;
+}
+.app.dark-mode .cp-price a {
+  color: var(--bf26-lime);
+}
+.lf .bf26-flight-fare a.bf26-primary {
+  text-decoration: none;
+}
+
+/* One flight and where to book it */
+.fd .bf-back {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fd .bf26-route-cities sup {
+  margin-left: 4px;
+  color: var(--bf26-lime);
+  font-size: 0.4em;
+  vertical-align: super;
+}
+.fd .bf26-from-price .bf26-primary {
+  margin-top: 12px;
+  background: var(--bf26-lime);
+  color: #062a47;
+  text-decoration: none;
+}
+.fd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding: 20px 0 60px;
+}
+.fd-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--bf26-line);
+  border-radius: 24px;
+  background: var(--bf26-card);
+}
+.fd .fd-card h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.fd-card .cp-sellers {
+  padding-top: 0;
+  border-top: 0;
+}
+.fd .fd-safe,
+.fd-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--bf26-muted);
+  font-size: 13px;
+}
+.fd-wait {
+  justify-content: center;
+  padding: 60px 0;
+  font-size: 15px;
+}
+.fd .lf-stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bf26-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .fd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .fd-card {
+    padding: 18px;
+  }
 }

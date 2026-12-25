@@ -9,7 +9,9 @@ import { cabinOf } from "../lib/cabins";
 import { ECRL_CHECKED, ECRL_FARES, ECRL_TICKETS } from "../lib/ecrl";
 import { otherSites, pickHotel, pickTrip } from "../lib/smartPick";
 import { STATIONS, planJourneys, stationLabel } from "../lib/trainNetwork";
-import { AirlineBadge } from "./flightresults";
+import { useFareCalendar } from "../lib/fareCalendar";
+import { SITE_URL } from "../lib/native";
+import { AirlineBadge } from "./AirlineBadge";
 import CabinMenu from "./ChoiceMenu";
 import { DateRangeFields, PlacePicker, TravellersPicker } from "./searchControls";
 import "./hub/Hub.css";
@@ -64,7 +66,20 @@ export async function post(path, body) {
 }
 
 /** What each booking site charges for one flight or hotel. */
-function Sellers({ kind, search, offer, onLowest }) {
+/** Where "Book" goes: the seller's own page, or the flight on Google when it gives us no page for them. */
+export function sellerUrl(s, fallback) {
+  if (s.link) return s.link;
+  if (s.go) return `${SITE_URL}/go.html#${new URLSearchParams({ to: s.go.url, form: s.go.form, site: s.name })}`;
+  return fallback;
+}
+
+/** The page for one flight: every site that sells it, with its price. */
+export const dealUrl = (search, id) => {
+  const { from, to, date, cabin, adults, children, infants } = search;
+  return `/flight-deal?${new URLSearchParams({ from, to, date, cabin, adults, children, infants, id })}`;
+};
+
+export function Sellers({ kind, search, offer, onLowest }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
@@ -73,7 +88,7 @@ function Sellers({ kind, search, offer, onLowest }) {
       .then((d) => {
         if (!live) return;
         setData(d);
-        if (onLowest) onLowest(d.sellers[0]);
+        if (onLowest) onLowest(d.sellers[0], d.link);
       })
       .catch((e) => live && setError(e.message));
     return () => {
@@ -89,6 +104,7 @@ function Sellers({ kind, search, offer, onLowest }) {
       </p>
     );
   }
+  const opens = data.sellers.some((s) => sellerUrl(s, data.link));
   const low = data.sellers[0].price;
   const high = data.sellers[data.sellers.length - 1].price;
   return (
@@ -97,12 +113,12 @@ function Sellers({ kind, search, offer, onLowest }) {
         {data.sellers.length === 1 ? "1 site sells this" : `${data.sellers.length} sites sell this`}
         {high > low && <small>Choosing the cheapest saves up to {formatMoney(high - low)}</small>}
       </h4>
-      <ul className={data.sellers.some((s) => s.link) ? "" : "no-links"}>
+      <ul className={opens ? "" : "no-links"}>
         {data.sellers.map((s, i) => (
           <li key={s.name} className={i === 0 ? "is-best" : ""}>
             <span className="cp-site">
               <strong>{s.name}</strong>
-              <small>{[s.official && "Official site", s.freeCancel && "Free cancellation", s.note].filter(Boolean).join(" · ")}</small>
+              <small>{[s.official && "Official site", s.freeCancel && "Free cancellation", s.note, s.bags?.[0]].filter(Boolean).join(" · ")}</small>
             </span>
             <span className="cp-bar" aria-hidden="true">
               <i style={{ width: `${(s.price / high) * 100}%` }} />
@@ -111,17 +127,17 @@ function Sellers({ kind, search, offer, onLowest }) {
               <strong>{formatMoney(s.price)}</strong>
               <small>{i === 0 ? "Cheapest" : s.price > low ? `+${formatMoney(s.price - low)}` : "Same price"}</small>
             </span>
-            {s.link && (
-              <a href={s.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${s.name}`}>
-                Open <ExternalLink size={13} />
+            {sellerUrl(s, data.link) && (
+              <a href={sellerUrl(s, data.link)} target="_blank" rel="noopener noreferrer" aria-label={s.link || s.go ? `Book on ${s.name}` : `Google: find the ${s.name} price`} className={s.link || s.go ? "" : "is-google"}>
+                {s.link || s.go ? "Book" : "Google"} <ExternalLink size={13} />
               </a>
             )}
           </li>
         ))}
       </ul>
       {kind === "flight" && data.link && (
-        <a className="hub-btn" href={data.link} target="_blank" rel="noopener noreferrer">
-          Book with one of these sites <ExternalLink size={15} />
+        <a className="hub-btn hub-btn-ghost" href={data.link} target="_blank" rel="noopener noreferrer">
+          See it on Google Flights <ExternalLink size={15} />
         </a>
       )}
     </div>
@@ -131,7 +147,7 @@ function Sellers({ kind, search, offer, onLowest }) {
 function FlightLine({ o }) {
   return (
     <div className="cp-flight">
-      <AirlineBadge name={o.airlines[0]} size={42} />
+      <AirlineBadge name={o.airlines[0]} size={42} src={o.legs?.[0]?.logo} />
       <span className="cp-main">
         <strong>
           {clock(o.departs)} {o.from} <ArrowRight size={15} /> {clock(o.arrives)} {o.to}
@@ -177,8 +193,7 @@ function TrainLine({ o }) {
 }
 const LINES = { flight: FlightLine, hotel: HotelLine, train: TrainLine };
 
-function SmartPick({ kind, best, search, count, lazy }) {
-  const [open, setOpen] = useState(!lazy);
+function SmartPick({ kind, best, search, count }) {
   const [lowest, setLowest] = useState(null); // the cheapest site, once we know it
   const Line = LINES[kind];
   const o = best.pick;
@@ -222,12 +237,12 @@ function SmartPick({ kind, best, search, count, lazy }) {
         </p>
       )}
       {o.sellers &&
-        (open ? (
-          <Sellers kind={kind} search={search} offer={o} onLowest={setLowest} />
+        (kind === "flight" ? (
+          <Link className="hub-btn" to={dealUrl(search, o.id)} state={{ offer: o }}>
+            Select <ArrowRight size={16} />
+          </Link>
         ) : (
-          <button type="button" className="hub-btn" onClick={() => setOpen(true)}>
-            See which sites sell it <ArrowRight size={16} />
-          </button>
+          <Sellers kind={kind} search={search} offer={o} onLowest={setLowest} />
         ))}
     </section>
   );
@@ -253,7 +268,12 @@ function OfferRow({ kind, o, best, search }) {
         </span>
         <span className="cp-price">
           <strong>{formatMoney(o.price)}</strong>
-          {o.sellers && o.id !== best.pick.id && (
+          {o.sellers && kind === "flight" && (
+            <Link to={dealUrl(search, o.id)} state={{ offer: o }}>
+              Select
+            </Link>
+          )}
+          {o.sellers && kind !== "flight" && o.id !== best.pick.id && (
             <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
               {open ? "Hide sites" : "Compare sites"}
             </button>
@@ -272,7 +292,7 @@ const SORTS = [
 ];
 
 /** The smart pick and every option. `lazy`: only look up sites when asked, to save searches. */
-export function Results({ kind, data, search, lazy = false }) {
+function Results({ kind, data, search }) {
   const [sort, setSort] = useState("price");
   const [count, setCount] = useState(10);
   const best = useMemo(() => (kind === "hotel" ? pickHotel(data.offers) : pickTrip(data.offers, search?.cabin, peopleIn(search))), [kind, data, search]);
@@ -281,7 +301,7 @@ export function Results({ kind, data, search, lazy = false }) {
   if (!best) return null;
   return (
     <>
-      <SmartPick key={best.pick.id} kind={kind} best={best} search={search} count={data.offers.length} lazy={lazy} />
+      <SmartPick key={best.pick.id} kind={kind} best={best} search={search} count={data.offers.length} />
       <section className="hub-card">
         <div className="hub-card-head">
           <h2>All {data.offers.length} options</h2>
@@ -386,6 +406,7 @@ function LiveCompare({ kind, live }) {
         : { mode: kind, city: city.trim(), checkIn, checkOut, adults: party.adults, stars, features },
     [kind, from, to, date, cabin, city, checkIn, checkOut, party, stars, features],
   );
+  const fares = useFareCalendar({ from: search.from, to: search.to, cabin }, kind === "flight" && live === true);
   const complete = kind === "flight" ? search.from && search.to && search.date : search.city && checkIn && checkOut;
 
   const run = useCallback(async () => {
@@ -409,19 +430,19 @@ function LiveCompare({ kind, live }) {
   useEffect(() => {
     if (!auto.current || !live || !signedIn) return;
     auto.current = false;
-    const next = new URLSearchParams(params);
-    next.delete("go");
-    setParams(next, { replace: true });
     run();
-  }, [live, signedIn, params, setParams, run]);
+  }, [live, signedIn, run]);
+
+  const address = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) }).toString();
 
   const submit = (e) => {
     e.preventDefault();
     if (!signedIn) {
-      const back = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) });
-      navigate("/signin", { state: { from: `/compare?${back}` } });
+      navigate("/signin", { state: { from: `/compare?${address}` } });
       return;
     }
+    // Kept in the address, so coming back from a flight shows these results again.
+    setParams(address, { replace: true });
     run();
   };
 
@@ -433,7 +454,7 @@ function LiveCompare({ kind, live }) {
             <>
               <PlacePicker label="From" value={from} onChange={setFrom} options={WORLD_AIRPORTS} placeholder="Choose an airport" hint="Any airport" />
               <PlacePicker label="To" value={to} onChange={setTo} options={WORLD_AIRPORTS} placeholder="Where to?" hint="Any airport" />
-              <DateRangeFields range={false} start={date} onChange={(v) => setDate(v)} min={day(0)} max={day(325)} labels={["Date"]} hints={["One way"]} />
+              <DateRangeFields range={false} start={date} onChange={(v) => setDate(v)} fares={fares} min={day(0)} max={day(325)} labels={["Date"]} hints={["One way"]} />
               <CabinMenu value={cabin} onChange={setCabin} />
               <TravellersPicker value={party} onChange={setParty} />
             </>

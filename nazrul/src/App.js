@@ -7,6 +7,7 @@ import Footer from './components/footer';
 import ChatWidget from './components/ChatWidget';
 import AdminDashboard from './components/AdminDashboard';
 import NewsPage from './components/NewsPage';
+import FlightDeal from './components/FlightDeal';
 import ComparePage from './components/ComparePage';
 import { initCurrency, useCurrency } from './lib/currency';
 import { useLanguage } from './lib/i18n';
@@ -88,6 +89,7 @@ function AppContent() {
           <Route path="/signin" element={<Signin />} />
           <Route path="/app-signin" element={<AppSignIn />} />
           <Route path="/flight-results" element={<FlightResults />} />
+          <Route path="/flight-deal" element={<FlightDeal />} />
           <Route path="/return" element={<ReturnFlights />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/paymentmethod" element={<PaymentMethodPage />} />

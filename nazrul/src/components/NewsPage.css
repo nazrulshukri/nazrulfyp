@@ -776,3 +776,47 @@
 .nw-voucher-media .nw-song:last-child {
   margin-bottom: 12px;
 }
+
+/* Collecting vouchers */
+.nw-voucher-right .nw-collect {
+  background: var(--bf26-lime) !important;
+}
+.nw-voucher-right .nw-collect:disabled {
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #fff;
+  cursor: default;
+}
+.nw-voucher.is-ended {
+  opacity: 0.6;
+  filter: grayscale(0.7);
+}
+.nw-collect-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+.nw-collect-bar a {
+  color: var(--bf26-forest);
+  font-size: 14px;
+  font-weight: 600;
+}
+.dark-mode .nw-collect-bar a {
+  color: var(--bf26-lime);
+}
+.nw-section-head .nw-collect-all {
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #0b2a44, #1f5fb0) !important;
+  color: #fff;
+}
+.nw-section-head .nw-collect-all:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.hub-card .nw-voucher :is(h3, p) {
+  margin: 0;
+}

@@ -16,7 +16,10 @@ import {
   X,
   CalendarDays,
   Search,
+  Loader2,
 } from "lucide-react";
+import { formatMoney } from "../lib/bookingStorage";
+import { cheapDays, dayPrice, fareNote } from "../lib/fareCalendar";
 
 /* ------------------------------------------------------------------ */
 /* Shared: close a popover when clicking outside or pressing Escape.   */
@@ -271,6 +274,7 @@ export function DateRangeFields({
   nightsLabel = false,
   minGap = 0,
   max = "9999",
+  fares = null, // real prices per day (useFareCalendar)
 }) {
   const [open, setOpen] = useState(null); // "start" | "end" | null
   const [hover, setHover] = useState(null);
@@ -287,6 +291,14 @@ export function DateRangeFields({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  const showFares = fares?.show;
+  useEffect(() => {
+    if (!open || !showFares) return undefined;
+    // Wait for the month to settle, so flicking through months costs nothing.
+    const wait = setTimeout(() => showFares(open, view), 250);
+    return () => clearTimeout(wait);
+  }, [open, view, showFares]);
 
   function pick(day) {
     const value = iso(day);
@@ -305,6 +317,9 @@ export function DateRangeFields({
   const previewEnd = open === "end" && start && hover && hover > start ? hover : end;
   const nights =
     start && end ? Math.round((parse(end) - parse(start)) / 86400000) : 0;
+  const prices = (open && fares?.[open].prices) || {};
+  const cheap = cheapDays(prices, months.flatMap((m) => monthGrid(m.getFullYear(), m.getMonth())).filter(Boolean).map(iso));
+  const note = open && fares ? fareNote(fares, open) : "";
   const canPrev = view > new Date(today.getFullYear(), today.getMonth(), 1);
 
   const field = (which, label, hint, value) => (
@@ -367,7 +382,7 @@ export function DateRangeFields({
               </button>
             </div>
           </div>
-          <div className="bf26-cal-months" onMouseLeave={() => setHover(null)}>
+          <div className={`bf26-cal-months ${Object.keys(prices).length ? "has-prices" : ""}`} onMouseLeave={() => setHover(null)}>
             {months.map((m, mi) => (
               <div className={`bf26-cal-month ${mi ? "is-second" : ""}`} key={m.toISOString()}>
                 <h4>{m.toLocaleDateString(dateLocale(), { month: "long", year: "numeric" })}</h4>
@@ -397,14 +412,16 @@ export function DateRangeFields({
                           isEnd && "is-end",
                           inRange && "is-range",
                           v === min && "is-today",
+                          cheap.has(v) && !disabled && "is-cheap",
                           (day.getDay() === 0 || day.getDay() === 6) && "is-weekend",
                         ]
                           .filter(Boolean)
                           .join(" ")}
-                        aria-label={day.toDateString()}
+                        aria-label={prices[v] ? `${day.toDateString()}, ${formatMoney(prices[v])}` : day.toDateString()}
                         aria-pressed={isStart || isEnd}
                       >
                         {day.getDate()}
+                        {prices[v] && !disabled ? <small>{dayPrice(prices[v])}</small> : null}
                       </button>
                     );
                   })}
@@ -412,13 +429,19 @@ export function DateRangeFields({
               </div>
             ))}
           </div>
+          {note && (
+            <p className="bf26-cal-note" role="status">
+              {fares[open].waiting && <Loader2 size={14} className="hub-spin" />} {note}
+              {cheap.size > 0 && <b>{t("Cheapest days")}</b>}
+            </p>
+          )}
           <div className="bf26-cal-foot">
             <span>
               {range && start && end
                 ? `${fmtField(start)} → ${fmtField(end)} · ${nights} ${t(nightsLabel ? (nights === 1 ? "night" : "nights") : nights === 1 ? "day" : "days")}`
                 : open === "end"
                   ? `Now choose your ${labels[1].toLowerCase()} date`
-                  : `Choose your ${labels[0].toLowerCase()} date`}
+                  : /date/i.test(labels[0]) ? "Choose a date" : `Choose your ${labels[0].toLowerCase()} date`}
             </span>
             <div>
               {(start || end) && (
