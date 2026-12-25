@@ -409,6 +409,20 @@ const zh = {
   "35 kg checked": "35公斤托运",
   "40 kg checked": "40公斤托运",
   "50 kg checked": "50公斤托运",
+  "Looking for real prices. This can take up to 20 seconds.": "正在查找真实价格，最多可能需要20秒。",
+  "All airlines": "所有航空公司",
+  "These are sample prices.": "这些是示例价格。",
+  "Sign in to see real prices": "登录查看真实价格",
+  "Show real prices": "显示真实价格",
+  "1 adult, one way · real price": "1位成人，单程 · 真实价格",
+  "See prices": "查看价格",
+  "Want to try booking inside BookingFlex?": "想试试在 BookingFlex 内预订吗？",
+  "Use sample flights": "使用示例航班",
+  "Standard seat, lowest price": "标准座位，价格最低",
+  "Wider seat, more legroom": "座位更宽，腿部空间更大",
+  "Extra space and lounge access": "更大空间，可使用贵宾室",
+  "The most space and privacy": "空间最大，私密性最好",
+  "{count} travellers, one way · real price": "{count}位旅客，单程 · 真实价格",
 };
 
 export default zh;

@@ -388,6 +388,20 @@ const it = {
   "35 kg checked": "35 kg in stiva",
   "40 kg checked": "40 kg in stiva",
   "50 kg checked": "50 kg in stiva",
+  "Looking for real prices. This can take up to 20 seconds.": "Cerchiamo i prezzi reali. Può richiedere fino a 20 secondi.",
+  "All airlines": "Tutte le compagnie",
+  "These are sample prices.": "Questi sono prezzi di esempio.",
+  "Sign in to see real prices": "Accedi per vedere i prezzi reali",
+  "Show real prices": "Mostra i prezzi reali",
+  "1 adult, one way · real price": "1 adulto, solo andata · prezzo reale",
+  "See prices": "Vedi i prezzi",
+  "Want to try booking inside BookingFlex?": "Vuoi provare a prenotare su BookingFlex?",
+  "Use sample flights": "Usa voli di esempio",
+  "Standard seat, lowest price": "Posto standard, prezzo più basso",
+  "Wider seat, more legroom": "Posto più largo, più spazio",
+  "Extra space and lounge access": "Più spazio e accesso alla lounge",
+  "The most space and privacy": "Il massimo di spazio e privacy",
+  "{count} travellers, one way · real price": "{count} viaggiatori, solo andata · prezzo reale",
 };
 
 export default it;

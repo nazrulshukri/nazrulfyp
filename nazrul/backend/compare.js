@@ -1,8 +1,8 @@
 // Compares real prices from many booking sites for travellers.
 //   GET  /compare/status          { live }: whether real prices are switched on
-//   POST /compare/flights         one-way flights for one adult { from, to, date, cabin }
+//   POST /compare/flights         one-way flights { from, to, date, cabin, adults, children, infants }
 //   POST /compare/flights/sellers which sites sell one of those flights, with prices
-//   POST /compare/hotels          hotels { city, checkIn, checkOut, adults }
+//   POST /compare/hotels          hotels { city, checkIn, checkOut, adults, stars, features }
 //   POST /compare/hotels/sellers  which sites sell one of those hotels, with prices
 // Prices come from Google Flights and Google Hotels through SerpApi. Every
 // lookup is kept for 3 hours, so the same search is only paid for once, and the
@@ -157,6 +157,7 @@ const readHotels = (nights) => (body) => {
       rating: num(p.overall_rating) && Math.round(p.overall_rating * 10) / 10,
       reviews: num(p.reviews) || 0,
       stars: num(p.extracted_hotel_class) || undefined,
+      has: (Array.isArray(p.amenities) ? p.amenities : []).slice(0, 5).map((a) => clip(a, 30)).filter(Boolean),
       image: https(p.images && p.images[0] && p.images[0].thumbnail),
       site: clip(p.prices && p.prices[0] && p.prices[0].source, 60) || undefined,
       sellers: Boolean(p.property_token),
@@ -192,11 +193,34 @@ function flightSearch(b) {
   const date = dateOf(b.date, "a date");
   const cabin = b.cabin === undefined ? "Economy" : b.cabin;
   if (typeof cabin !== "string" || !Object.prototype.hasOwnProperty.call(CABINS, cabin)) throw new Refused(400, "Choose a cabin from the list.");
+  const adults = headcount(b.adults, 1);
+  const children = headcount(b.children, 0);
+  const infants = headcount(b.infants, 0);
+  if (adults < 1 || adults + children + infants > 9) throw new Refused(400, "Choose 1 to 9 travellers, with at least 1 adult.");
+  if (infants > adults) throw new Refused(400, "Each infant needs an adult's lap.");
+  const party = { adults: String(adults), ...(children ? { children: String(children) } : {}), ...(infants ? { infants_on_lap: String(infants) } : {}) };
   return {
-    key: `flight:${from}-${to}:${date}:${CABINS[cabin]}`,
-    params: { engine: "google_flights", type: "2", departure_id: from, arrival_id: to, outbound_date: date, adults: "1", travel_class: CABINS[cabin] },
+    key: `flight:${from}-${to}:${date}:${CABINS[cabin]}:${adults}-${children}-${infants}`,
+    params: { engine: "google_flights", type: "2", departure_id: from, arrival_id: to, outbound_date: date, ...party, travel_class: CABINS[cabin] },
   };
 }
+
+function headcount(value, fallback) {
+  if (value === undefined) return fallback;
+  if (!Number.isInteger(value) || value < 0 || value > 9) throw new Refused(400, "Choose 1 to 9 travellers, with at least 1 adult.");
+  return value;
+}
+
+// Google Hotels numbers for the features the site offers (serpapi.com/google-hotels-amenities).
+const FEATURES = { wifi: 35, pool: 6, breakfast: 9, beach: 11, spa: 10, gym: 7, parking: 1, family: 12, pets: 19, inclusive: 52 };
+
+/** The chosen values from a list, checked, in a fixed order so equal searches share a price. */
+function chosen(value, allowed, message) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > allowed.length || value.some((v) => !allowed.includes(v))) throw new Refused(400, message);
+  return allowed.filter((v) => value.includes(v));
+}
+
 function hotelSearch(b) {
   const city = clip(b.city, 60);
   if (city.length < 2) throw new Refused(400, "Type a city first.");
@@ -205,10 +229,16 @@ function hotelSearch(b) {
   const nights = nightsBetween(checkIn, checkOut);
   if (nights < 1 || nights > 30) throw new Refused(400, "Check-out must be 1 to 30 nights after check-in.");
   const adults = Math.min(6, Math.max(1, Math.round(Number(b.adults)) || 2));
+  const stars = chosen(b.stars, [2, 3, 4, 5], "Choose stars from the list.");
+  const features = chosen(b.features, Object.keys(FEATURES), "Choose features from the list.");
   return {
-    key: `hotel:${city.toLowerCase()}:${checkIn}:${checkOut}:${adults}`,
+    key: `hotel:${city.toLowerCase()}:${checkIn}:${checkOut}:${adults}:${stars}:${features}`,
     nights,
-    params: { engine: "google_hotels", check_in_date: checkIn, check_out_date: checkOut, adults: String(adults) },
+    params: {
+      engine: "google_hotels", check_in_date: checkIn, check_out_date: checkOut, adults: String(adults),
+      ...(stars.length ? { hotel_class: stars.join() } : {}),
+      ...(features.length ? { amenities: features.map((f) => FEATURES[f]).join() } : {}),
+    },
     q: `Hotels in ${city}`,
   };
 }

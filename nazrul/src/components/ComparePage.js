@@ -1,38 +1,58 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, BedDouble, Check, Clock, ExternalLink, Info, Loader2, Plane, Search, Sparkles, Star, TrainFront } from "lucide-react";
+import { ArrowRight, Baby, BedDouble, Check, Clock, Coffee, Dumbbell, ExternalLink, Flower2, Info, Loader2, ParkingCircle, PawPrint, Plane, Search, Sparkles, Star, TrainFront, Umbrella, UtensilsCrossed, Waves, Wifi } from "lucide-react";
 import { API_BASE } from "../lib/apiConfig";
 import { authHeaders, useAdminRole } from "../lib/adminAccess";
 import { WORLD_AIRPORTS, airportByCode, findAirport } from "../lib/airports";
 import { formatMoney } from "../lib/bookingStorage";
-import { CABINS, cabinOf } from "../lib/cabins";
+import { cabinOf } from "../lib/cabins";
 import { ECRL_CHECKED, ECRL_FARES, ECRL_TICKETS } from "../lib/ecrl";
 import { otherSites, pickHotel, pickTrip } from "../lib/smartPick";
 import { STATIONS, planJourneys, stationLabel } from "../lib/trainNetwork";
 import { AirlineBadge } from "./flightresults";
-import { PlacePicker } from "./searchControls";
+import CabinMenu from "./ChoiceMenu";
+import { DateRangeFields, PlacePicker, TravellersPicker } from "./searchControls";
 import "./hub/Hub.css";
 import "./ComparePage.css";
 
 const MODES = [["flight", "Flights", Plane], ["hotel", "Hotels", BedDouble], ["train", "Trains", TrainFront]];
 const ECRL_FROM = "Gombak (ECRL)";
-const HOTEL_CITIES = ["Kuala Lumpur", "Penang", "Langkawi", "Singapore", "Bangkok", "Bali", "Tokyo", "Seoul", "London", "Paris"];
+const POPULAR_CITIES = ["Kuala Lumpur", "Penang", "Langkawi", "Singapore", "Bangkok", "Bali", "Tokyo", "Seoul", "London", "Paris"];
+// One entry per city; a second city with the same name also says its country.
+const HOTEL_CITIES = (() => {
+  const seen = new Map();
+  for (const a of WORLD_AIRPORTS) {
+    const value = !seen.has(a.city) ? a.city : `${a.city}, ${a.country}`;
+    if (seen.get(a.city) === a.country || seen.has(value)) continue;
+    seen.set(value, a.country);
+  }
+  const flags = new Map(WORLD_AIRPORTS.map((a) => [a.country, a.flag]));
+  return [...seen].map(([value, country]) => ({ value, city: value.split(",")[0], name: "Hotels", country, flag: flags.get(country), popular: POPULAR_CITIES.includes(value) }));
+})();
+const TRAIN_STATIONS = [...Object.keys(STATIONS), ECRL_FROM].map((s) => ({ value: s, city: stationLabel(s), name: s === ECRL_FROM ? "East Coast Rail Link" : s, code: STATIONS[s]?.code }));
+const STARS = [5, 4, 3, 2];
+const FEATURES = [
+  ["wifi", "Free Wi-Fi", Wifi], ["pool", "Pool", Waves], ["breakfast", "Free breakfast", Coffee], ["beach", "Beach access", Umbrella], ["spa", "Spa", Flower2],
+  ["gym", "Gym", Dumbbell], ["parking", "Free parking", ParkingCircle], ["family", "Child-friendly", Baby], ["pets", "Pet-friendly", PawPrint], ["inclusive", "All-inclusive", UtensilsCrossed],
+];
+const toggled = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+/** A whole number from the address bar, kept inside its limits. */
+const count = (v, low, high, fallback) => (/^\d+$/.test(v || "") ? Math.min(high, Math.max(low, Number(v))) : fallback);
+
+/** How many people a flight price is for. */
+export const peopleIn = (s) => (s?.adults || 1) + (s?.children || 0) + (s?.infants || 0);
+const priceFor = (s) => (peopleIn(s) > 1 ? `total for ${peopleIn(s)} travellers, one way` : "1 adult, one way");
 
 const day = (offset) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const nextDay = (iso) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-};
 const length = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
 const clock = (t) => (/\d{1,2}:\d{2}/.exec(t || "") || [""])[0];
 const stopsText = (o) => (o.stops ? `${o.stops} stop${o.stops > 1 ? "s" : ""}${o.via?.length ? ` in ${o.via.join(", ")}` : ""}` : "Direct");
 
-async function post(path, body) {
+export async function post(path, body) {
   const res = await fetch(`${API_BASE}/compare/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeaders() },
@@ -44,18 +64,22 @@ async function post(path, body) {
 }
 
 /** What each booking site charges for one flight or hotel. */
-function Sellers({ kind, search, offer }) {
+function Sellers({ kind, search, offer, onLowest }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   useEffect(() => {
     let live = true;
     post(`${kind}s/sellers`, { ...search, id: offer.id })
-      .then((d) => live && setData(d))
+      .then((d) => {
+        if (!live) return;
+        setData(d);
+        if (onLowest) onLowest(d.sellers[0]);
+      })
       .catch((e) => live && setError(e.message));
     return () => {
       live = false;
     };
-  }, [kind, search, offer.id]);
+  }, [kind, search, offer.id, onLowest]);
 
   if (error) return <p className="hub-error">{error}</p>;
   if (!data) {
@@ -132,8 +156,10 @@ function HotelLine({ o }) {
               <Star size={13} /> {o.rating} ({o.reviews.toLocaleString("en")}) ·{" "}
             </>
           )}
+          {o.stars && `${o.stars}-star hotel · `}
           {formatMoney(o.perNight)} a night
         </small>
+        {o.has?.length > 0 && <small className="cp-has">{o.has.join(" · ")}</small>}
       </span>
     </div>
   );
@@ -151,9 +177,12 @@ function TrainLine({ o }) {
 }
 const LINES = { flight: FlightLine, hotel: HotelLine, train: TrainLine };
 
-function SmartPick({ kind, best, search, count }) {
+function SmartPick({ kind, best, search, count, lazy }) {
+  const [open, setOpen] = useState(!lazy);
+  const [lowest, setLowest] = useState(null); // the cheapest site, once we know it
   const Line = LINES[kind];
   const o = best.pick;
+  const site = lowest && lowest.price < o.price ? lowest : null;
   return (
     <section className="hub-card cp-smart">
       <header>
@@ -167,8 +196,11 @@ function SmartPick({ kind, best, search, count }) {
       <div className="cp-smart-top">
         <Line o={o} />
         <span className="cp-price">
-          <strong>{formatMoney(o.price)}</strong>
-          <small>{kind === "hotel" ? "whole stay" : "1 adult, one way"}</small>
+          <strong>{formatMoney(site ? site.price : o.price)}</strong>
+          <small>
+            {kind === "hotel" ? "whole stay" : priceFor(search)}
+            {site && `, on ${site.name}`}
+          </small>
         </span>
       </div>
       <ul className="cp-why" aria-label="Why we chose it">
@@ -189,7 +221,14 @@ function SmartPick({ kind, best, search, count }) {
           {best.but.length > 1 ? `${best.but.slice(0, -1).join(", ")} and ${best.but[best.but.length - 1]}` : best.but[0]}.
         </p>
       )}
-      {o.sellers && <Sellers kind={kind} search={search} offer={o} />}
+      {o.sellers &&
+        (open ? (
+          <Sellers kind={kind} search={search} offer={o} onLowest={setLowest} />
+        ) : (
+          <button type="button" className="hub-btn" onClick={() => setOpen(true)}>
+            See which sites sell it <ArrowRight size={16} />
+          </button>
+        ))}
     </section>
   );
 }
@@ -232,16 +271,17 @@ const SORTS = [
   ["rating", "Best rated", (a, b) => (b.rating || 0) - (a.rating || 0)],
 ];
 
-function Results({ kind, data, search }) {
+/** The smart pick and every option. `lazy`: only look up sites when asked, to save searches. */
+export function Results({ kind, data, search, lazy = false }) {
   const [sort, setSort] = useState("price");
   const [count, setCount] = useState(10);
-  const best = useMemo(() => (kind === "hotel" ? pickHotel(data.offers) : pickTrip(data.offers, search?.cabin)), [kind, data, search]);
+  const best = useMemo(() => (kind === "hotel" ? pickHotel(data.offers) : pickTrip(data.offers, search?.cabin, peopleIn(search))), [kind, data, search]);
   const sorts = SORTS.filter(([id]) => (kind === "hotel" ? id !== "time" : id !== "rating") && (id !== "time" || data.offers.some((o) => o.minutes)));
   const rows = useMemo(() => [...data.offers].sort((SORTS.find(([id]) => id === sort) || SORTS[0])[2]), [data, sort]);
   if (!best) return null;
   return (
     <>
-      <SmartPick kind={kind} best={best} search={search} count={data.offers.length} />
+      <SmartPick key={best.pick.id} kind={kind} best={best} search={search} count={data.offers.length} lazy={lazy} />
       <section className="hub-card">
         <div className="hub-card-head">
           <h2>All {data.offers.length} options</h2>
@@ -290,23 +330,9 @@ function TrainCompare() {
   return (
     <>
       <section className="hub-card">
-        <div className="cp-form">
-          <label>
-            From
-            <select className="hub-input" value={from} onChange={(e) => setFrom(e.target.value)}>
-              {[...Object.keys(STATIONS), ECRL_FROM].map((s) => (
-                <option key={s} value={s}>{stationLabel(s)}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            To
-            <select className="hub-input" value={target} onChange={(e) => setTo(e.target.value)}>
-              {targets.map((s) => (
-                <option key={s} value={s}>{stationLabel(s)}</option>
-              ))}
-            </select>
-          </label>
+        <div className="cp-fields is-train">
+          <PlacePicker label="From" kind="station" value={from} onChange={(v) => TRAIN_STATIONS.some((s) => s.value === v) && setFrom(v)} options={TRAIN_STATIONS} placeholder="Choose a station" />
+          <PlacePicker label="To" kind="station" value={target} onChange={(v) => targets.includes(v) && setTo(v)} options={targets.map((s) => TRAIN_STATIONS.find((x) => x.value === s) || { value: s, city: stationLabel(s), name: s })} placeholder="Choose a station" />
         </div>
         <p className="cp-note">
           <Info size={15} />
@@ -339,7 +365,14 @@ function LiveCompare({ kind, live }) {
   const [city, setCity] = useState(params.get("city") || "");
   const [checkIn, setCheckIn] = useState(params.get("in") || day(30));
   const [checkOut, setCheckOut] = useState(params.get("out") || day(32));
-  const [adults, setAdults] = useState(Math.min(6, Math.max(1, Number(params.get("adults")) || 2)));
+  const [party, setParty] = useState(() => {
+    const flight = kind === "flight";
+    const adults = count(params.get("adults"), 1, flight ? 9 : 6, flight ? 1 : 2);
+    const children = flight ? count(params.get("children"), 0, 9 - adults, 0) : 0;
+    return { adults, children, infants: flight ? count(params.get("infants"), 0, Math.min(adults, 9 - adults - children), 0) : 0 };
+  });
+  const [stars, setStars] = useState(() => STARS.filter((n) => (params.get("stars") || "").split(",").includes(String(n))));
+  const [features, setFeatures] = useState(() => FEATURES.map(([id]) => id).filter((id) => (params.get("features") || "").split(",").includes(id)));
   const admin = useAdminRole("compare");
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -349,14 +382,14 @@ function LiveCompare({ kind, live }) {
   const search = useMemo(
     () =>
       kind === "flight"
-        ? { mode: kind, from: findAirport(from)?.code, to: findAirport(to)?.code, date, cabin }
-        : { mode: kind, city: city.trim(), checkIn, checkOut, adults },
-    [kind, from, to, date, cabin, city, checkIn, checkOut, adults],
+        ? { mode: kind, from: findAirport(from)?.code, to: findAirport(to)?.code, date, cabin, ...party }
+        : { mode: kind, city: city.trim(), checkIn, checkOut, adults: party.adults, stars, features },
+    [kind, from, to, date, cabin, city, checkIn, checkOut, party, stars, features],
   );
   const complete = kind === "flight" ? search.from && search.to && search.date : search.city && checkIn && checkOut;
 
   const run = useCallback(async () => {
-    if (!complete) return setError(kind === "flight" ? "Choose both airports and a date." : "Type a city and choose your dates.");
+    if (!complete) return setError(kind === "flight" ? "Choose both airports and a date." : "Choose a city and your dates.");
     const mine = ++latest.current;
     setBusy(true);
     setError(null);
@@ -365,7 +398,7 @@ function LiveCompare({ kind, live }) {
       const data = await post(`${kind}s`, search);
       if (mine === latest.current) setResult({ data, search });
     } catch (e) {
-      if (mine === latest.current) setError(e.message);
+      if (mine === latest.current) setError(/^No /.test(e.message) && (search.stars?.length || search.features?.length) ? `${e.message} Or choose fewer stars and features.` : e.message);
     }
     if (mine === latest.current) setBusy(false);
     return undefined;
@@ -385,7 +418,7 @@ function LiveCompare({ kind, live }) {
   const submit = (e) => {
     e.preventDefault();
     if (!signedIn) {
-      const back = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin } : { city, in: checkIn, out: checkOut, adults: String(adults) }) });
+      const back = new URLSearchParams({ mode: kind, go: "1", ...(kind === "flight" ? { from: search.from || "", to: search.to || "", date, cabin, ...party } : { city, in: checkIn, out: checkOut, adults: party.adults, stars: stars.join(), features: features.join() }) });
       navigate("/signin", { state: { from: `/compare?${back}` } });
       return;
     }
@@ -395,62 +428,49 @@ function LiveCompare({ kind, live }) {
   return (
     <>
       <form className="hub-card" onSubmit={submit}>
-        <div className="cp-form">
+        <div className={`cp-fields ${kind === "flight" ? "is-flight" : "is-hotel"}`}>
           {kind === "flight" ? (
             <>
               <PlacePicker label="From" value={from} onChange={setFrom} options={WORLD_AIRPORTS} placeholder="Choose an airport" hint="Any airport" />
               <PlacePicker label="To" value={to} onChange={setTo} options={WORLD_AIRPORTS} placeholder="Where to?" hint="Any airport" />
-              <label>
-                Date
-                <input className="hub-input" type="date" min={day(0)} max={day(325)} value={date} required onChange={(e) => setDate(e.target.value)} />
-              </label>
-              <label>
-                Cabin
-                <select className="hub-input" value={cabin} onChange={(e) => setCabin(e.target.value)}>
-                  {CABINS.map((c) => (
-                    <option key={c.id}>{c.id}</option>
-                  ))}
-                </select>
-              </label>
+              <DateRangeFields range={false} start={date} onChange={(v) => setDate(v)} min={day(0)} max={day(325)} labels={["Date"]} hints={["One way"]} />
+              <CabinMenu value={cabin} onChange={setCabin} />
+              <TravellersPicker value={party} onChange={setParty} />
             </>
           ) : (
             <>
-              <label>
-                City
-                <input className="hub-input" list="cp-cities" value={city} maxLength={60} placeholder="For example Penang" onChange={(e) => setCity(e.target.value)} />
-                <datalist id="cp-cities">
-                  {HOTEL_CITIES.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
-              </label>
-              <label>
-                Check-in
-                <input
-                  className="hub-input"
-                  type="date"
-                  min={day(0)}
-                  max={day(320)}
-                  value={checkIn}
-                  required
-                  onChange={(e) => {
-                    setCheckIn(e.target.value);
-                    if (e.target.value && checkOut <= e.target.value) setCheckOut(nextDay(e.target.value));
-                  }}
-                />
-              </label>
-              <label>
-                Check-out
-                <input className="hub-input" type="date" min={checkIn ? nextDay(checkIn) : day(1)} max={day(325)} value={checkOut} required onChange={(e) => setCheckOut(e.target.value)} />
-              </label>
-              <label>
-                Adults
-                <select className="hub-input" value={adults} onChange={(e) => setAdults(Number(e.target.value))}>
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <option key={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
+              <PlacePicker label="City" kind="city" free value={city} onChange={setCity} options={HOTEL_CITIES} placeholder="Where to?" hint="Any city or area" />
+              <DateRangeFields
+                start={checkIn}
+                end={checkOut}
+                onChange={(a, b) => {
+                  setCheckIn(a);
+                  setCheckOut(b);
+                }}
+                min={day(0)}
+                max={day(325)}
+                minGap={1}
+                nightsLabel
+                labels={["Check-in", "Check-out"]}
+                hints={["Your first night", "The day you leave"]}
+              />
+              <fieldset className="cp-picks">
+                <legend>Hotel stars <small>{stars.length ? "Only these" : "Any"}</small></legend>
+                {STARS.map((n) => (
+                  <button key={n} type="button" aria-pressed={stars.includes(n)} aria-label={`${n}-star hotels`} className={stars.includes(n) ? "is-on" : ""} onClick={() => setStars((v) => toggled(v, n))}>
+                    {n} <Star size={14} fill="currentColor" />
+                  </button>
+                ))}
+              </fieldset>
+              <fieldset className="cp-picks">
+                <legend>Must have <small>{features.length ? `${features.length} chosen` : "Anything"}</small></legend>
+                {FEATURES.map(([id, label, Icon]) => (
+                  <button key={id} type="button" aria-pressed={features.includes(id)} className={features.includes(id) ? "is-on" : ""} onClick={() => setFeatures((v) => toggled(v, id))}>
+                    <Icon size={15} /> {label}
+                  </button>
+                ))}
+              </fieldset>
+              <TravellersPicker value={party} onChange={setParty} noun="guest" adultsOnly max={6} />
             </>
           )}
           {live !== false && (
@@ -464,7 +484,7 @@ function LiveCompare({ kind, live }) {
             <Info size={15} />
             <span>
               <strong>Live price comparison opens soon.</strong>{" "}
-              {complete ? "For now, open the same search on these sites:" : `${kind === "flight" ? "Choose where you want to go" : "Type a city"}, and links to the same search on other sites appear here.`}
+              {complete ? "For now, open the same search on these sites:" : `${kind === "flight" ? "Choose where you want to go" : "Choose a city"}, and links to the same search on other sites appear here.`}
               {admin && (
                 <span className="cp-admin">
                   Only admins see this: the price key isn't set up yet. <Link to="/admin?tab=prices">See the steps</Link>
@@ -476,7 +496,7 @@ function LiveCompare({ kind, live }) {
         {error && <p className="hub-error" role="alert">{error}</p>}
         {complete && (
           <p className={`cp-others${live === false ? " is-main" : ""}`}>
-            {live !== false && "Same search on:"}
+            {live !== false && "Also check:"}
             {otherSites(search).map(([name, url]) => (
               <a key={name} href={url} target="_blank" rel="noopener noreferrer">
                 {name} <ExternalLink size={13} />
@@ -492,6 +512,11 @@ function LiveCompare({ kind, live }) {
       )}
       {result && (
         <>
+          {result.search !== search && (
+            <p className="cp-note" role="status">
+              <Info size={15} /> <span>You changed your search. Press <strong>Compare prices</strong> to see new prices.</span>
+            </p>
+          )}
           <Results key={JSON.stringify(result.search)} kind={kind} data={result.data} search={result.search} />
           <p className="hub-muted cp-foot">
             <Clock size={14} /> Prices from {kind === "flight" ? "Google Flights" : "Google Hotels"}, checked{" "}
@@ -524,14 +549,14 @@ export default function ComparePage() {
       <header className="cp-head">
         <h1>Compare prices, pick the best</h1>
         <p>See what each booking site charges. BookingFlex picks the best one and tells you why.</p>
+        <div className="cp-tabs" role="tablist" aria-label="What to compare">
+          {MODES.map(([id, label, Icon]) => (
+            <button key={id} type="button" role="tab" aria-selected={mode === id} className={mode === id ? "is-on" : ""} onClick={() => setParams({ mode: id }, { replace: true })}>
+              <Icon size={17} /> {label}
+            </button>
+          ))}
+        </div>
       </header>
-      <div className="cp-tabs" role="tablist" aria-label="What to compare">
-        {MODES.map(([id, label, Icon]) => (
-          <button key={id} type="button" role="tab" aria-selected={mode === id} className={mode === id ? "is-on" : ""} onClick={() => setParams({ mode: id }, { replace: true })}>
-            <Icon size={17} /> {label}
-          </button>
-        ))}
-      </div>
       {mode === "train" ? <TrainCompare /> : <LiveCompare key={mode} kind={mode} live={live} />}
       <p className="hub-muted cp-foot">
         BookingFlex's own fares are samples, so they aren't part of this comparison. <Link to="/contact">Need help?</Link>

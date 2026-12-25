@@ -1,6 +1,12 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "projectbookingflex.vercel.app" }],
+      "destination": "https://nazrulfyp.vercel.app/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "projectbookingflex.vercel.app" }],
       "destination": "https://nazrulfyp.vercel.app/:path*",

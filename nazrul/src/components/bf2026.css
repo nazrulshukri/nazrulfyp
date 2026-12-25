@@ -3684,6 +3684,7 @@ button.bf-field.bf26-date-field {
 /* Popover shell */
 .bf26-pop {
   position: absolute;
+  scroll-margin: 16px;
   top: calc(100% + 10px);
   left: 0;
   z-index: 80;
@@ -3936,7 +3937,7 @@ button.bf-field.bf26-date-field {
 }
 .bf26-cal-grid button.is-start,
 .bf26-cal-grid button.is-end {
-  color: var(--bf26-lime);
+  color: #fff;
   font-weight: 700;
 }
 .bf26-cal-grid button.is-start::before,
@@ -7752,10 +7753,10 @@ html[data-theme="dark"] body {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* The chat bubble steps aside while a calendar or list is open. */
-  .app:has(.bf26-pop) .bf26-chat-fab {
-    visibility: hidden;
-  }
+}
+/* The chat bubble steps aside while a calendar or list is open. */
+.app:has(.bf26-pop) .bf26-chat-fab {
+  visibility: hidden;
 }
 
 /* Brand logo (BrandLogo.js) */
@@ -7897,14 +7898,89 @@ html[data-theme="dark"] body {
 }
 
 /* Cabin class: on the home search and above the flight results */
-.bf26-cabin-select {
-  min-height: 38px;
-  padding: 7px 12px;
-  border: 1px solid var(--bf26-line);
-  border-radius: 999px;
+.bf26-choice {
+  position: relative;
+}
+.bf26-choice .bf26-trav-btn {
+  cursor: pointer;
+}
+.bf26-choice-chev {
+  flex: none;
+  color: var(--bf26-muted);
+  transition: transform 0.2s;
+}
+.bf26-trav-btn.is-open .bf26-choice-chev {
+  transform: rotate(180deg);
+}
+.bf26-choice-pop {
+  width: 310px;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+}
+.bf26-choice-title {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bf26-muted);
+}
+.bf26-choice-pop ul {
+  display: grid;
+  gap: 2px;
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.bf26-choice-pop li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.bf26-choice-pop li > span:not(.bf26-choice-icon) {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.bf26-choice-pop li strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.bf26-choice-pop li small {
+  font-size: 13px;
+  color: var(--bf26-muted);
+}
+.bf26-choice-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   background: var(--bf26-soft);
-  color: var(--bf26-ink);
-  font: 600 13px var(--bf26-font);
+  color: var(--bf26-forest);
+}
+.dark-mode .bf26-choice-icon {
+  color: var(--bf26-lime);
+}
+.bf26-choice-pop li.is-active {
+  background: var(--bf26-soft);
+}
+.bf26-choice-pop li.is-selected {
+  background: linear-gradient(135deg, #07406f, #0a6ebd);
+  color: #fff;
+}
+.bf26-choice-pop li.is-selected small {
+  color: rgba(255, 255, 255, 0.82);
+}
+.bf26-choice-pop li.is-selected .bf26-choice-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
 }
 .bf26-cabins {
   display: grid;
@@ -7948,7 +8024,14 @@ html[data-theme="dark"] body {
   .bf26-cabins {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .bf26-cabin-select {
-    font-size: 16px;
+  .bf26-choice {
+    width: 100%;
+  }
+  .lf-filters .bf26-choice {
+    width: auto;
+  }
+  .bf26-choice-pop {
+    width: 100%;
+    min-width: 260px;
   }
 }

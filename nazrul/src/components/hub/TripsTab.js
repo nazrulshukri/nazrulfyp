@@ -4,6 +4,7 @@ import { CalendarDays, Loader2, MinusCircle, PiggyBank, Plane, Plus, Target, Tra
 import { api } from "../../lib/social";
 import { formatPrice } from "../../lib/currency";
 import { WORLD_AIRPORTS, airportByCode, fitFlightsToRoute } from "../../lib/airports";
+import { airportFor, usePlacePhoto } from "../../lib/placePhoto";
 import { generateMockFlights } from "../../mockdata/flights";
 import { DESTINATIONS } from "../body";
 
@@ -20,7 +21,7 @@ function useTripInfo(destination) {
     const q = (destination || "").trim().toLowerCase();
     if (!q) return {};
     const d = DESTINATIONS.find((x) => x.name.toLowerCase() === q || q.includes(x.name.toLowerCase()));
-    const airport = WORLD_AIRPORTS.find((a) => a.city.toLowerCase() === q || a.code.toLowerCase() === q) || (d && WORLD_AIRPORTS.find((a) => a.value === d.airport));
+    const airport = (d && WORLD_AIRPORTS.find((a) => a.value === d.airport)) || airportFor(q);
     let flight = null;
     const kul = airportByCode("KUL");
     if (airport && airport.code !== "KUL") {
@@ -39,6 +40,8 @@ function monthsUntil(date) {
 
 function TripCard({ trip, onUpdate, onDelete }) {
   const info = useTripInfo(trip.destination);
+  const photo = usePlacePhoto(trip.destination, Boolean(info.image));
+  const image = info.image || (photo && photo.src);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [withdraw, setWithdraw] = useState(false);
@@ -73,7 +76,7 @@ function TripCard({ trip, onUpdate, onDelete }) {
 
   return (
     <article className={`hub-card hub-trip ${done ? "is-done" : ""}`}>
-      <div className="hub-trip-photo" style={info.image ? { backgroundImage: `url(${info.image})` } : undefined}>
+      <div className="hub-trip-photo" style={image ? { backgroundImage: `url("${image}")` } : undefined}>
         <div>
           <span className="hub-trip-kicker">{done ? "Goal reached 🎉" : "Saving for"}</span>
           <h3>{trip.destination}</h3>
@@ -87,6 +90,11 @@ function TripCard({ trip, onUpdate, onDelete }) {
         <button type="button" className="hub-icon-btn hub-trip-delete" aria-label={`Delete ${trip.destination} plan`} onClick={() => window.confirm(`Delete your ${trip.destination} plan?`) && onDelete(trip)}>
           <Trash2 size={16} />
         </button>
+        {photo && (
+          <a className="hub-trip-credit" href={photo.credit} target="_blank" rel="noopener noreferrer">
+            Photo: Wikimedia
+          </a>
+        )}
       </div>
 
       <div className="hub-trip-body">

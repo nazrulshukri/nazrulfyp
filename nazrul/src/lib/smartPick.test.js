@@ -49,5 +49,12 @@ test("hotels weigh guest ratings, and distrust a few perfect reviews", () => {
 
 test("links open the same search on other sites", () => {
   expect(otherSites({ mode: "flight", from: "KUL", to: "LHR", date: "2027-01-24" })[0][1]).toBe("https://www.skyscanner.com/transport/flights/kul/lhr/270124/");
+  expect(otherSites({ mode: "flight", from: "KUL", to: "LHR", date: "2027-01-24", cabin: "Business", adults: 2 })[0][1]).toContain("?cabinclass=business&adultsv2=2");
   expect(otherSites({ mode: "hotel", city: "Kuala Lumpur", checkIn: "2027-01-24", checkOut: "2027-01-26", adults: 2 })[0][1]).toContain("ss=Kuala%20Lumpur&checkin=2027-01-24");
+});
+
+test("prices for a family are weighed like the same trip for one person", () => {
+  const one = [f("slow", 1610, 1505, 1), f("direct", 1842, 845, 0)];
+  const four = one.map((o) => ({ ...o, price: o.price * 4 }));
+  expect(pickTrip(four, "Economy", 4).pick.id).toBe(pickTrip(one, "Economy").pick.id);
 });

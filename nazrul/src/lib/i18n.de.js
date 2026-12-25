@@ -388,6 +388,20 @@ const de = {
   "35 kg checked": "35 kg Aufgabegepäck",
   "40 kg checked": "40 kg Aufgabegepäck",
   "50 kg checked": "50 kg Aufgabegepäck",
+  "Looking for real prices. This can take up to 20 seconds.": "Echte Preise werden gesucht. Das kann bis zu 20 Sekunden dauern.",
+  "All airlines": "Alle Airlines",
+  "These are sample prices.": "Das sind Beispielpreise.",
+  "Sign in to see real prices": "Anmelden, um echte Preise zu sehen",
+  "Show real prices": "Echte Preise anzeigen",
+  "1 adult, one way · real price": "1 Erwachsener, einfach · echter Preis",
+  "See prices": "Preise ansehen",
+  "Want to try booking inside BookingFlex?": "Möchten Sie die Buchung in BookingFlex ausprobieren?",
+  "Use sample flights": "Beispielflüge nutzen",
+  "Standard seat, lowest price": "Standardsitz, niedrigster Preis",
+  "Wider seat, more legroom": "Breiterer Sitz, mehr Beinfreiheit",
+  "Extra space and lounge access": "Mehr Platz und Zugang zur Lounge",
+  "The most space and privacy": "Am meisten Platz und Privatsphäre",
+  "{count} travellers, one way · real price": "{count} Reisende, einfach · echter Preis",
 };
 
 export default de;

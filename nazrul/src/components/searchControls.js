@@ -21,7 +21,11 @@ import {
 /* ------------------------------------------------------------------ */
 /* Shared: close a popover when clicking outside or pressing Escape.   */
 /* ------------------------------------------------------------------ */
-function useDismiss(open, onClose, ref) {
+export function useDismiss(open, onClose, ref, reveal = false) {
+  // A calendar or list that opens past the bottom of the screen scrolls into view.
+  useEffect(() => {
+    if (open && reveal) ref.current?.querySelector(".bf26-pop")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [open, reveal, ref]);
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (e) => {
@@ -54,6 +58,7 @@ export function PlacePicker({
   kind = "airport",
   placeholder,
   ariaLabel,
+  free = false, // keep what was typed when the traveller clicks away
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -61,7 +66,14 @@ export function PlacePicker({
   const wrap = useRef(null);
   const input = useRef(null);
   const listId = useId();
-  useDismiss(open, () => setOpen(false), wrap);
+  useDismiss(
+    open,
+    () => {
+      if (free && query.trim()) onChange(query.trim());
+      setOpen(false);
+    },
+    wrap,
+  );
 
   const selected = options.find((o) => o.value === value);
   const results = useMemo(() => {
@@ -147,7 +159,7 @@ export function PlacePicker({
           aria-controls={listId}
           aria-autocomplete="list"
           value={display || ""}
-          placeholder={open ? "Type a city, airport or code" : placeholder}
+          placeholder={open ? (kind === "airport" ? "Type a city, airport or code" : "Type a name") : placeholder}
           onFocus={() => {
             setQuery("");
             setOpen(true);
@@ -258,6 +270,7 @@ export function DateRangeFields({
   hints = ["Start your journey", "Head back home"],
   nightsLabel = false,
   minGap = 0,
+  max = "9999",
 }) {
   const [open, setOpen] = useState(null); // "start" | "end" | null
   const [hover, setHover] = useState(null);
@@ -265,7 +278,7 @@ export function DateRangeFields({
   const today = parse(min);
   const base = parse(start) || today;
   const [view, setView] = useState(new Date(base.getFullYear(), base.getMonth(), 1));
-  useDismiss(!!open, () => setOpen(null), wrap);
+  useDismiss(!!open, () => setOpen(null), wrap, true);
 
   useEffect(() => {
     if (open) {
@@ -367,6 +380,7 @@ export function DateRangeFields({
                     const v = iso(day);
                     const disabled =
                       v < min ||
+                      v > max ||
                       (open === "end" && range && start && (v < start || (minGap > 0 && v === start)));
                     const isStart = v === start;
                     const isEnd = v === previewEnd;
@@ -432,16 +446,16 @@ const ROWS = [
   ["infants", "Infants", "Under 2, on lap", Baby],
 ];
 
-export function TravellersPicker({ value, onChange, noun = "traveller" }) {
+export function TravellersPicker({ value, onChange, noun = "traveller", adultsOnly = false, max = 9 }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
-  useDismiss(open, () => setOpen(false), wrap);
+  useDismiss(open, () => setOpen(false), wrap, true);
   const total = value.adults + value.children + value.infants;
 
   const limits = {
-    adults: [1, 9 - value.children - value.infants],
-    children: [0, 9 - value.adults - value.infants],
-    infants: [0, Math.min(value.adults, 9 - value.adults - value.children)],
+    adults: [1, max - value.children - value.infants],
+    children: [0, max - value.adults - value.infants],
+    infants: [0, Math.min(value.adults, max - value.adults - value.children)],
   };
   const step = (key, delta) => onChange((v) => ({ ...v, [key]: v[key] + delta }));
   const summary = [
@@ -477,7 +491,7 @@ export function TravellersPicker({ value, onChange, noun = "traveller" }) {
               <X size={16} />
             </button>
           </div>
-          {ROWS.map(([key, label, sub, Icon]) => {
+          {(adultsOnly ? ROWS.slice(0, 1) : ROWS).map(([key, label, sub, Icon]) => {
             const [lo, hi] = limits[key];
             return (
               <div className="bf26-trav-row" key={key}>
@@ -513,7 +527,7 @@ export function TravellersPicker({ value, onChange, noun = "traveller" }) {
             );
           })}
           <p className="bf26-trav-note">
-            {t("Up to 9 travellers. Each infant travels on an adult’s lap.")}
+            {adultsOnly ? `Up to ${max} adults in one room.` : t("Up to 9 travellers. Each infant travels on an adult’s lap.")}
           </p>
           <button type="button" className="bf26-cal-done bf26-trav-done" onClick={() => setOpen(false)}>
             {t("Done")}
